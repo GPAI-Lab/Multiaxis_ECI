@@ -37,7 +37,7 @@ def test_rewriting_the_modes_keeps_the_selection(tmp_path, monkeypatch):
     modes = tmp_path / "mirt_modes_trace_mirt_k4_x.json"
     _modes(modes, trace, selected=[0, 2])
     monkeypatch.setattr(dc, "_chain_logp", lambda idata: np.zeros(6))
-    monkeypatch.setattr(dc, "detect_modes", lambda post, logp, t: [
+    monkeypatch.setattr(dc, "detect_modes", lambda post, logp, t, **kw: [
         {"label": "A", "chains": [0, 1, 2, 3, 4, 5], "delta_logp": 0.0}])
     idata = az.from_dict(posterior={"A": np.zeros((6, 2, 3, 2))}, dims={"A": ["bench", "latent"]})
     dc.write_modes(idata, trace, 0.8)

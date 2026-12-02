@@ -71,6 +71,17 @@ from multiaxis_eci.data import load_eci_data  # noqa: E402
 # a chain within this many nats of the best chain-mean logp is the same basin
 BASIN_NATS = 20.0
 
+# A gap between two chain-mean logps is a cliff only when it also exceeds CLIFF_Z Monte-Carlo
+# standard errors of their difference (`_chain_logp_se`). A chain-mean logp is not exact: its
+# MCSE ran 5-13 nats on the K=4 traces of 2026-10/12 (5 at 1000 draws, ~10 at 200), so two
+# chains of ONE solution can sit 20-30 nats apart by chance. Checked 2026-12-02 on the 21 K>=4
+# traces on disk: with BASIN_NATS alone the per-mode cliff test split chains whose loadings
+# matched at 0.98-0.99 with the same difficulties (D rms 0.07-0.12, as inside a mode); at
+# CLIFF_Z = 3 every one of those stays whole, and every split left has loadings at most
+# 0.96 alike across the cut and difficulties apart (D rms 0.13-0.59). On well-sampled chains
+# (MCSE ~5) the floor BASIN_NATS still decides.
+CLIFF_Z = 3.0
+
 # pre-registered verdict thresholds (recovery_study.ipynb; calibrated on the
 # campaign history: converged fits had D-spread 0.19-0.47 / logp spread < 10,
 # island fits had D-spread >= 1.7 / logp spread 26-173)
@@ -139,6 +150,29 @@ def _chain_logp(idata):
     return None
 
 
+def _chain_logp_se(idata):
+    """Per-chain Monte-Carlo standard error of the mean logp (sd / sqrt(ESS)), or None when logp
+    is unusable — the noise `_is_cliff` weighs a gap against."""
+    if "sample_stats" not in idata.groups():
+        return None
+    for name in ("logp", "lp"):
+        if name in idata.sample_stats:
+            v = idata.sample_stats[name].values                  # (chain, draw)
+            if np.all(np.isnan(v)):
+                return None
+            ess = np.array([float(np.asarray(az.ess(v[c][None, :]))) for c in range(v.shape[0])])
+            return v.std(axis=1) / np.sqrt(np.maximum(ess, 1.0))
+    return None
+
+
+def _is_cliff(logp, se, upper: int, lower: int) -> bool:
+    """Is the drop from chain `upper` to chain `lower` a basin cliff? Wider than BASIN_NATS and,
+    when the MC errors are known, than CLIFF_Z standard errors of the difference."""
+    gap = logp[upper] - logp[lower]
+    noise = 0.0 if se is None else CLIFF_Z * float(np.hypot(se[upper], se[lower]))
+    return gap > max(BASIN_NATS, noise)
+
+
 def _match_corr(ref, other):
     """Min over axes of the greedily permutation/sign-matched |corr| between two
     chains' mean loading matrices, each (bench, K) — the 'same solution?' score.
@@ -166,13 +200,27 @@ def _match_to_ref(post, ref_chain: int):
     return np.array([_match_corr(A[ref_chain], A[c]) for c in range(A.shape[0])])
 
 
-def detect_modes(post, logp, match_thresh: float = MATCH_THRESH) -> list:
+def _split_at_cliffs(chains: list, logp, se=None) -> list:
+    """Split a set of chains wherever two consecutive SORTED chain logps are a cliff
+    (`_is_cliff`) — the basin rule, read on these chains only. Parts come back as
+    sorted chain lists."""
+    order = sorted(chains, key=lambda c: -logp[c])
+    parts = [[order[0]]]
+    for prev, c in zip(order, order[1:]):
+        if _is_cliff(logp, se, prev, c):
+            parts.append([])
+        parts[-1].append(c)
+    return [sorted(p) for p in parts]
+
+
+def detect_modes(post, logp, match_thresh: float = MATCH_THRESH, logp_se=None) -> list:
     """Group the chains into posterior modes. Two chains share a mode when their
     mean loadings match (min matched |corr| > match_thresh) AND they sit in the
     same logp basin. Both criteria are rotation-invariant, so a mode is a
     distinct SOLUTION, not a label permutation of one.
 
-    A basin is a run of chain logps with no gap wider than BASIN_NATS between
+    A basin is a run of chain logps with no cliff (`_is_cliff`: wider than
+    BASIN_NATS and than CLIFF_Z MC errors when `logp_se` is given) between
     consecutive SORTED values — a cliff separates basins, a continuum does not.
     Read on the sorted values rather than pairwise, because pairwise is not
     transitive: one family here spans 22 nats internally at loading corr 1.000,
@@ -186,8 +234,19 @@ def detect_modes(post, logp, match_thresh: float = MATCH_THRESH) -> list:
     Then complete linkage on distance = (1 − matched corr) + 1 per basin
     mismatch, cut at 1 − match_thresh. The +1 exceeds the cut, so a mode never
     spans two basins; complete linkage makes every pair inside a mode pass the
-    loading test rather than only chaining through neighbours. Modes come back
-    best-logp first, labelled A, B, C…
+    loading test rather than only chaining through neighbours.
+
+    Last, the cliff test again, on each mode's OWN chains (`_split_at_cliffs`).
+    The basins above are read across all chains, so chains of OTHER solutions
+    can bridge a cliff between two groups that share loadings: on the gsum fit
+    of 2026-12-02, ten chains seeded in the best mode filled the logp range
+    between it and other modes' chains, the global cliff below the best mode
+    vanished, and six chains 55-72 nats lower, at loading corr 0.83-0.87, joined
+    it. A chain of another solution says nothing about whether two chains of
+    this one share a basin, so the gaps that count are those between a mode's
+    own chains. Without this pass the split depended on how many chains of
+    other modes happened to sit in between. Modes come back best-logp first,
+    labelled A, B, C…
 
     With logp unavailable the split is loadings-only; with K=1 it is basins-only
     (`_match_corr` is 1.0 there, no axes to match). `basis_note` reports which."""
@@ -197,7 +256,7 @@ def detect_modes(post, logp, match_thresh: float = MATCH_THRESH) -> list:
     if logp is not None:
         order = np.argsort(logp)[::-1]
         for prev, c in zip(order, order[1:]):
-            basin[c] = basin[prev] + (logp[prev] - logp[c] > BASIN_NATS)
+            basin[c] = basin[prev] + _is_cliff(logp, logp_se, prev, c)
     corr = np.ones((n, n))
     for i in range(n):
         for j in range(i + 1, n):
@@ -206,9 +265,11 @@ def detect_modes(post, logp, match_thresh: float = MATCH_THRESH) -> list:
     lab = (fcluster(linkage(squareform(dist), "complete"),
                     t=1.0 - match_thresh, criterion="distance")
            if n > 1 else np.ones(1, int))
+    groups = [[int(c) for c in np.where(lab == g)[0]] for g in np.unique(lab)]
+    if logp is not None:
+        groups = [part for ch in groups for part in _split_at_cliffs(ch, logp, logp_se)]
     modes = []
-    for g in np.unique(lab):
-        ch = [int(c) for c in np.where(lab == g)[0]]
+    for ch in groups:
         modes.append({
             "chains": ch,
             "mean_logp": float(logp[ch].mean()) if logp is not None else None,
@@ -251,14 +312,15 @@ def write_modes(idata, trace_path, match_thresh: float) -> tuple:
     post = idata.posterior
     logp = _chain_logp(idata)
     K = int(post.sizes["latent"])
-    modes = detect_modes(post, logp, match_thresh)
+    modes = detect_modes(post, logp, match_thresh, logp_se=_chain_logp_se(idata) if logp is not None else None)
     basis = []
     basis.append(f"mean-loading match (min permutation/sign-matched |corr| > "
                  f"{match_thresh})" if K > 1 else
                  "K=1: one axis, so no loading criterion applies")
-    basis.append(f"logp basins (no gap wider than {BASIN_NATS:g} nats between "
-                 f"sorted chain logps); Δlogp = mode mean chain logp minus the "
-                 f"best mode's" if logp is not None else
+    basis.append(f"logp basins (no gap between sorted chain logps wider than {BASIN_NATS:g} "
+                 f"nats and {CLIFF_Z:g} MC errors, across all chains and again within each "
+                 f"mode); Δlogp = mode mean chain logp minus the best mode's"
+                 if logp is not None else
                  "logp unavailable in sample_stats, so no basin test was applied "
                  "and Δlogp is null")
     out = {

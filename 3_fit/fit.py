@@ -21,6 +21,7 @@ drivers in fits/.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import shutil
@@ -719,6 +720,42 @@ def retire_chain_selection(trace_path: Path) -> None:
     print(f"  {path.name}: its chain selection belongs to the replaced trace, kept as {kept.name}")
 
 
+def start_point_from_trace(trace_path: Path, chain: int, draw: int = -1) -> dict[str, np.ndarray]:
+    """One saved posterior draw of one chain (constrained values, float64), every variable of
+    the posterior group: the point --init-from starts the chains at."""
+    import xarray as xr
+    with xr.open_dataset(trace_path, group="posterior") as post:
+        if not 0 <= chain < post.sizes["chain"]:
+            raise SystemExit(f"--init-from: {trace_path.name} has {post.sizes['chain']} chains, "
+                             f"no chain {chain}")
+        sel = post.isel(chain=chain, draw=draw)
+        return {name: np.asarray(sel[name].values, dtype=np.float64) for name in sel.data_vars}
+
+
+@contextlib.contextmanager
+def nutpie_starts_at(point: dict[str, np.ndarray]):
+    """Every chain nutpie compiles in this block starts at `point`, without jitter (PyMC does
+    not pass `initvals` to nutpie, so the start goes in through nutpie's own
+    `compile_pymc_model(initial_points=...)`). A free variable the point lacks stops the run:
+    a partial start would put the chain anywhere."""
+    import nutpie
+    original = nutpie.compile_pymc_model
+
+    def compile_at(model, **kwargs):
+        names = [rv.name for rv in model.free_RVs]
+        missing = [n for n in names if n not in point]
+        if missing:
+            raise SystemExit(f"--init-from: the trace has no saved values for {missing}")
+        return original(model, initial_points={n: point[n] for n in names}, jitter_rvs=set(),
+                        **kwargs)
+
+    nutpie.compile_pymc_model = compile_at
+    try:
+        yield
+    finally:
+        nutpie.compile_pymc_model = original
+
+
 def run_exploration(args, parser) -> None:
     # The spec owns the fit's identity: its tag, its folders, its trace name and
     # the data scope it is fit on. Nothing here re-derives any of those.
@@ -747,6 +784,13 @@ def run_exploration(args, parser) -> None:
     }
     if args.seed is not None:
         sample_kw["random_seed"] = args.seed
+    if args.init_from:
+        if args.sampler != "nutpie":
+            parser.error("--init-from: nutpie only (it goes in through nutpie's compile step)")
+        if args.init_chain is None:
+            parser.error("--init-from: name the chain to start at with --init-chain")
+        if not args.init_from.exists():
+            parser.error(f"--init-from: {args.init_from} not found")
     if args.merge_chains:
         if args.seed is None or args.seed == SAMPLE_KW["random_seed"]:
             parser.error("--merge-chains: give the added chains their own --seed")
@@ -882,6 +926,14 @@ def run_exploration(args, parser) -> None:
         if wrong:
             parser.error(f"--merge-chains: {args.merge_chains} is not this fit: "
                          + "; ".join(wrong))
+    # Read before anything writes over the trace path, which --init-from may name.
+    start = contextlib.nullcontext()
+    if args.init_from:
+        point = start_point_from_trace(args.init_from, args.init_chain, args.init_draw)
+        start = nutpie_starts_at(point)
+        attrs["mirt_init_from"] = (f"{args.init_from.name} chain {args.init_chain} "
+                                   f"draw {args.init_draw}")
+        print(f"  chains start at {attrs['mirt_init_from']} (no jitter)", flush=True)
     # From here the trace path is written over (the crash checkpoint first), so the chain
     # selection made on the trace being replaced goes now.
     retire_chain_selection(spec.trace_path)
@@ -890,34 +942,35 @@ def run_exploration(args, parser) -> None:
     stream = args.stream_draws and args.sampler == "nutpie"
 
     # ── Fit the overcomplete MIRT ─────────────────────────────────────────
-    idata_k, conv_k = sample_mirt(data, spec.K, sample_kw,
-                                  human_order=human_order,
-                                  human_delta_sd=spec.human_delta_sd,
-                                  human_root_sd=spec.human_root_sd, lineage=lineage,
-                                  lineage_bm=spec.lineage_bm,
-                                  effort_means=spec.effort_means, time_t=time_t,
-                                  loading_prior=spec.loading_prior, floor_c=floor_c,
-                                  ceiling_noise=spec.ceiling_noise,
-                                  known_se=spec.known_se,
-                                  censor_eps=censor_eps, binomial_n=binomial_n,
-                                  pooled_noise=spec.pooled_noise,
-                                  sigma_b_floor=spec.sigma_b_floor,
-                                  shared_base_zsn=not spec.private_bases,
-                                  theta_t_cells=spec.theta_t,
-                                  theta_skew=spec.theta_skew,
-                                  theta_general=spec.theta_general,
-                                  general_sums=spec.general_sums,
-                                  orthogonal=spec.orthogonal,
-                                  simple_structure=spec.simple_structure,
-                                  share_conc=spec.share_conc,
-                                  axis_pin=axis_pin, pin_offset=spec.pin_offset,
-                                  theta_pos=spec.theta_pos,
-                                  link=spec.link,
-                                  checkpoint_path=spec.trace_path,
-                                  save_thin=args.save_thin,
-                                  stream_path=(results_dir / "live_draws.zarr"
-                                               if stream else None),
-                                  spec_attrs=attrs)
+    with start:
+        idata_k, conv_k = sample_mirt(data, spec.K, sample_kw,
+                                      human_order=human_order,
+                                      human_delta_sd=spec.human_delta_sd,
+                                      human_root_sd=spec.human_root_sd, lineage=lineage,
+                                      lineage_bm=spec.lineage_bm,
+                                      effort_means=spec.effort_means, time_t=time_t,
+                                      loading_prior=spec.loading_prior, floor_c=floor_c,
+                                      ceiling_noise=spec.ceiling_noise,
+                                      known_se=spec.known_se,
+                                      censor_eps=censor_eps, binomial_n=binomial_n,
+                                      pooled_noise=spec.pooled_noise,
+                                      sigma_b_floor=spec.sigma_b_floor,
+                                      shared_base_zsn=not spec.private_bases,
+                                      theta_t_cells=spec.theta_t,
+                                      theta_skew=spec.theta_skew,
+                                      theta_general=spec.theta_general,
+                                      general_sums=spec.general_sums,
+                                      orthogonal=spec.orthogonal,
+                                      simple_structure=spec.simple_structure,
+                                      share_conc=spec.share_conc,
+                                      axis_pin=axis_pin, pin_offset=spec.pin_offset,
+                                      theta_pos=spec.theta_pos,
+                                      link=spec.link,
+                                      checkpoint_path=spec.trace_path,
+                                      save_thin=args.save_thin,
+                                      stream_path=(results_dir / "live_draws.zarr"
+                                                   if stream else None),
+                                      spec_attrs=attrs)
     if args.merge_chains:
         # Chains added to an earlier run: from here on, the tables, the GoF and the saved
         # trace read every chain of both runs (already thinned, so nothing is thinned again).
@@ -1167,6 +1220,15 @@ def main():
                              "the same fit copied out of the fit folder (the run overwrites the "
                              "folder's trace): the saved trace and every table then cover both "
                              "runs' chains. Needs a --seed other than the earlier run's")
+    parser.add_argument("--init-from", type=Path, default=None, metavar="TRACE",
+                        help="[exploration] start every chain at one saved draw of one chain of "
+                             "TRACE (--init-chain, --init-draw), without jitter, to add chains "
+                             "inside that chain's mode, which random starts seldom reach; "
+                             "nutpie only. Pairs with --merge-chains on the same trace")
+    parser.add_argument("--init-chain", type=int, default=None,
+                        help="with --init-from: the chain of TRACE to start at (0-based)")
+    parser.add_argument("--init-draw", type=int, default=-1,
+                        help="with --init-from: its saved draw to start at (default the last)")
     parser.add_argument("--save-thin", type=int, default=config.SAVE_THIN,
                         help="write every n-th draw to the trace file (default "
                              f"config.SAVE_THIN = {config.SAVE_THIN}); convergence and the "

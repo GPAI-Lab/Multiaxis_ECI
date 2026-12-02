@@ -1,0 +1,66 @@
+{
+  "confirmed": false,
+  "how": "Read the loadings (loadings_per_axis figure, mirt_loadings.csv), give each axis a short title (title_fr for the French renders) and 2-3 signature benchmarks among its top benchmarks, then set confirmed to true. Figures title the axes 'Axis k' until then.",
+  "axes": {
+    "g": {
+      "title": null,
+      "title_fr": null,
+      "signature": [],
+      "top_benchmarks": [
+        "CAISI CTF-Archive",
+        "CritPt",
+        "DeepSWE",
+        "MCP Atlas",
+        "CAISI Cybench",
+        "DeepResearch Bench",
+        "FrontierMath Tiers 1-3 v2",
+        "AISI CTF Suites - Apprentice"
+      ]
+    },
+    "g+specific1": {
+      "title": null,
+      "title_fr": null,
+      "signature": [],
+      "top_benchmarks": [
+        "MMLU Chemistry",
+        "WMDP Chemistry",
+        "LAB-Bench LitQA2",
+        "GPQA Main Biology",
+        "MMLU Biology",
+        "OTIS Mock AIME 2024-2025",
+        "MMLU Pro Chemistry",
+        "ARC-AGI"
+      ]
+    },
+    "g+specific2": {
+      "title": null,
+      "title_fr": null,
+      "signature": [],
+      "top_benchmarks": [
+        "Lech Mazur Writing",
+        "GDPval",
+        "GBAEval",
+        "OSWorld",
+        "CyScenarioBench",
+        "ProofBench",
+        "CyberGym",
+        "FrontierMath Erdos"
+      ]
+    },
+    "g+specific3": {
+      "title": null,
+      "title_fr": null,
+      "signature": [],
+      "top_benchmarks": [
+        "HellaSwag",
+        "OpenBookQA",
+        "SimpleQA Verified",
+        "ARC AI2",
+        "GeoBench",
+        "WinoGrande",
+        "HLE Diamond",
+        "SimpleBench"
+      ]
+    }
+  }
+}
