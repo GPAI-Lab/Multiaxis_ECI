@@ -68,6 +68,11 @@ RULE_TITLES = {
     "Geolocation, Trivia & Commonsense": "Mixed (Visual, Trivia, Cyber)",
     "Fluid Intelligence, Scientific Knowledge & Coding": "Scientific Knowledge & Reasoning",
     "Agentic, Cyber & SWE": "General Capabilities (Agentic, Cyber & SWE)",
+    # The --general-sums K = 4 on the 2026-11-18 data, mode A (user, 2026-12-02): its g keeps the
+    # whole-pair judgments of the other g, each specific the judgments of its own title.
+    "General Capabilities (Agentic, Programming & Cyber)": "General Capabilities (Agentic, Cyber & SWE)",
+    "General Capabilities + Chemistry & Biology Knowledge": "Chemistry & Biology Knowledge",
+    "General Capabilities + Visual Tasks & Grade-School Science": "Visual Tasks & Grade-School Science",
 }
 
 
