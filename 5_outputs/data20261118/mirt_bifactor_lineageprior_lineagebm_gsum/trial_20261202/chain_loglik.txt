@@ -1,0 +1,3 @@
+trace_trial.nc
+  per chain: [-16463.5, -16493.599609375]
+  best -16463.5, median -16478.5, chains within 10 nats of best: 1/2

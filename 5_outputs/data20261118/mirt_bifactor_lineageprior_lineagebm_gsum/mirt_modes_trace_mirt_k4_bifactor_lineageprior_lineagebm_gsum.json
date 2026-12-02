@@ -1,0 +1,290 @@
+{
+  "trace": "trace_mirt_k4_bifactor_lineageprior_lineagebm_gsum.nc",
+  "n_chains": 60,
+  "K": 4,
+  "basis": "mean-loading match (min permutation/sign-matched |corr| > 0.8) \u00b7 logp basins (no gap between sorted chain logps wider than 20 nats and 3 MC errors, across all chains and again within each mode); \u0394logp = mode mean chain logp minus the best mode's",
+  "chain_delta_logp": [
+    -86.6,
+    -87.0,
+    -36.4,
+    -71.5,
+    -73.2,
+    -72.3,
+    -78.7,
+    -77.5,
+    -65.8,
+    -33.6,
+    -93.4,
+    -78.1,
+    -110.8,
+    0.0,
+    -77.9,
+    -66.6,
+    -79.0,
+    -75.6,
+    -124.1,
+    -69.2,
+    -74.5,
+    -99.9,
+    -78.3,
+    -70.3,
+    -59.9,
+    -93.7,
+    -83.8,
+    -74.1,
+    -82.4,
+    -56.3,
+    -113.4,
+    -81.3,
+    -66.8,
+    -75.8,
+    -70.1,
+    -65.6,
+    -93.5,
+    -112.8,
+    -62.7,
+    -8.9,
+    -59.5,
+    -89.0,
+    -69.8,
+    -91.0,
+    -66.1,
+    -90.5,
+    -75.9,
+    -57.5,
+    -73.9,
+    -55.4,
+    -9.1,
+    -8.4,
+    -15.1,
+    -11.4,
+    -19.7,
+    -14.8,
+    -7.5,
+    -7.4,
+    -12.1,
+    -7.5
+  ],
+  "modes": [
+    {
+      "chains": [
+        39
+      ],
+      "mean_logp": -24610.28860261631,
+      "min_matched_corr": 1.0,
+      "label": "A",
+      "delta_logp": 0.0,
+      "matched_corr_to_best": null
+    },
+    {
+      "chains": [
+        13,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "mean_logp": -24611.637494184586,
+      "min_matched_corr": 0.99,
+      "label": "B",
+      "delta_logp": -1.3,
+      "matched_corr_to_best": 0.631
+    },
+    {
+      "chains": [
+        9
+      ],
+      "mean_logp": -24634.967792187846,
+      "min_matched_corr": 1.0,
+      "label": "C",
+      "delta_logp": -24.7,
+      "matched_corr_to_best": 0.519
+    },
+    {
+      "chains": [
+        2
+      ],
+      "mean_logp": -24637.766834214082,
+      "min_matched_corr": 1.0,
+      "label": "D",
+      "delta_logp": -27.5,
+      "matched_corr_to_best": 0.617
+    },
+    {
+      "chains": [
+        8,
+        29
+      ],
+      "mean_logp": -24662.42999906837,
+      "min_matched_corr": 0.934,
+      "label": "E",
+      "delta_logp": -52.1,
+      "matched_corr_to_best": 0.577
+    },
+    {
+      "chains": [
+        5,
+        35,
+        40,
+        42,
+        47,
+        49
+      ],
+      "mean_logp": -24664.707236271683,
+      "min_matched_corr": 0.996,
+      "label": "F",
+      "delta_logp": -54.4,
+      "matched_corr_to_best": 0.626
+    },
+    {
+      "chains": [
+        32
+      ],
+      "mean_logp": -24668.21072665137,
+      "min_matched_corr": 1.0,
+      "label": "G",
+      "delta_logp": -57.9,
+      "matched_corr_to_best": 0.749
+    },
+    {
+      "chains": [
+        3,
+        15,
+        20,
+        22,
+        44
+      ],
+      "mean_logp": -24672.781923893355,
+      "min_matched_corr": 0.914,
+      "label": "H",
+      "delta_logp": -62.5,
+      "matched_corr_to_best": 0.892
+    },
+    {
+      "chains": [
+        7,
+        27,
+        48
+      ],
+      "mean_logp": -24676.549511526206,
+      "min_matched_corr": 0.888,
+      "label": "I",
+      "delta_logp": -66.3,
+      "matched_corr_to_best": 0.858
+    },
+    {
+      "chains": [
+        6
+      ],
+      "mean_logp": -24680.100858930393,
+      "min_matched_corr": 1.0,
+      "label": "J",
+      "delta_logp": -69.8,
+      "matched_corr_to_best": 0.676
+    },
+    {
+      "chains": [
+        11,
+        16,
+        31,
+        33,
+        34,
+        41
+      ],
+      "mean_logp": -24680.26685812043,
+      "min_matched_corr": 0.966,
+      "label": "K",
+      "delta_logp": -70.0,
+      "matched_corr_to_best": 0.725
+    },
+    {
+      "chains": [
+        1,
+        4,
+        10,
+        14,
+        17,
+        19,
+        24,
+        25,
+        28,
+        30,
+        38,
+        46
+      ],
+      "mean_logp": -24681.728089545588,
+      "min_matched_corr": 0.915,
+      "label": "L",
+      "delta_logp": -71.4,
+      "matched_corr_to_best": 0.048
+    },
+    {
+      "chains": [
+        0,
+        23,
+        26,
+        36
+      ],
+      "mean_logp": -24684.916147524684,
+      "min_matched_corr": 0.929,
+      "label": "M",
+      "delta_logp": -74.6,
+      "matched_corr_to_best": 0.84
+    },
+    {
+      "chains": [
+        43,
+        45
+      ],
+      "mean_logp": -24692.102662044923,
+      "min_matched_corr": 0.998,
+      "label": "N",
+      "delta_logp": -81.8,
+      "matched_corr_to_best": 0.53
+    },
+    {
+      "chains": [
+        12,
+        21,
+        37
+      ],
+      "mean_logp": -24709.211729006132,
+      "min_matched_corr": 0.991,
+      "label": "O",
+      "delta_logp": -98.9,
+      "matched_corr_to_best": 0.574
+    },
+    {
+      "chains": [
+        18
+      ],
+      "mean_logp": -24725.42613623867,
+      "min_matched_corr": 1.0,
+      "label": "P",
+      "delta_logp": -115.1,
+      "matched_corr_to_best": 0.128
+    }
+  ],
+  "selected_chains": {
+    "chains": [
+      13,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59
+    ],
+    "why": "Mode A of the 50-chain run (chain 13; user 2026-12-02: 'Mode A') plus the 10 chains seeded from its last draw (seed 61, --init-from); labelled B in the 60-chain split, where chain 39 alone has a 1.3-nat higher mean logp but other loadings (corr 0.63). Best integrated LOO of the 16 modes: +51.6 +- 15.7 over chain 39, +25.4 +- 16.9 over the next best (F, chains 5 35 40 42 47 49); each of its 11 chains alone scores -18021 to -18035."
+  }
+}

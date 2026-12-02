@@ -1,0 +1,83 @@
+{
+  "confirmed": true,
+  "how": "Read the loadings (loadings_per_axis figure, mirt_loadings.csv), give each axis a short title (title_fr for the French renders) and 2-3 signature benchmarks among its top benchmarks, then set confirmed to true. Figures title the axes 'Axis k' until then.",
+  "axes": {
+    "g": {
+      "title": "General Capabilities (Agentic, Programming & Cyber)",
+      "title_fr": "Capacités générales (agentique, programmation & cyber)",
+      "signature": [
+        "OSWorld",
+        "GDPval",
+        "Remote Labor Index"
+      ],
+      "top_benchmarks": [
+        "OSWorld",
+        "PostTrainBench v1.1",
+        "Remote Labor Index",
+        "CL-bench",
+        "GDPval",
+        "ExploitBench",
+        "SWE Atlas",
+        "AISI CTF Suites - Technical Non-Expert"
+      ]
+    },
+    "g+specific1": {
+      "title": "General Capabilities + Chemistry & Biology Knowledge",
+      "title_fr": "Capacités générales + connaissances en chimie & biologie",
+      "signature": [
+        "MMLU Chemistry",
+        "WMDP Chemistry",
+        "MMLU Biology"
+      ],
+      "top_benchmarks": [
+        "MMLU Chemistry",
+        "WMDP Chemistry",
+        "MMLU Biology",
+        "LAB-Bench LitQA2",
+        "WMDP Biology",
+        "GPQA Main Biology",
+        "OTIS Mock AIME 2024-2025",
+        "GSM8K"
+      ]
+    },
+    "g+specific2": {
+      "title": "General Capabilities + Visual Tasks & Grade-School Science",
+      "title_fr": "Capacités générales + tâches visuelles & sciences scolaires",
+      "signature": [
+        "GeoBench",
+        "OpenBookQA",
+        "ARC AI2"
+      ],
+      "top_benchmarks": [
+        "GeoBench",
+        "OpenBookQA",
+        "ARC AI2",
+        "SpireClimb",
+        "CAISI CTF-Archive-Diamond",
+        "SimpleQA Verified",
+        "FrontierMath Erdos",
+        "HLE Diamond"
+      ]
+    },
+    "g+specific3": {
+      "title": "General Capabilities + Commonsense & Factual Knowledge",
+      "title_fr": "Capacités générales + sens commun & connaissances factuelles",
+      "signature": [
+        "TriviaQA",
+        "HellaSwag",
+        "SimpleQA Verified"
+      ],
+      "top_benchmarks": [
+        "TriviaQA",
+        "HellaSwag",
+        "WinoGrande",
+        "SimpleQA Verified",
+        "Visual Task Assessment (VISTA)",
+        "SimpleBench",
+        "CadEval",
+        "LAB-Bench Protocol"
+      ]
+    }
+  },
+  "decided": "2026-12-02 user, on mode A (chain 13); top benchmarks by axis share on that chain"
+}
