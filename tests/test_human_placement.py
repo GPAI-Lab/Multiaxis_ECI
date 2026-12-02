@@ -57,7 +57,11 @@ def test_content_file_parses_and_names_known_axes():
                    # ... renamed 2026-11-06 (user) to cover its secondary benchmarks
                    "Desk Research, Agentic Work & Commonsense",
                    "General Capabilities (Agentic, Cyber & SWE)",
-                   "General Capabilities (Math, Science & Cyber)"}
+                   "General Capabilities (Math, Science & Cyber)",
+                   # gsum mode A on the 2026-11-18 data (2026-12-02): its specifics' own titles
+                   "Chemistry & Biology Knowledge", "Visual Tasks & Grade-School Science",
+                   # ... and its g, judged on its own title for the Average Human's MMLU row
+                   "General Capabilities (Agentic, Programming & Cyber)"}
     assert flagship <= set(rules) <= flagship | exploration
 
 

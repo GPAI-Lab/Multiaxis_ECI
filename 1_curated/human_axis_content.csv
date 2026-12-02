@@ -271,4 +271,5 @@ Visual Tasks & Grade-School Science,HellaSwag,no,2026-12-02 user (claude recomme
 Visual Tasks & Grade-School Science,WinoGrande,no,2026-12-02 user (claude recommendation),commonsense pronoun resolution,
 "General Capabilities (Agentic, Cyber & SWE)",PIQA,yes,2026-12-02 user (rule of 2026-10-28),a general-capability axis links to every task by content,
 "General Capabilities (Agentic, Cyber & SWE)",SimpleBench,yes,2026-12-02 user (rule of 2026-10-28),a general-capability axis links to every task by content,
+"General Capabilities (Agentic, Programming & Cyber)",MMLU,yes,2026-12-02 user (rule of 2026-10-28),"a general-capability axis links to every task by content (judged on this title so that the Average Human row below can take that tier off)",
 "General Capabilities (Agentic, Programming & Cyber)",MMLU,no,2026-12-02 claude (rule of 2026-10-29 user),"as on the other gsum g: the Average Human's 0.34 (non-expert crowd workers) splits the g placement in two (r-hat 1.53, 1.00 without it); the other tiers keep MMLU",Average Human
