@@ -2,11 +2,11 @@
 
 A multi-axis, Bayesian version of the **Epoch Capabilities Index** ([ECI](https://epoch.ai/eci)) with human baselines placed on its axes, and the frontier forecasts it supports.
 
-The method was published in [*Multi-Axis Bayesian Epoch Capabilities Index with Human Baselines*](https://gpaipolicylab.org/blog-5) (GPAI Policy Lab, 2026-09-07). That post's code, data and results are frozen on the branch [`blogpost-frozen`](https://github.com/General-Purpose-AI-Policy-Lab/Multiaxis_ECI/tree/blogpost-frozen), its tables on `main` under `5_outputs/pre_pipeline/`. This README describes `main`, fitted on the data of [`benchmark-data-pipeline`](https://github.com/General-Purpose-AI-Policy-Lab/benchmark-data-pipeline) (run of 2026-11-18); where a number comes from the post, it says so.
+The method was published in [*Multi-Axis Bayesian Epoch Capabilities Index with Human Baselines*](https://gpaipolicylab.org/blog-5) (GPAI Policy Lab, 2026-09-07). That post's code, data and results are frozen on the branch [`blogpost-frozen`](https://github.com/GPAI-Lab/Multiaxis_ECI/tree/blogpost-frozen), its tables on `main` under `5_outputs/pre_pipeline/`. This README describes `main`, fitted on the data of [`benchmark-data-pipeline`](https://github.com/GPAI-Lab/benchmark-data-pipeline) (run of 2026-11-18); where a number comes from the post, it says so.
 
 ## The idea
 
-The ECI compresses many benchmark scores into one number per model, following the [Rosetta Stone paper](https://arxiv.org/abs/2512.00193). The previous post, [Mapping AI capabilities to human expertise on the Rosetta Stone scale](https://www.lesswrong.com/posts/cfbdyJGbHkY8rPesE/mapping-ai-capabilities-to-human-expertise-on-the-rosetta-1) (code: [`rosetta-human-baselines`](https://github.com/General-Purpose-AI-Policy-Lab/rosetta-human-baselines)), put human baseline tiers on that scale, which exposed a problem. Humans score near-perfectly on abstract-reasoning benchmarks like ARC-AGI or VPCT and near chance on GPQA-type benchmarks, while many models show the opposite pattern. No single ordering produces both.
+The ECI compresses many benchmark scores into one number per model, following the [Rosetta Stone paper](https://arxiv.org/abs/2512.00193). The previous post, [Mapping AI capabilities to human expertise on the Rosetta Stone scale](https://www.lesswrong.com/posts/cfbdyJGbHkY8rPesE/mapping-ai-capabilities-to-human-expertise-on-the-rosetta-1) (code: [`rosetta-human-baselines`](https://github.com/GPAI-Lab/rosetta-human-baselines)), put human baseline tiers on that scale, which exposed a problem. Humans score near-perfectly on abstract-reasoning benchmarks like ARC-AGI or VPCT and near chance on GPQA-type benchmarks, while many models show the opposite pattern. No single ordering produces both.
 
 This repository rebuilds the index in PyMC as a **K-axis compensatory Beta-MIRT**, an item-response model with a Beta likelihood. Every ability comes with its uncertainty. The K=4 flagship is fitted on the models alone, and the human tiers (nine: six individual tiers from the Average Human to the Top Performer, and three committees) are placed on each of its axes afterwards (see [Method](#method)). The K=1 anchored index, which we call **ECI-H** (ECI with Human baselines) to keep it distinct from Epoch's published ECI, fits them inside.
 
@@ -61,7 +61,7 @@ The pins are load-bearing: arviz >= 1.0 replaces `InferenceData` with xarray's `
 
 ## Data
 
-The scores, release dates, organizations, countries, categories, chance floors, known ceilings, access classes and human baselines all come from [`benchmark-data-pipeline`](https://github.com/General-Purpose-AI-Policy-Lab/benchmark-data-pipeline). `python -m multiaxis_eci sync` copies the consumer views and tables of its latest run (`3_views/<YYYYMMDD>/`, `2_database/<YYYYMMDD>/`) from a checkout (the sibling directory by default, `--pipeline PATH` otherwise) into `0_input/`, and writes `provenance.json` with the pipeline commit and the run's date. The copies are tracked, so a fit is reproducible without the pipeline. Anything wrong in the data (a date, an alias, a floor, a benchmark's inclusion) is fixed in the pipeline, then synced here.
+The scores, release dates, organizations, countries, categories, chance floors, known ceilings, access classes and human baselines all come from [`benchmark-data-pipeline`](https://github.com/GPAI-Lab/benchmark-data-pipeline). `python -m multiaxis_eci sync` copies the consumer views and tables of its latest run (`3_views/<YYYYMMDD>/`, `2_database/<YYYYMMDD>/`) from a checkout (the sibling directory by default, `--pipeline PATH` otherwise) into `0_input/`, and writes `provenance.json` with the pipeline commit and the run's date. The copies are tracked, so a fit is reproducible without the pipeline. Anything wrong in the data (a date, an alias, a floor, a benchmark's inclusion) is fixed in the pipeline, then synced here.
 
 **After every sync, run `python 1_curated/0_audit_sync.py`**: it lists, for each new model, benchmark and human baseline, the curated tables still to complete, the decisions to take (a benchmark entering the index, a new lineage, a human baseline) and what looks unexpected (frontier jumps, revised scores, effort inversions), in `5_outputs/<data generation>/sync_audit.md`. The full procedure across both repositories is in [`.claude/skills/data-refresh/SKILL.md`](.claude/skills/data-refresh/SKILL.md).
 
@@ -73,7 +73,7 @@ Every output goes under `5_outputs/<data generation>/`, named after the day of t
 
 ## Traces
 
-The posterior traces (`*.nc`, ArviZ netCDF) are too large for git and are not in a clone: each fit folder holds its tables, axis names, modes file and human placement, but not its trace. The traces of the main fits are attached to a [GitHub release](https://github.com/General-Purpose-AI-Policy-Lab/Multiaxis_ECI/releases), one per data generation, tagged at the commit they go with. Release [`traces-data20261118`](https://github.com/General-Purpose-AI-Policy-Lab/Multiaxis_ECI/releases/tag/traces-data20261118) holds the current flagship and its K=1 baseline; the flagship's trace (2.9 GB) is above GitHub's 2 GB limit per file, so it comes in two parts to put back together. Release [`traces-data20261019`](https://github.com/General-Purpose-AI-Policy-Lab/Multiaxis_ECI/releases/tag/traces-data20261019) holds the flagship of the 2026-10-19 data and the g + deviations bifactor (gsum). Each release's notes list its files, the folder each goes in and their checksums. To fetch the flagship's:
+The posterior traces (`*.nc`, ArviZ netCDF) are too large for git and are not in a clone: each fit folder holds its tables, axis names, modes file and human placement, but not its trace. The traces of the main fits are attached to a [GitHub release](https://github.com/GPAI-Lab/Multiaxis_ECI/releases), one per data generation, tagged at the commit they go with. Release [`traces-data20261118`](https://github.com/GPAI-Lab/Multiaxis_ECI/releases/tag/traces-data20261118) holds the current flagship and its K=1 baseline; the flagship's trace (2.9 GB) is above GitHub's 2 GB limit per file, so it comes in two parts to put back together. Release [`traces-data20261019`](https://github.com/GPAI-Lab/Multiaxis_ECI/releases/tag/traces-data20261019) holds the flagship of the 2026-10-19 data and the g + deviations bifactor (gsum). Each release's notes list its files, the folder each goes in and their checksums. To fetch the flagship's:
 
 ```bash
 cd 5_outputs/data20261118/mirt_lineageprior_lineagebm/
@@ -198,8 +198,8 @@ Whether the chains agree on those axes is a different question, with its own num
 
 This project is co-authored by:
 
-- [Yassine Essifi](https://github.com/linkofrivia), former Research Resident, GPAI Policy Lab
-- [Jérémy Andréoletti](https://github.com/Jeremy-Andreoletti), Head of Research, GPAI Policy Lab
+- [Yassine Essifi](https://github.com/linkofrivia), former Research Resident, GPAI Lab
+- [Jérémy Andréoletti](https://github.com/Jeremy-Andreoletti), Head of Research, GPAI Lab
 
 ## License
 

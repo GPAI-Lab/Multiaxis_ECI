@@ -1,6 +1,6 @@
 # 1_curated/
 
-Inputs that belong to this model rather than to the data. Everything about the scores themselves (feeds, aliases, release dates, benchmark inclusion, categories, chance floors, known ceilings, access classes, human baselines) lives in [`benchmark-data-pipeline`](https://github.com/General-Purpose-AI-Policy-Lab/benchmark-data-pipeline) and arrives in `0_input/` through `python -m multiaxis_eci sync`.
+Inputs that belong to this model rather than to the data. Everything about the scores themselves (feeds, aliases, release dates, benchmark inclusion, categories, chance floors, known ceilings, access classes, human baselines) lives in [`benchmark-data-pipeline`](https://github.com/GPAI-Lab/benchmark-data-pipeline) and arrives in `0_input/` through `python -m multiaxis_eci sync`.
 
 | File | Kind | Consumed by | Edit by hand? |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # NOTICE
 
-Copyright (c) 2026 General-Purpose AI Policy Lab.
+Copyright (c) 2026 General-Purpose AI Lab.
 SPDX-License-Identifier: CC-BY-4.0
 
 The `LICENSE` file carries the full CC-BY-4.0 legal code. It covers what this
@@ -8,8 +8,8 @@ project produces: the model code, the analysis and diagnostics layer, the
 curated files under `1_curated/`, and the fitted results under
 `5_outputs/`. Suggested attribution:
 
-> General-Purpose AI Policy Lab, "Multiaxis_ECI", CC-BY-4.0,
-> <https://github.com/General-Purpose-AI-Policy-Lab/Multiaxis_ECI>
+> General-Purpose AI Lab, "Multiaxis_ECI", CC-BY-4.0,
+> <https://github.com/GPAI-Lab/Multiaxis_ECI>
 
 No warranty of any kind is given; the material is offered as-is.
 
@@ -20,7 +20,7 @@ from. Each source carries its own terms. Anyone republishing this analysis must
 credit Epoch AI, the RAND report, Scale AI and, where their rows are used, the
 Kaggle Open Benchmarks boards.
 
-The feeds, their licences and the per-source processing are documented in [`benchmark-data-pipeline`](https://github.com/General-Purpose-AI-Policy-Lab/benchmark-data-pipeline), which produces `0_input/`.
+The feeds, their licences and the per-source processing are documented in [`benchmark-data-pipeline`](https://github.com/GPAI-Lab/benchmark-data-pipeline), which produces `0_input/`.
 
 ## Benchmark score sources
 
