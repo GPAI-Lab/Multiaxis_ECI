@@ -90,6 +90,7 @@ MiniMax-M2.5,reasoning,default,a run of the release thinks
 MiniMax-M2.5_high,reasoning,on,run mode on
 MiniMax-M2.7,reasoning,default,pattern 'MiniMax-M2'
 MiniMax-M3,undetermined,default,bare run of a hybrid release
+MiniMax-M3.1-Flash,reasoning,default,a run of the release thinks
 MiniMax-M3.1-Flash_xhigh,reasoning,on,run mode on
 MiniMax-M3_high,reasoning,on,run mode on
 MiniMax-M3_none,non-reasoning,off,non-reasoning pattern
@@ -474,7 +475,6 @@ gemini-3-flash-preview_medium,reasoning,on,run mode on
 gemini-3-flash-preview_minimal,non-reasoning,off,run mode off
 gemini-3-pro-preview_high,reasoning,on,run mode on
 gemini-3-pro-preview_low,reasoning,on,run mode on
-gemini-3-pro-preview_thinking,reasoning,on,run mode on
 gemini-3.1-flash-lite,undetermined,default,bare run of a hybrid release
 gemini-3.1-flash-lite_high,reasoning,on,run mode on
 gemini-3.1-flash-lite_low,reasoning,on,run mode on
@@ -517,6 +517,14 @@ gemini-4-carbon_low,reasoning,on,run mode on
 gemini-4-carbon_medium,reasoning,on,run mode on
 gemini-4-hydrogen,reasoning,default,a run of the release thinks
 gemini-4-hydrogen_high,reasoning,on,run mode on
+gemini-4-hydrogen_low,reasoning,on,run mode on
+gemini-4-hydrogen_medium,reasoning,on,run mode on
+gemini-4-hydrogen_xhigh,reasoning,on,run mode on
+gemini-4-neon,reasoning,default,a run of the release thinks
+gemini-4-neon_high,reasoning,on,run mode on
+gemini-4-neon_low,reasoning,on,run mode on
+gemini-4-neon_medium,reasoning,on,run mode on
+gemini-4-neon_xhigh,reasoning,on,run mode on
 gemini-exp-1206,non-reasoning,default,no reasoning evidence
 gemini-robotics-er-1.5-preview,reasoning,default,pattern 'gemini-robotics-er'
 gemini-robotics-er-1.6-preview,reasoning,default,pattern 'gemini-robotics-er'
@@ -564,6 +572,7 @@ glm-5.2_minimal,non-reasoning,off,run mode off
 glm-5.2_none,non-reasoning,off,non-reasoning pattern
 glm-5.2_xhigh,reasoning,on,run mode on
 glm-5.3,reasoning,default,a run of the release thinks
+glm-5.3-flash,reasoning,default,a run of the release thinks
 glm-5.3-flash_high,reasoning,on,run mode on
 glm-5.3-flash_low,reasoning,on,run mode on
 glm-5.3-flash_max,reasoning,on,run mode on
@@ -625,6 +634,7 @@ gpt-5.1-codex-max,reasoning,default,a run of the release thinks
 gpt-5.1-codex-max_high,reasoning,on,run mode on
 gpt-5.1-codex-max_xhigh,reasoning,on,run mode on
 gpt-5.1-codex-mini,reasoning,default,pattern 'gpt-5'
+gpt-5.1-instant,non-reasoning,off,non-reasoning pattern
 gpt-5.2-2025-12-11,undetermined,default,bare run of a hybrid release
 gpt-5.2-2025-12-11_high,reasoning,on,run mode on
 gpt-5.2-2025-12-11_low,reasoning,on,run mode on
@@ -729,7 +739,19 @@ gpt-6.1-terra_max,reasoning,on,run mode on
 gpt-6.1-terra_medium,reasoning,on,run mode on
 gpt-6.1-terra_none,non-reasoning,off,non-reasoning pattern
 gpt-6.1-terra_xhigh,reasoning,on,run mode on
+gpt-6.2-astra,reasoning,default,a run of the release thinks
+gpt-6.2-astra_high,reasoning,on,run mode on
+gpt-6.2-astra_low,reasoning,on,run mode on
 gpt-6.2-astra_max,reasoning,on,run mode on
+gpt-6.2-astra_medium,reasoning,on,run mode on
+gpt-6.2-astra_promax,reasoning,on,run mode on
+gpt-6.2-astra_xhigh,reasoning,on,run mode on
+gpt-6.2-sol,reasoning,default,a run of the release thinks
+gpt-6.2-sol_high,reasoning,on,run mode on
+gpt-6.2-sol_low,reasoning,on,run mode on
+gpt-6.2-sol_max,reasoning,on,run mode on
+gpt-6.2-sol_medium,reasoning,on,run mode on
+gpt-6.2-sol_xhigh,reasoning,on,run mode on
 gpt-j-6b,non-reasoning,default,no reasoning evidence
 gpt-neo-2.7B,non-reasoning,default,no reasoning evidence
 gpt-neox-20b,non-reasoning,default,no reasoning evidence
@@ -788,6 +810,8 @@ grok-build-0.1,reasoning,default,pattern 'grok-build'
 grok-code-fast-1,reasoning,default,pattern 'grok-code-fast'
 hy4-preview,reasoning,default,a run of the release thinks
 hy4-preview_high,reasoning,on,run mode on
+inkling-2-mini,reasoning,default,a run of the release thinks
+inkling-2-mini_xhigh,reasoning,on,run mode on
 inkling-2-small,reasoning,default,a run of the release thinks
 inkling-2-small_xhigh,reasoning,on,run mode on
 inkling-small,undetermined,default,bare run of a hybrid release
@@ -887,6 +911,7 @@ nemotron-3-ultra,undetermined,default,bare run of a hybrid release
 nemotron-3-ultra_high,reasoning,on,run mode on
 nemotron-3-ultra_thinking,reasoning,on,run mode on
 nemotron-3.5-bolt-e4b_thinking,reasoning,on,run mode on
+nemotron-3.5-super-vl,reasoning,default,pattern 'nemotron-3'
 nova-2.0-pro-preview_low,reasoning,on,run mode on
 nova-2.0-pro-preview_medium,reasoning,on,run mode on
 nova-2.0-pro-preview_none,non-reasoning,off,non-reasoning pattern
@@ -1006,6 +1031,7 @@ qwen3.7-max_xhigh,reasoning,on,run mode on
 qwen3.7-plus,undetermined,default,bare run of a hybrid release
 qwen3.7-plus_none,non-reasoning,off,non-reasoning pattern
 qwen3.7-plus_thinking,reasoning,on,run mode on
+qwen3.8-2.4t-a95b,reasoning,default,a run of the release thinks
 qwen3.8-2.4t-a95b_xhigh,reasoning,on,run mode on
 qwen3.8-27b,undetermined,default,bare run of a hybrid release
 qwen3.8-27b_low,reasoning,on,run mode on
@@ -1016,9 +1042,12 @@ qwen3.8-max,reasoning,default,a run of the release thinks
 qwen3.8-max-0902,reasoning,default,a run of the release thinks
 qwen3.8-max-0902_xhigh,reasoning,on,run mode on
 qwen3.8-max_xhigh,reasoning,on,run mode on
+qwen4-max,reasoning,default,a run of the release thinks
+qwen4-max_xhigh,reasoning,on,run mode on
 qwq-plus,reasoning,default,pattern 'qwq'
 reka-flash-3,reasoning,default,pattern 'reka-flash-3'
 seed-1.6,non-reasoning,default,no reasoning evidence
+seed-1.8_high,reasoning,on,run mode on
 seed-oss-36b-instruct,reasoning,default,pattern 'seed-oss'
 solar-pro-3,reasoning,default,pattern 'solar-pro-3'
 stablelm-tuned-alpha-7b,non-reasoning,default,no reasoning evidence

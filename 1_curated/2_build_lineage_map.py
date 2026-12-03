@@ -249,7 +249,9 @@ def classify(mv, org):
             # everyday one). Three new lines, each starting at its generation-4 node, as for
             # GPT's Luna / Terra / Sol / Astra: no link assumed to a generation-3 tier (user
             # decision 2026-11-18; until then Argon fell to the Pro default as 'pro 4').
-            mo = re.search(r'gemini[- ](\d(?:\.\d)?)[- ](carbon|argon|hydrogen)', tl)
+            # Neon (2026-11-18, the mid tier between Carbon and Hydrogen) is a fourth line on
+            # the same rule (user, 2026-12-03; it fell to 'pro 4' as Argon had).
+            mo = re.search(r'gemini[- ](\d(?:\.\d)?)[- ](carbon|argon|hydrogen|neon)', tl)
             if mo:
                 return dict(vendor='Google', chain=f'gemini-{mo.group(2)}',
                             node=f'{mo.group(2)} {mo.group(1)}', variant=v, in_chain='yes')
@@ -550,12 +552,16 @@ def classify(mv, org):
             # configs; a vendor gate alone would splice them onto the node.
             return dict(vendor='Thinking Machines', chain='',
                         node='(independent)', variant='', in_chain='no')
-        small = 'small' in tl
         # Inkling 2 Small (2026-11-05) is the next node of the Small line, not a run of the first.
         gen = ' 2' if re.search(r'inkling[- ]2(?!\d)', tl) else ''
+        # Inkling 2 Mini (2026-11-20, open weights, 3.4B active of 26.4B) is a smaller model
+        # still, with no first generation: a line of its own (user, 2026-12-03; it fell to the base
+        # line as 'Inkling 2', which no model of that name exists to fill).
+        # whole word: 'inkling-small_minimal' is Small at effort minimal
+        size = 'mini' if re.search(r'(?<![a-z])mini(?![a-z])', tl) else ('small' if 'small' in tl else '')
         return dict(vendor='Thinking Machines',
-                    chain='inkling-small' if small else 'inkling',
-                    node=f'Inkling{gen} Small' if small else f'Inkling{gen}',
+                    chain=f'inkling-{size}' if size else 'inkling',
+                    node=f'Inkling{gen} {size.capitalize()}' if size else f'Inkling{gen}',
                     variant=v, in_chain='yes')
 
     # long tail of minor vendors not among the chained majors → independent
