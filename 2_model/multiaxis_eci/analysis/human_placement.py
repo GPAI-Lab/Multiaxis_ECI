@@ -80,6 +80,18 @@ def forced_pairs(path: Path = CONTENT_FILE) -> dict[str, set[str]]:
     return out
 
 
+def axis_forced(title: str, borrowed: str, rules: dict[str, dict[str, bool]],
+                forced: dict[str, set[str]]) -> set[str]:
+    """The forced benchmarks of an axis titled `title` that borrows the judgments of `borrowed`:
+    its own `force` rows, and those of the borrowed title unless its own rows judge the pair (an
+    axis's own judgments over those it borrows). A pair forced on the flagship's own axis (VPCT on
+    Commonsense & Factual Knowledge, user 2026-12-07) so does not carry over to a gsum axis that
+    borrows that title but carries next to none of the benchmark's loading."""
+    own = rules.get(title, {})
+    return ({b for b in forced.get(borrowed, set()) if b not in own or title == borrowed}
+            | forced.get(title, set()))
+
+
 def content_rules(path: Path = CONTENT_FILE) -> dict[str, dict[str, bool]]:
     """{axis title: {benchmark: keep}} from the curated content file's whole-pair rows (no tier)."""
     out: dict[str, dict[str, bool]] = {}
@@ -296,7 +308,7 @@ def run_placement(trace: Path, view, data, spec, titles: dict, floor_c,
         borrowed = (rule_titles or {}).get(title, title)
         # an axis's own judgments over those it borrows
         judged = {**rules.get(borrowed, {}), **rules.get(title, {})} if title else {}
-        sel = (axis_benchmarks(k, A, bench, judged, forced.get(borrowed, set()) | forced.get(title, set()),
+        sel = (axis_benchmarks(k, A, bench, judged, axis_forced(title, borrowed, rules, forced),
                                set(hs.benchmark)) if title else
                {"used": [], "secondary": [], "unjudged": [], "unjudged_secondary": []})
         off = {*dropped.get(borrowed, ()), *dropped.get(title, ())} if title else set()

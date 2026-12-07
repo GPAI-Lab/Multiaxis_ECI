@@ -1,5 +1,6 @@
 benchmark,model_version,is_human,original_score,lower_bound,clipped_score,release_date,taker_class
 ARC AI2,opt-1.3b,False,0.232,0.25,0.25,2022-05-11,old/weak
+Furniture Assembly,inkling-2-mini_xhigh,False,0.175,0.3,0.3,2026-11-20,frontier
 Furniture Assembly,qwen3.8-max-0902_xhigh,False,0.2,0.3,0.3,2026-09-01,frontier
 Furniture Assembly,grok-4.7_xhigh,False,0.2083333333333333,0.3,0.3,2026-09-21,frontier
 Furniture Assembly,mistral-large-4-0_high,False,0.2083333333333333,0.3,0.3,2026-10-06,frontier

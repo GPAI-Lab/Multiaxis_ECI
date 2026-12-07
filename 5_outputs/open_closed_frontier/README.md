@@ -2,7 +2,7 @@
 
 The question of [Ihle (2026), *How far behind are open models?*](https://www.lesswrong.com/posts/rJcCrXyEsJKmmDpWG/how-far-behind-are-open-models), asked on our ECI-H scale instead of per-benchmark score thresholds: how many months does the open-weights frontier trail the closed one, and does the answer change with the access class of the benchmarks?
 
-Data generation 2026-11-18 (pipeline commit `3a654fe`: the feeds refreshed on 2026-11-18, with GDP.pdf v1.1, the Pro and Deep Think parallel-compute models out of the views and the lab's TriviaQA runs; five rate-scored benchmarks scored as items since `fcea240`), today pinned at 2026-11-23, ECI-H on Epoch's anchors (since 2026-11-19, a scale about a fifth tighter than the one of the earlier versions of this note). Figures and tables are copies of `5_outputs/data20261118/comparisons/frontier_gap_openness_*`; French versions in `fr/`. The months-behind figure, English and French, is drawn in the lab's print style (`viz.frontier_gap_print`, vector twins in `svg/` and `fr/svg/`; the `.html` twin is the interactive one): from 2024, axis cut at 20 months (a few intervals run off the top), overlapping record dots drawn as one disc split by colour.
+Data generation 2026-12-02 (pipeline commit `f9db37f`: the feeds refreshed on 2026-12-02), today pinned at 2026-12-07, ECI-H on Epoch's anchors (since 2026-11-19, a scale about a fifth tighter than the one of the earlier versions of this note). Figures and tables are copies of `5_outputs/data20261202/comparisons/frontier_gap_openness_*`; French versions in `fr/`. The months-behind figure, English and French, is drawn in the lab's print style (`viz.frontier_gap_print`, vector twins in `svg/` and `fr/svg/`; the `.html` twin is the interactive one): from 2024, axis cut at 20 months (a few intervals run off the top), overlapping record dots drawn as one disc split by colour.
 
 ![Months behind](frontier_gap_openness_lag.png)
 
@@ -12,12 +12,12 @@ Months behind the closed frontier over the last twelve months, median [80% inter
 
 | | All (89) | Public (60) | Semi-private (10) | Private (16) |
 |---|---|---|---|---|
-| At the open-weights frontier points (records and runners-up) | 6.0 [5.4, 6.7] | 5.4 [4.7, 6.2] | 5.8 [5.1, 6.6] | 7.4 [6.3, 8.3] |
-| On an average day (second-best to second-best) | 6.3 [5.2, 7.1] | 5.9 [4.7, 6.9] | 7.4 [6.6, 8.0] | 10.3 [8.9, 10.8] |
+| At the open-weights frontier points (records and runners-up) | 6.0 [5.3, 6.7] | 5.5 [4.7, 6.3] | 5.9 [5.2, 6.6] | 7.2 [6.2, 8.1] |
+| On an average day (second-best to second-best) | 6.3 [5.5, 7.0] | 6.2 [5.2, 7.1] | 7.3 [6.5, 8.0] | 9.6 [8.8, 10.4] |
 
-- **About six months.** On all benchmarks the open frontier points of the last year (the records and their runners-up, read against the closed second-best) sit where the closed frontier stood 6.0 months earlier (6.3 on an average day of the year); the trend lines through those points say the same order of magnitude (8.6 [7.5, 9.6] months today, gap over the closed slope). The closed frontier gains 19.6 ECI-H a year against 14.6 for open weights: the gap in points is widening.
-- **Private benchmarks show a longer lag**, 1.9 [0.6, 3.1] months more than public benchmarks at the frontier points (two fits on disjoint benchmarks, so an independent comparison), 4.2 [2.7, 5.6] on an average day. This is Ihle's direction (8-10 months private, 4-6 public).
-- **Semi-private sits in between** (5.8 months, against 5.4 on public and 7.4 on private; 7.4 on an average day, against 5.9 and 10.3).
+- **About six months.** On all benchmarks the open frontier points of the last year (the records and their runners-up, read against the closed second-best) sit where the closed frontier stood 6.0 months earlier (6.3 on an average day of the year); the trend lines through those points say the same order of magnitude (8.8 [7.8, 9.8] months today, gap over the closed slope). The closed frontier gains 19.6 ECI-H a year against 14.6 for open weights: the gap in points is widening.
+- **Private benchmarks show a longer lag**, 1.8 [0.5, 2.9] months more than public benchmarks at the frontier points (two fits on disjoint benchmarks, so an independent comparison), 3.5 [2.2, 4.7] on an average day. This is Ihle's direction (8-10 months private, 4-6 public).
+- **Semi-private sits in between** (5.9 months, against 5.5 on public and 7.2 on private; 7.3 on an average day, against 6.2 and 9.6).
 
 The three lags per scope: [`frontier_gap_openness_table.md`](frontier_gap_openness_table.md); every quantity (slopes, gaps in ECI-H) and the differences between scopes, private − public among them, in [`frontier_gap_openness_table.csv`](frontier_gap_openness_table.csv).
 
@@ -34,8 +34,8 @@ The three lags per scope: [`frontier_gap_openness_table.md`](frontier_gap_openne
 
 ## Caveats
 
-- Class fits are quick fits (max r̂ ≤ 1.021, at most 2 divergences out of 8,000, on private). Each keeps the two anchors, which have scores in every class (the June 2024 Claude 3.5 Sonnet has two on semi-private and two on private benchmarks).
-- Open coverage is thin outside public benchmarks: 31 open candidates on private benchmarks against 112 closed, 11 frontier points.
+- Class fits are quick fits (max r̂ ≤ 1.019, at most 5 divergences out of 8,000, on semi-private). Each keeps the two anchors, which have scores in every class (the June 2024 Claude 3.5 Sonnet has two on semi-private and two on private benchmarks).
+- Open coverage is thin outside public benchmarks: 31 open candidates on private benchmarks against 117 closed, 11 frontier points.
 - Gaps in ECI-H points depend on the linking; lags in months do not (any positive affine map per draw leaves them unchanged).
 - The human tiers of a class are placed by the few baselines left in it; on private benchmarks they sit implausibly high, and no number here reads them.
 - The frontier accelerates over 2024-2026, so a straight line through the records is a summary, not a model; the record lags are the headline.
@@ -48,7 +48,7 @@ python 3_fit/fit.py --preset canonical --human-merge
 python 3_fit/fit.py --preset canonical --access public       --human-merge --chains 4 --draws 2000 --tune 2000
 python 3_fit/fit.py --preset canonical --access semi_private --human-merge --chains 4 --draws 2000 --tune 2000
 python 3_fit/fit.py --preset canonical --access private      --human-merge --chains 4 --draws 2000 --tune 2000
-TODAY=2026-11-23 5_outputs/open_closed_frontier/make_plots.sh
+TODAY=2026-12-07 5_outputs/open_closed_frontier/make_plots.sh
 ```
 
 The code is `analysis.frontier_gap`, run per scope by `4_diagnostics/1_frontier_gap.py` and put side by side by `4_diagnostics/2_plot_frontier_gap.py`. The records CSVs (`frontier_gap_openness_<scope>_records.csv`) give every open record's lag, the closed models that first beat it and the share of borrowed or dated-back draws.

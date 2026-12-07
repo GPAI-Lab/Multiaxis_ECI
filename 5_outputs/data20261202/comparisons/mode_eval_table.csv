@@ -1,0 +1,2 @@
+fit,chains,draws,R2,RMSE,elpd_loo,loo_se,eta_rhat,ess_min,ess_med,divergences,khat_gt_0.7
+K=4 · no humans · flagship,29/50,29000,0.9665,0.044,-18438.9,200.6,1.042,445,22395,503,0.145

@@ -113,4 +113,5 @@ nemotron-3.5-bolt-e4b_thinking,open,"weights on Hugging Face (nvidia/NVIDIA-Nemo
 nvidia-nemotron-nano-9b-v2,open,"weights on Hugging Face (nvidia/NVIDIA-Nemotron-Nano-9B-v2, repository created 2025-08-12, public and ungated on 2026-11-18); released 2025-08-18"
 muse-ember-1.0,closed,"Meta AI, released 2026-11-09; Epoch: API access, no weights announced on 2026-11-18. Inside its 30-day window (closes 2026-12-09): re-check"
 muse-ember-1.0_max,closed,"same release as muse-ember-1.0: re-check after 2026-12-09"
-doubao-seed-evolving_high,closed,"ByteDance, released 2026-11-02; Epoch: API access, no weights announced on 2026-11-18. Inside its 30-day window (closes 2026-12-02): re-check"
+doubao-seed-evolving_high,closed,"ByteDance, released 2026-11-02; Epoch: API access, no weights announced on 2026-11-18; 30-day window closed 2026-12-02. Re-checked 2026-12-03: no ByteDance weights of that name on Hugging Face, closed"
+nemotron-3.5-super-vl,open,"weights on Hugging Face (nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16, NVFP4 and Base-BF16, repositories created 2026-10-12, public and ungated on 2026-12-03); released 2026-10-15"

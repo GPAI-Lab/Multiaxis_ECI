@@ -1,10 +1,10 @@
 {
-  "pipeline_repo": "https://github.com/General-Purpose-AI-Policy-Lab/benchmark-data-pipeline.git",
-  "pipeline_commit": "3a654fed3d02302ab3e089fe49e4c374d5d1a26d",
-  "pipeline_run_date": "20261118",
-  "pipeline_built_at": "2026-11-18T18:10:23+01:00",
+  "pipeline_repo": "https://github.com/GPAI-Lab/benchmark-data-pipeline.git",
+  "pipeline_commit": "f9db37fd0e9390f46e50d76f6bca3c0e8f27f33a",
+  "pipeline_run_date": "20261202",
+  "pipeline_built_at": "2026-12-03T16:49:01+01:00",
   "schema_version": "2.3",
-  "synced_at": "2026-11-18T17:15:57+00:00",
+  "synced_at": "2026-12-03T15:49:08+00:00",
   "files": [
     "all_scores_flat.csv",
     "human_baselines.csv",

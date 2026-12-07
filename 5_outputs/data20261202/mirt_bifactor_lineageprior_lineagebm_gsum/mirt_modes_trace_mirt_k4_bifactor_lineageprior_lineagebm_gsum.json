@@ -1,0 +1,200 @@
+{
+ "trace": "trace_mirt_k4_bifactor_lineageprior_lineagebm_gsum.nc",
+ "n_chains": 50,
+ "K": 4,
+ "basis": "mean-loading match (min permutation/sign-matched |corr| > 0.8) \u00b7 logp basins (no gap between sorted chain logps wider than 20 nats and 3 MC errors, across all chains and again within each mode); \u0394logp = mode mean chain logp minus the best mode's",
+ "chain_delta_logp": [
+  -74.4,
+  -66.8,
+  -70.1,
+  -52.0,
+  -67.1,
+  -86.1,
+  -64.8,
+  -66.2,
+  -64.0,
+  -79.9,
+  0.0,
+  -59.0,
+  -54.6,
+  -7.6,
+  -84.2,
+  -97.8,
+  -55.4,
+  -81.4,
+  -79.7,
+  -72.0,
+  -57.3,
+  -77.2,
+  -53.4,
+  -46.9,
+  -64.4,
+  -2.2,
+  -68.3,
+  -55.6,
+  -53.4,
+  -51.7,
+  -59.8,
+  -66.2,
+  -49.4,
+  -63.8,
+  -76.2,
+  -5.3,
+  -78.7,
+  -72.9,
+  -3.3,
+  -68.8,
+  -95.0,
+  -68.1,
+  -71.6,
+  -36.4,
+  -45.6,
+  -56.4,
+  -80.6,
+  -94.0,
+  -75.6,
+  -5.1
+ ],
+ "modes": [
+  {
+   "chains": [
+    25,
+    35
+   ],
+   "mean_logp": -25397.23388042842,
+   "min_matched_corr": 0.99,
+   "label": "A",
+   "delta_logp": 0.0,
+   "matched_corr_to_best": null
+  },
+  {
+   "chains": [
+    10,
+    13,
+    38,
+    49
+   ],
+   "mean_logp": -25397.49601442748,
+   "min_matched_corr": 0.991,
+   "label": "B",
+   "delta_logp": -0.3,
+   "matched_corr_to_best": 0.634
+  },
+  {
+   "chains": [
+    16
+   ],
+   "mean_logp": -25448.838757703692,
+   "min_matched_corr": 1.0,
+   "label": "C",
+   "delta_logp": -51.6,
+   "matched_corr_to_best": 0.134
+  },
+  {
+   "chains": [
+    0,
+    12,
+    24,
+    29,
+    30,
+    43,
+    44,
+    45
+   ],
+   "mean_logp": -25448.884055030256,
+   "min_matched_corr": 0.879,
+   "label": "D",
+   "delta_logp": -51.7,
+   "matched_corr_to_best": 0.896
+  },
+  {
+   "chains": [
+    1,
+    20,
+    22,
+    27,
+    32
+   ],
+   "mean_logp": -25449.97767544968,
+   "min_matched_corr": 0.992,
+   "label": "E",
+   "delta_logp": -52.7,
+   "matched_corr_to_best": 0.28
+  },
+  {
+   "chains": [
+    2,
+    3,
+    5,
+    6,
+    11,
+    18,
+    23,
+    28,
+    31,
+    37
+   ],
+   "mean_logp": -25458.596822944888,
+   "min_matched_corr": 0.87,
+   "label": "F",
+   "delta_logp": -61.4,
+   "matched_corr_to_best": 0.607
+  },
+  {
+   "chains": [
+    19,
+    33,
+    42
+   ],
+   "mean_logp": -25462.6223706734,
+   "min_matched_corr": 0.963,
+   "label": "G",
+   "delta_logp": -65.4,
+   "matched_corr_to_best": 0.393
+  },
+  {
+   "chains": [
+    4,
+    7,
+    8,
+    17,
+    26,
+    36,
+    39,
+    41,
+    48
+   ],
+   "mean_logp": -25464.389718030034,
+   "min_matched_corr": 0.892,
+   "label": "H",
+   "delta_logp": -67.2,
+   "matched_corr_to_best": 0.678
+  },
+  {
+   "chains": [
+    9,
+    14,
+    15,
+    21,
+    34,
+    40,
+    46,
+    47
+   ],
+   "mean_logp": -25479.094443623017,
+   "min_matched_corr": 0.809,
+   "label": "I",
+   "delta_logp": -81.9,
+   "matched_corr_to_best": 0.569
+  }
+ ],
+ "selected_chains": {
+  "chains": [
+   10,
+   13,
+   38,
+   49
+  ],
+  "why": "User, 2026-12-07: mode B (4 chains, delta logp -0.3), no further chains seeded in it (user: 4 chains are enough). Best integrated LOO of the 9 modes, 1,000 draws per chain (diagnostics/integrated_loo.json, 2026-12-06): +11.5 +/- 14.6 over A (2 chains, best logp; -2.4 +/- 11.5 on the 5,288 observations of 6,099 with k < 0.7 in both), +13.2 +/- 15.3 over G (3 chains), the other six modes 14 to 37 lower. B carries the named axes of the 2026-11-18 gsum (its mode A; matched |corr| 0.99 / 0.99 / 0.98 / 0.97, every signature benchmark in its axis's top 5 by share); A loses the last two (0.67 / 0.60)."
+ }
+}

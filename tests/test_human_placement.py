@@ -61,8 +61,25 @@ def test_content_file_parses_and_names_known_axes():
                    # gsum mode A on the 2026-11-18 data (2026-12-02): its specifics' own titles
                    "Chemistry & Biology Knowledge", "Visual Tasks & Grade-School Science",
                    # ... and its g, judged on its own title for the Average Human's MMLU row
-                   "General Capabilities (Agentic, Programming & Cyber)"}
+                   "General Capabilities (Agentic, Programming & Cyber)",
+                   # ... and its commonsense axis, VPCT on its own title (2026-12-07)
+                   "General Capabilities + Commonsense & Factual Knowledge"}
     assert flagship <= set(rules) <= flagship | exploration
+
+
+def test_a_borrowed_force_stops_where_the_axis_judges_the_pair_itself():
+    """VPCT is forced on the flagship's commonsense axis (user, 2026-12-07); the gsum axis that
+    borrows that title judges VPCT itself, so the force does not reach it."""
+    rules, forced = hp.content_rules(), hp.forced_pairs()
+    own = "Commonsense & Factual Knowledge"
+    gsum = "General Capabilities + Commonsense & Factual Knowledge"
+    assert "VPCT" in forced[own]
+    assert "VPCT" in hp.axis_forced(own, own, rules, forced)
+    assert "VPCT" not in hp.axis_forced(gsum, own, rules, forced)
+    # a borrowed force with no row of the borrower's own still carries (2026-11-06)
+    assert {"Cybench", "The Agent Company"} <= hp.axis_forced(
+        "General Capabilities + Agentic & Cyber Capabilities", "Agentic & Cyber Capabilities",
+        rules, forced)
 
 
 def test_a_tier_row_takes_one_tier_off_and_leaves_the_pair_judged():

@@ -104,12 +104,97 @@ def _untitled(fig: go.Figure) -> go.Figure:
     return out
 
 
+# Average glyph width of the figures' sans type, in ems, measured on the trend figures of
+# 2026-12-07 (bold title 0.48, regular captions 0.43 to 0.45) and rounded up, so that a text
+# which only nearly fits is wrapped rather than run off the figure.
+_EM_REGULAR, _EM_BOLD = 0.47, 0.51
+_LINE = 1.3                                   # line height, in ems
+
+
+def _wrap(text: str, max_chars: int) -> list[str]:
+    """`text` in lines of at most `max_chars` characters (a single word longer than that stays
+    whole): first at its ' · ' separators (the chain-group note a title carries), then between
+    words, in lines of even length rather than one full line and a short one."""
+    lines: list[str] = []
+    for chunk in text.split(" · "):
+        if lines and len(lines[-1]) + 3 + len(chunk) <= max_chars:
+            lines[-1] += " · " + chunk
+            continue
+        words = chunk.split(" ")
+        n = -(-len(chunk) // max(1, max_chars))                  # lines this chunk needs
+        target = min(max_chars, -(-len(chunk) // n) + 4)
+        cur = ""
+        for w in words:
+            if cur and len(cur) + 1 + len(w) > target:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = f"{cur} {w}" if cur else w
+        lines.append(cur)
+    return lines
+
+
+def fit_text(fig: go.Figure) -> go.Figure:
+    """A COPY of `fig` whose title and y-axis captions fit the figure (user, 2026-12-07: a long
+    axis name ran off the trend figures). A title wider than the room it has, the figure's width
+    less the left margin when it is set over the plot's left edge, wraps, and the figure grows
+    by the lines it adds, so the plot keeps its size; a y caption longer than its panel's height
+    wraps, the left margin making room (automargin). Widths are estimated from the type size;
+    a text holding markup (`<br>`, `<b>`) is left as its author wrote it. Applied at saving, so
+    the French twins, translated before, are fitted on their own words."""
+    out = go.Figure(fig)
+    lay = out.layout
+    width, height = lay.width or 700, lay.height or 450
+    m = lay.margin
+    mt = m.t if m.t is not None else 100
+    mb = m.b if m.b is not None else 80
+    ml = m.l if m.l is not None else 80
+    title = lay.title
+    if title.text and "<" not in title.text:
+        size = title.font.size or (lay.font.size or 12) * 17 / 12
+        em = _EM_BOLD if (title.font.weight or 0) >= 600 else _EM_REGULAR
+        left = ml if (title.xref == "paper" and title.xanchor == "left") else 0
+        room = width - left - 20
+        max_chars = int(room / (em * size))
+        lines = _wrap(title.text, max_chars) if max_chars >= 12 else [title.text]
+        if len(lines) > 1:
+            extra = (len(lines) - 1) * _LINE * size
+            # A title of two lines or more anchored by its top rises by half a line, whatever
+            # the number of lines (measured on kaleido renders, 2026-12-07: 18, 24 and 42 px
+            # titles, 2 to 4 lines); the anchor moves down by as much, so the first line stays
+            # where the single line was and the subtitle under it keeps its distance to the
+            # plot, which the margin grows by the added lines. (Moving it by the added lines
+            # pushed the subtitle onto the plot.)
+            y = title.y if isinstance(title.y, (int, float)) and title.yanchor == "top" else None
+            update = dict(title_text="<br>".join(lines), margin_t=int(mt + extra))
+            if lay.height:
+                update["height"] = int(height + extra)
+            if y is not None:
+                update["title_y"] = 1 - ((1 - y) * height + _LINE * size / 2) / (height + extra)
+            out.update_layout(**update)
+            height, mt = height + extra, mt + extra
+    plot_h = height - mt - mb
+    for ax in out.select_yaxes():
+        cap = ax.title.text
+        if not cap or "<" in cap:
+            continue
+        size = ax.title.font.size or 14
+        d0, d1 = ax.domain if ax.domain else (0, 1)
+        max_chars = int(plot_h * (d1 - d0) / (_EM_REGULAR * size))
+        lines = _wrap(cap, max_chars) if max_chars >= 12 else [cap]
+        if len(lines) > 1:
+            ax.title.text = "<br>".join(lines)
+            ax.automargin = True
+    return out
+
+
 def save_fig(fig: go.Figure, name: str, figures_dir: Path, *, scale: int = 2,
              svg: bool = False, svg_fig: go.Figure | None = None) -> None:
     """One PNG in `figures_dir`, its interactive twin in `figures_dir/html/` and, with `svg`,
     its vector twin in `figures_dir/svg/`, without the title and subtitle: the SVG goes into a
     document that sets its own caption. `svg_fig` is the figure to write there when the
-    document's version differs from the PNG's.
+    document's version differs from the PNG's. Each is written with its title and captions
+    fitted to it (`fit_text`).
 
     `scale` is the pixel multiplier: 2 for a figure laid out at the DASHBOARD scale, which is
     read on screen and zoomed into; 1 for one already laid out at the POST scale, whose type is
@@ -117,12 +202,13 @@ def save_fig(fig: go.Figure, name: str, figures_dir: Path, *, scale: int = 2,
     """
     html_dir = figures_dir / "html"
     html_dir.mkdir(parents=True, exist_ok=True)
-    fig.write_html(html_dir / f"{name}.html")
+    shown = fit_text(fig)
+    shown.write_html(html_dir / f"{name}.html")
     try:
-        fig.write_image(figures_dir / f"{name}.png", scale=scale)
+        shown.write_image(figures_dir / f"{name}.png", scale=scale)
         if svg:
             (figures_dir / "svg").mkdir(exist_ok=True)
-            _untitled(svg_fig or fig).write_image(figures_dir / "svg" / f"{name}.svg")
+            fit_text(_untitled(svg_fig or fig)).write_image(figures_dir / "svg" / f"{name}.svg")
     except Exception as e:
         print(f"  image export skipped for {name} ({type(e).__name__}: {e})")
 

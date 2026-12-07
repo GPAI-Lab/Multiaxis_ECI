@@ -1,0 +1,83 @@
+{
+  "confirmed": true,
+  "how": "User, 2026-12-07: names carried over from the 2026-11-18 gsum (its mode A, user 2026-12-02) to the selected mode B. Each axis of this frame matches the same-named axis there (median loadings, 103 common benchmarks, |corr| 0.992 / 0.994 / 0.983 / 0.975, same signs), and every signature benchmark is still among the axis's top 5 by share.",
+  "axes": {
+    "g": {
+      "title": "General Capabilities (Agentic, Programming & Cyber)",
+      "title_fr": "Capacités générales (agentique, programmation & cyber)",
+      "signature": [
+        "OSWorld",
+        "GDPval",
+        "Remote Labor Index"
+      ],
+      "top_benchmarks": [
+        "OSWorld",
+        "CL-bench",
+        "PostTrainBench v1.1",
+        "Remote Labor Index",
+        "GDPval",
+        "GBAEval",
+        "AISI CTF Suites - Practitioner",
+        "ExploitBench"
+      ]
+    },
+    "g+specific1": {
+      "title": "General Capabilities + Chemistry & Biology Knowledge",
+      "title_fr": "Capacités générales + connaissances en chimie & biologie",
+      "signature": [
+        "MMLU Chemistry",
+        "WMDP Chemistry",
+        "MMLU Biology"
+      ],
+      "top_benchmarks": [
+        "MMLU Chemistry",
+        "MMLU Biology",
+        "LAB-Bench LitQA2",
+        "WMDP Chemistry",
+        "WMDP Biology",
+        "GPQA Main Biology",
+        "GSM8K",
+        "OTIS Mock AIME 2024-2025"
+      ]
+    },
+    "g+specific2": {
+      "title": "General Capabilities + Visual Tasks & Grade-School Science",
+      "title_fr": "Capacités générales + tâches visuelles & sciences scolaires",
+      "signature": [
+        "GeoBench",
+        "OpenBookQA",
+        "ARC AI2"
+      ],
+      "top_benchmarks": [
+        "GeoBench",
+        "OpenBookQA",
+        "ARC AI2",
+        "SpireClimb",
+        "SimpleQA Verified",
+        "CAISI CTF-Archive-Diamond",
+        "FrontierMath Erdos",
+        "GSM8K"
+      ]
+    },
+    "g+specific3": {
+      "title": "General Capabilities + Commonsense & Factual Knowledge",
+      "title_fr": "Capacités générales + sens commun & connaissances factuelles",
+      "signature": [
+        "TriviaQA",
+        "HellaSwag",
+        "SimpleQA Verified"
+      ],
+      "top_benchmarks": [
+        "TriviaQA",
+        "HellaSwag",
+        "WinoGrande",
+        "SimpleBench",
+        "SimpleQA Verified",
+        "Visual Task Assessment (VISTA)",
+        "CadEval",
+        "Balrog"
+      ]
+    }
+  },
+  "decided": "2026-12-07 user, carried over to mode B (chains 10, 13, 38, 49); top benchmarks by axis share on those chains"
+}

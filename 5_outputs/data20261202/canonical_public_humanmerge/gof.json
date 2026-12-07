@@ -1,0 +1,18 @@
+{
+  "n_obs": 3232,
+  "n_nonzero_score": 3226,
+  "n_zero_score": 6,
+  "n_one_score": 23,
+  "zero_diag_threshold": 0.005,
+  "rmse": 0.07213175870954781,
+  "mae": 0.049466682995828466,
+  "bayesian_r2": 0.9080130708637366,
+  "ks_stat": 0.03367215254363448,
+  "ks_p": 0.0021398675248826956,
+  "pit_mean": 0.5011860465065517,
+  "pit_var": 0.0744122839115957,
+  "pit_kind": "loo",
+  "pit_n": 3006,
+  "pit_n_pareto_k_high": 197,
+  "zero_pred_below_threshold": 0.4618333333333333
+}

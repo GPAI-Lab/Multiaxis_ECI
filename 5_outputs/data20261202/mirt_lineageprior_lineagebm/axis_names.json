@@ -1,0 +1,82 @@
+{
+  "confirmed": true,
+  "how": "User, 2026-12-07: names carried over from the 2026-11-18 flagship (itself carrying the 2026-10-19 names, user 2026-10-21) to the selected mode D. Each axis of this frame matches the same-numbered named axis (median loadings, 103 common benchmarks, |corr| 0.991 / 0.977 / 0.963 / 0.970, same signs), and every signature benchmark is still among the axis's top 12 by share.",
+  "axes": {
+    "axis1": {
+      "title": "Scientific Knowledge & Reasoning",
+      "title_fr": "Connaissances et raisonnements scientifiques",
+      "signature": [
+        "OTIS Mock AIME 2024-2025",
+        "MMLU Chemistry",
+        "GPQA Main Chemistry"
+      ],
+      "top_benchmarks": [
+        "OTIS Mock AIME 2024-2025",
+        "MATH Level 5",
+        "GPQA Main Chemistry",
+        "GPQA Diamond Chemistry",
+        "GPQA Main Biology",
+        "ARC-AGI",
+        "AudioMultiChallenge",
+        "MMLU Biology"
+      ]
+    },
+    "axis2": {
+      "title": "Agentic Capabilities & Programming",
+      "title_fr": "Capacités agentiques & Programmation",
+      "signature": [
+        "OSWorld",
+        "SWE Atlas",
+        "APEX-Agents"
+      ],
+      "top_benchmarks": [
+        "OSWorld",
+        "MirrorCode",
+        "PostTrainBench v1.1",
+        "SWE Atlas",
+        "Remote Labor Index",
+        "CL-bench",
+        "MCP Atlas",
+        "DeepSWE"
+      ]
+    },
+    "axis3": {
+      "title": "Cyber Capabilities",
+      "title_fr": "Capacités cyber",
+      "signature": [
+        "CyScenarioBench",
+        "CyberGym",
+        "Cybench"
+      ],
+      "top_benchmarks": [
+        "Furniture Assembly",
+        "CyberGym",
+        "CyScenarioBench",
+        "FrontierMath Erdos",
+        "GBAEval",
+        "Lech Mazur Writing",
+        "Cybench",
+        "Surface Evolver Bench"
+      ]
+    },
+    "axis4": {
+      "title": "Commonsense & Factual Knowledge",
+      "title_fr": "Sens commun & connaissances factuelles",
+      "signature": [
+        "OpenBookQA",
+        "ARC AI2",
+        "SimpleQA Verified"
+      ],
+      "top_benchmarks": [
+        "SimpleQA Verified",
+        "HellaSwag",
+        "ARC AI2",
+        "OpenBookQA",
+        "WinoGrande",
+        "SimpleBench",
+        "GDP.pdf v1.1",
+        "LAB-Bench Protocol"
+      ]
+    }
+  }
+}

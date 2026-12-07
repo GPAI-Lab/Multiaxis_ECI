@@ -231,7 +231,7 @@ def test_trend_fig_colours_fit_sets():
 
 def test_trend_standalone_explains_itself():
     """The per-fit panel is read without a caption: a regime-grouped legend in the
-    bottom-right corner, a labelled today line, no tier intervals, the title set left."""
+    top-left corner, a labelled today line, no tier intervals, the title set left."""
     import pandas as pd
 
     from multiaxis_eci.analysis.forecast import ForecastResult
@@ -258,7 +258,7 @@ def test_trend_standalone_explains_itself():
                              title="Axis 1: Fluid Intelligence & Mathematics",
                              subtitle="Frontier forecast against human tiers",
                              today="2026-01-01", standalone=True)
-    assert fig.layout.showlegend and fig.layout.legend.xanchor == "right"
+    assert fig.layout.showlegend and fig.layout.legend.xanchor == "left"
     shown = [t.name for t in fig.data if t.showlegend is not False and t.x == (None,)]
     assert shown == ["Reasoning models (frontier)", "Projected trend",
                      "Non-reasoning models (frontier)", "Projected trend",
@@ -277,11 +277,21 @@ def test_trend_standalone_explains_itself():
     assert legend_fr == ["Modèles de raisonnement (frontière)", "Tendance projetée",
                          "Modèles sans raisonnement (frontière)", "Tendance projetée",
                          "Modèles d'IA non-frontière"]
-    # The document twin keeps the bottom and top tiers' intervals, as whiskers near the
-    # panel's right edge.
+    # With tier_intervals (the per-fit PNG and its document twin since 2026-12-07, user), the
+    # bottom and top tiers' intervals are whiskers near the panel's right edge, even the
+    # narrow one, named in the legend, and they leave the range alone.
     doc = frontier_trend_fig({"axis1": dict(fc=fc, tl=tl, hs=hs)}, ["axis1"], today="2026-01-01",
                              standalone=True, tier_intervals=True)
-    assert sum(getattr(t.marker, "symbol", None) == "square" for t in doc.data) == 2
+    drawn = [t for t in doc.data if not (isinstance(t.x, tuple) and t.x == (None,))]
+    assert sum(getattr(t.marker, "symbol", None) == "square" for t in drawn) == 2
+    legend_doc = [t.name for t in doc.data if t.showlegend is not False and t.x == (None,)]
+    assert legend_doc[-1] == "Human tier, 80% interval"
+    assert doc.layout.yaxis.range == fig.layout.yaxis.range
+    # An axis with a single tier draws its interval once, not as both the bottom and the top.
+    one = frontier_trend_fig({"axis1": dict(fc=fc, tl=tl, hs=hs.iloc[[1]])}, ["axis1"],
+                             today="2026-01-01", standalone=True, tier_intervals=True)
+    drawn = [t for t in one.data if not (isinstance(t.x, tuple) and t.x == (None,))]
+    assert sum(getattr(t.marker, "symbol", None) == "square" for t in drawn) == 1
     from multiaxis_eci.viz.core import _untitled
     assert _untitled(fig).layout.title.text is None
     assert _untitled(fig).layout.margin.t < fig.layout.margin.t

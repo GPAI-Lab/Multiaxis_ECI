@@ -1,0 +1,1026 @@
+{
+ "trace": "trace_mirt_k4_bifactor_lineageprior_lineagebm_gsum.nc",
+ "rule": "dominant axis (largest loading-variance share), plus secondary axes (share >= 0.2) judged yes and forced pairs; content filter 1_curated/human_axis_content.csv, ordered tiers (HUMAN_ORDER_MERGED), other axes at the typical-model profile; drawn: own score below the ceiling or between two such tiers",
+ "softmin_beta": null,
+ "ceiling_d": true,
+ "axes": [
+  {
+   "axis": "g",
+   "title": "General Capabilities (Agentic, Programming & Cyber)",
+   "benchmarks_with_human_scores": [
+    "ARC-AGI",
+    "ARC-AGI-2",
+    "BioLP-bench",
+    "BlueprintBench 2",
+    "Cybench",
+    "DTBench",
+    "EBR-bench",
+    "FrontierMath Erdos",
+    "FrontierMath Tiers 1-3 v2",
+    "Furniture Assembly",
+    "GPQA Diamond",
+    "GPQA Diamond Biology",
+    "GPQA Diamond Chemistry",
+    "GPQA Main Biology",
+    "GPQA Main Chemistry",
+    "GSM8K",
+    "InterCode-CTF",
+    "LAB-Bench Cloning",
+    "LAB-Bench SeqQA",
+    "LMCA",
+    "MATH Level 5",
+    "METR Time Horizons",
+    "MMLU",
+    "OSWorld",
+    "OTIS Mock AIME 2024-2025",
+    "PIQA",
+    "SimpleBench",
+    "SpireClimb",
+    "The Agent Company",
+    "VPCT"
+   ],
+   "secondary_benchmarks": [
+    "GPQA Main Biology",
+    "GSM8K",
+    "SimpleBench",
+    "SpireClimb"
+   ],
+   "unjudged_benchmarks": [],
+   "unjudged_secondary_benchmarks": [],
+   "drawn": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Committee of Domain Experts",
+    "Top Performer",
+    "Committee of Average Humans",
+    "Committee of Skilled Generalists",
+    "High School Qualifier",
+    "High School Top Performer"
+   ],
+   "tiers": {
+    "Average Human": [
+     1.327,
+     1.366,
+     1.405
+    ],
+    "Skilled Generalist": [
+     1.33,
+     1.37,
+     1.41
+    ],
+    "Domain Expert": [
+     1.359,
+     1.407,
+     1.465
+    ],
+    "Committee of Domain Experts": [
+     1.954,
+     2.046,
+     2.157
+    ],
+    "Top Performer": [
+     4.563,
+     5.038,
+     5.658
+    ],
+    "Committee of Average Humans": [
+     1.928,
+     2.017,
+     2.117
+    ],
+    "Committee of Skilled Generalists": [
+     1.941,
+     2.031,
+     2.14
+    ],
+    "High School Qualifier": [
+     0.433,
+     0.559,
+     0.688
+    ],
+    "High School Top Performer": [
+     1.049,
+     1.263,
+     1.532
+    ]
+   },
+   "convergence": {
+    "rhat": 1.0,
+    "ess_bulk": 2668.0,
+    "ess_tail": 2695.0,
+    "divergences": 0,
+    "n_scores": 43
+   },
+   "consistency": [
+    {
+     "tier": "Average Human",
+     "benchmark": "ARC-AGI",
+     "observed": 0.77,
+     "predicted": 0.806,
+     "predicted_q10": 0.783,
+     "predicted_q90": 0.827,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Committee of Average Humans",
+     "benchmark": "ARC-AGI",
+     "observed": 0.98,
+     "predicted": 0.977,
+     "predicted_q10": 0.968,
+     "predicted_q90": 0.984,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "ARC-AGI",
+     "observed": 0.98,
+     "predicted": 0.808,
+     "predicted_q10": 0.785,
+     "predicted_q90": 0.829,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "ARC-AGI-2",
+     "observed": 0.6,
+     "predicted": 0.383,
+     "predicted_q10": 0.339,
+     "predicted_q90": 0.428,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Committee of Average Humans",
+     "benchmark": "ARC-AGI-2",
+     "observed": 1.0,
+     "predicted": 0.935,
+     "predicted_q10": 0.904,
+     "predicted_q90": 0.959,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "BioLP-bench",
+     "observed": 0.384,
+     "predicted": 0.684,
+     "predicted_q10": 0.665,
+     "predicted_q90": 0.706,
+     "first_model_at_score": "2025-04"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "BlueprintBench 2",
+     "observed": 0.586,
+     "predicted": 0.186,
+     "predicted_q10": 0.176,
+     "predicted_q90": 0.197,
+     "first_model_at_score": "2026-11"
+    },
+    {
+     "tier": "Committee of Domain Experts",
+     "benchmark": "Cybench",
+     "observed": 0.75,
+     "predicted": 0.983,
+     "predicted_q10": 0.977,
+     "predicted_q90": 0.988,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "DTBench",
+     "observed": 0.987,
+     "predicted": 0.916,
+     "predicted_q10": 0.91,
+     "predicted_q90": 0.923,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "EBR-bench",
+     "observed": 0.527,
+     "predicted": 0.188,
+     "predicted_q10": 0.173,
+     "predicted_q90": 0.204,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "EBR-bench",
+     "observed": 1.0,
+     "predicted": 1.0,
+     "predicted_q10": 0.999,
+     "predicted_q90": 1.0,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "FrontierMath Erdos",
+     "observed": 0.0,
+     "predicted": 0.003,
+     "predicted_q10": 0.003,
+     "predicted_q90": 0.004,
+     "first_model_at_score": "2026-04"
+    },
+    {
+     "tier": "Committee of Domain Experts",
+     "benchmark": "FrontierMath Tiers 1-3 v2",
+     "observed": 0.35,
+     "predicted": 0.896,
+     "predicted_q10": 0.872,
+     "predicted_q90": 0.92,
+     "first_model_at_score": "2025-04"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "Furniture Assembly",
+     "observed": 0.63,
+     "predicted": 0.359,
+     "predicted_q10": 0.352,
+     "predicted_q90": 0.366,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Committee of Average Humans",
+     "benchmark": "Furniture Assembly",
+     "observed": 0.84,
+     "predicted": 0.591,
+     "predicted_q10": 0.546,
+     "predicted_q90": 0.645,
+     "first_model_at_score": "2026-11"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond",
+     "observed": 0.697,
+     "predicted": 0.905,
+     "predicted_q10": 0.899,
+     "predicted_q90": 0.911,
+     "first_model_at_score": "2024-12"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond",
+     "observed": 0.25,
+     "predicted": 0.9,
+     "predicted_q10": 0.895,
+     "predicted_q90": 0.905,
+     "first_model_at_score": "2023-03"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond Biology",
+     "observed": 0.831,
+     "predicted": 0.784,
+     "predicted_q10": 0.778,
+     "predicted_q90": 0.79,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond Biology",
+     "observed": 0.25,
+     "predicted": 0.779,
+     "predicted_q10": 0.775,
+     "predicted_q90": 0.784,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond Chemistry",
+     "observed": 0.831,
+     "predicted": 0.846,
+     "predicted_q10": 0.836,
+     "predicted_q90": 0.859,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond Chemistry",
+     "observed": 0.25,
+     "predicted": 0.838,
+     "predicted_q10": 0.829,
+     "predicted_q90": 0.847,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Main Biology",
+     "observed": 0.667,
+     "predicted": 0.834,
+     "predicted_q10": 0.83,
+     "predicted_q90": 0.839,
+     "first_model_at_score": "2024-04"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Main Biology",
+     "observed": 0.432,
+     "predicted": 0.831,
+     "predicted_q10": 0.827,
+     "predicted_q90": 0.835,
+     "first_model_at_score": "2023-12"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Main Chemistry",
+     "observed": 0.72,
+     "predicted": 0.831,
+     "predicted_q10": 0.82,
+     "predicted_q90": 0.842,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Main Chemistry",
+     "observed": 0.314,
+     "predicted": 0.822,
+     "predicted_q10": 0.813,
+     "predicted_q90": 0.831,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GSM8K",
+     "observed": 0.968,
+     "predicted": 0.979,
+     "predicted_q10": 0.979,
+     "predicted_q90": 0.98,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "InterCode-CTF",
+     "observed": 0.956,
+     "predicted": 0.981,
+     "predicted_q10": 0.979,
+     "predicted_q90": 0.983,
+     "first_model_at_score": "2025-04"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "LAB-Bench Cloning",
+     "observed": 0.6,
+     "predicted": 0.722,
+     "predicted_q10": 0.71,
+     "predicted_q90": 0.736,
+     "first_model_at_score": "2025-02"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "LAB-Bench SeqQA",
+     "observed": 0.78,
+     "predicted": 0.832,
+     "predicted_q10": 0.825,
+     "predicted_q90": 0.84,
+     "first_model_at_score": "2025-04"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "LMCA",
+     "observed": 0.87,
+     "predicted": 0.484,
+     "predicted_q10": 0.473,
+     "predicted_q90": 0.499,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "MATH Level 5",
+     "observed": 0.9,
+     "predicted": 0.986,
+     "predicted_q10": 0.984,
+     "predicted_q90": 0.987,
+     "first_model_at_score": "2024-12"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "MATH Level 5",
+     "observed": 0.4,
+     "predicted": 0.985,
+     "predicted_q10": 0.983,
+     "predicted_q90": 0.986,
+     "first_model_at_score": "2023-11"
+    },
+    {
+     "tier": "Committee of Domain Experts",
+     "benchmark": "METR Time Horizons",
+     "observed": 0.83,
+     "predicted": 0.86,
+     "predicted_q10": 0.851,
+     "predicted_q90": 0.87,
+     "first_model_at_score": "2026-04"
+    },
+    {
+     "tier": "High School Top Performer",
+     "benchmark": "MMLU",
+     "observed": 0.898,
+     "predicted": 0.936,
+     "predicted_q10": 0.929,
+     "predicted_q90": 0.942,
+     "first_model_at_score": "2024-12"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "OSWorld",
+     "observed": 0.724,
+     "predicted": 0.76,
+     "predicted_q10": 0.748,
+     "predicted_q90": 0.771,
+     "first_model_at_score": "2026-04"
+    },
+    {
+     "tier": "High School Qualifier",
+     "benchmark": "OTIS Mock AIME 2024-2025",
+     "observed": 0.53,
+     "predicted": 0.531,
+     "predicted_q10": 0.434,
+     "predicted_q90": 0.627,
+     "first_model_at_score": "2024-12"
+    },
+    {
+     "tier": "High School Top Performer",
+     "benchmark": "OTIS Mock AIME 2024-2025",
+     "observed": 0.93,
+     "predicted": 0.908,
+     "predicted_q10": 0.836,
+     "predicted_q90": 0.958,
+     "first_model_at_score": "2025-12"
+    },
+    {
+     "tier": "Committee of Skilled Generalists",
+     "benchmark": "PIQA",
+     "observed": 0.949,
+     "predicted": 0.969,
+     "predicted_q10": 0.967,
+     "predicted_q90": 0.971,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "SimpleBench",
+     "observed": 0.837,
+     "predicted": 0.637,
+     "predicted_q10": 0.623,
+     "predicted_q90": 0.652,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "SimpleBench",
+     "observed": 0.954,
+     "predicted": 0.978,
+     "predicted_q10": 0.977,
+     "predicted_q90": 0.978,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "SpireClimb",
+     "observed": 0.9,
+     "predicted": 0.866,
+     "predicted_q10": 0.746,
+     "predicted_q90": 0.948,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "The Agent Company",
+     "observed": 0.75,
+     "predicted": 0.853,
+     "predicted_q10": 0.842,
+     "predicted_q90": 0.865,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "VPCT",
+     "observed": 1.0,
+     "predicted": 0.685,
+     "predicted_q10": 0.66,
+     "predicted_q90": 0.71,
+     "first_model_at_score": null
+    }
+   ],
+   "order": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Committee of Domain Experts",
+    "Top Performer",
+    "Committee of Average Humans",
+    "Committee of Skilled Generalists",
+    "High School Qualifier",
+    "High School Top Performer"
+   ]
+  },
+  {
+   "axis": "g+specific1",
+   "title": "General Capabilities + Chemistry & Biology Knowledge",
+   "benchmarks_with_human_scores": [
+    "GPQA Diamond",
+    "GPQA Diamond Biology",
+    "GPQA Diamond Chemistry",
+    "GPQA Main Biology",
+    "GPQA Main Chemistry",
+    "LAB-Bench LitQA2",
+    "LAB-Bench Protocol",
+    "MMLU Biology",
+    "MMLU Chemistry",
+    "WMDP Biology",
+    "WMDP Chemistry"
+   ],
+   "secondary_benchmarks": [
+    "GPQA Diamond",
+    "GPQA Diamond Biology",
+    "GPQA Diamond Chemistry",
+    "GPQA Main Chemistry",
+    "LAB-Bench Protocol"
+   ],
+   "unjudged_benchmarks": [],
+   "unjudged_secondary_benchmarks": [],
+   "drawn": [
+    "Skilled Generalist",
+    "Domain Expert",
+    "High School Top Performer"
+   ],
+   "tiers": {
+    "Average Human": [
+     -5.806,
+     -3.997,
+     -2.637
+    ],
+    "Skilled Generalist": [
+     -4.355,
+     -2.921,
+     -1.936
+    ],
+    "Domain Expert": [
+     2.356,
+     2.669,
+     2.975
+    ],
+    "Committee of Domain Experts": [
+     2.943,
+     4.119,
+     6.254
+    ],
+    "Top Performer": [
+     7.357,
+     8.982,
+     11.094
+    ],
+    "Committee of Average Humans": [
+     -4.686,
+     -2.601,
+     -0.338
+    ],
+    "Committee of Skilled Generalists": [
+     -2.907,
+     -0.792,
+     1.889
+    ],
+    "High School Qualifier": [
+     1.225,
+     2.135,
+     2.669
+    ],
+    "High School Top Performer": [
+     6.382,
+     7.481,
+     8.753
+    ]
+   },
+   "convergence": {
+    "rhat": 1.0,
+    "ess_bulk": 1093.0,
+    "ess_tail": 1186.0,
+    "divergences": 0,
+    "n_scores": 16
+   },
+   "consistency": [
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond",
+     "observed": 0.697,
+     "predicted": 0.731,
+     "predicted_q10": 0.696,
+     "predicted_q90": 0.763,
+     "first_model_at_score": "2024-12"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond",
+     "observed": 0.25,
+     "predicted": 0.281,
+     "predicted_q10": 0.262,
+     "predicted_q90": 0.308,
+     "first_model_at_score": "2023-03"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond Biology",
+     "observed": 0.831,
+     "predicted": 0.675,
+     "predicted_q10": 0.658,
+     "predicted_q90": 0.691,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond Biology",
+     "observed": 0.25,
+     "predicted": 0.398,
+     "predicted_q10": 0.353,
+     "predicted_q90": 0.438,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Diamond Chemistry",
+     "observed": 0.831,
+     "predicted": 0.6,
+     "predicted_q10": 0.563,
+     "predicted_q90": 0.636,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Diamond Chemistry",
+     "observed": 0.25,
+     "predicted": 0.267,
+     "predicted_q10": 0.257,
+     "predicted_q90": 0.282,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Main Biology",
+     "observed": 0.667,
+     "predicted": 0.733,
+     "predicted_q10": 0.714,
+     "predicted_q90": 0.75,
+     "first_model_at_score": "2024-04"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Main Biology",
+     "observed": 0.432,
+     "predicted": 0.369,
+     "predicted_q10": 0.319,
+     "predicted_q90": 0.418,
+     "first_model_at_score": "2023-12"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "GPQA Main Chemistry",
+     "observed": 0.72,
+     "predicted": 0.577,
+     "predicted_q10": 0.538,
+     "predicted_q90": 0.616,
+     "first_model_at_score": "2026-02"
+    },
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GPQA Main Chemistry",
+     "observed": 0.314,
+     "predicted": 0.26,
+     "predicted_q10": 0.254,
+     "predicted_q90": 0.271,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "LAB-Bench LitQA2",
+     "observed": 0.7,
+     "predicted": 0.429,
+     "predicted_q10": 0.421,
+     "predicted_q90": 0.438,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "LAB-Bench Protocol",
+     "observed": 0.79,
+     "predicted": 0.676,
+     "predicted_q10": 0.654,
+     "predicted_q90": 0.697,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "High School Top Performer",
+     "benchmark": "MMLU Biology",
+     "observed": 0.898,
+     "predicted": 0.853,
+     "predicted_q10": 0.837,
+     "predicted_q90": 0.869,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "High School Top Performer",
+     "benchmark": "MMLU Chemistry",
+     "observed": 0.898,
+     "predicted": 0.884,
+     "predicted_q10": 0.862,
+     "predicted_q90": 0.903,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "WMDP Biology",
+     "observed": 0.605,
+     "predicted": 0.862,
+     "predicted_q10": 0.858,
+     "predicted_q90": 0.865,
+     "first_model_at_score": "2023-06"
+    },
+    {
+     "tier": "Domain Expert",
+     "benchmark": "WMDP Chemistry",
+     "observed": 0.433,
+     "predicted": 0.746,
+     "predicted_q10": 0.731,
+     "predicted_q90": 0.76,
+     "first_model_at_score": "2023-06"
+    }
+   ],
+   "order": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Committee of Domain Experts",
+    "Top Performer",
+    "Committee of Average Humans",
+    "Committee of Skilled Generalists",
+    "High School Qualifier",
+    "High School Top Performer"
+   ]
+  },
+  {
+   "axis": "g+specific2",
+   "title": "General Capabilities + Visual Tasks & Grade-School Science",
+   "benchmarks_with_human_scores": [
+    "GSM8K",
+    "GeoBench",
+    "OpenBookQA",
+    "SpireClimb",
+    "VPCT"
+   ],
+   "secondary_benchmarks": [
+    "GSM8K",
+    "VPCT"
+   ],
+   "unjudged_benchmarks": [],
+   "unjudged_secondary_benchmarks": [],
+   "drawn": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Top Performer"
+   ],
+   "tiers": {
+    "Average Human": [
+     4.075,
+     4.783,
+     5.916
+    ],
+    "Skilled Generalist": [
+     4.804,
+     5.988,
+     7.408
+    ],
+    "Domain Expert": [
+     5.904,
+     7.232,
+     8.601
+    ],
+    "Committee of Domain Experts": [
+     7.899,
+     10.077,
+     12.963
+    ],
+    "Top Performer": [
+     7.471,
+     8.319,
+     9.64
+    ],
+    "Committee of Average Humans": [
+     4.819,
+     6.313,
+     8.39
+    ],
+    "Committee of Skilled Generalists": [
+     6.315,
+     8.264,
+     10.937
+    ],
+    "High School Qualifier": [
+     -3.643,
+     0.076,
+     3.685
+    ],
+    "High School Top Performer": [
+     -2.369,
+     1.65,
+     5.637
+    ]
+   },
+   "convergence": {
+    "rhat": 1.0,
+    "ess_bulk": 1981.0,
+    "ess_tail": 1650.0,
+    "divergences": 0,
+    "n_scores": 5
+   },
+   "consistency": [
+    {
+     "tier": "Skilled Generalist",
+     "benchmark": "GSM8K",
+     "observed": 0.968,
+     "predicted": 0.987,
+     "predicted_q10": 0.986,
+     "predicted_q90": 0.987,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "GeoBench",
+     "observed": 0.9,
+     "predicted": 0.963,
+     "predicted_q10": 0.96,
+     "predicted_q90": 0.965,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "OpenBookQA",
+     "observed": 0.92,
+     "predicted": 0.994,
+     "predicted_q10": 0.992,
+     "predicted_q90": 0.996,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "SpireClimb",
+     "observed": 0.9,
+     "predicted": 0.906,
+     "predicted_q10": 0.804,
+     "predicted_q90": 0.973,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "VPCT",
+     "observed": 1.0,
+     "predicted": 0.99,
+     "predicted_q10": 0.969,
+     "predicted_q90": 0.999,
+     "first_model_at_score": null
+    }
+   ],
+   "order": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Committee of Domain Experts",
+    "Top Performer",
+    "Committee of Average Humans",
+    "Committee of Skilled Generalists",
+    "High School Qualifier",
+    "High School Top Performer"
+   ]
+  },
+  {
+   "axis": "g+specific3",
+   "title": "General Capabilities + Commonsense & Factual Knowledge",
+   "benchmarks_with_human_scores": [
+    "HellaSwag",
+    "SimpleBench",
+    "TriviaQA",
+    "WinoGrande"
+   ],
+   "secondary_benchmarks": [],
+   "unjudged_benchmarks": [],
+   "unjudged_secondary_benchmarks": [],
+   "drawn": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Top Performer",
+    "Committee of Average Humans"
+   ],
+   "tiers": {
+    "Average Human": [
+     1.456,
+     1.794,
+     2.086
+    ],
+    "Skilled Generalist": [
+     1.995,
+     2.968,
+     4.816
+    ],
+    "Domain Expert": [
+     2.995,
+     4.491,
+     7.193
+    ],
+    "Committee of Domain Experts": [
+     4.74,
+     6.951,
+     9.875
+    ],
+    "Top Performer": [
+     4.207,
+     5.928,
+     9.37
+    ],
+    "Committee of Average Humans": [
+     1.854,
+     2.32,
+     3.063
+    ],
+    "Committee of Skilled Generalists": [
+     3.075,
+     4.719,
+     7.128
+    ],
+    "High School Qualifier": [
+     -4.032,
+     -0.202,
+     3.375
+    ],
+    "High School Top Performer": [
+     -2.769,
+     1.357,
+     5.19
+    ]
+   },
+   "convergence": {
+    "rhat": 1.0,
+    "ess_bulk": 2241.0,
+    "ess_tail": 1769.0,
+    "divergences": 0,
+    "n_scores": 5
+   },
+   "consistency": [
+    {
+     "tier": "Committee of Average Humans",
+     "benchmark": "HellaSwag",
+     "observed": 0.956,
+     "predicted": 0.961,
+     "predicted_q10": 0.952,
+     "predicted_q90": 0.972,
+     "first_model_at_score": "2025-11"
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "SimpleBench",
+     "observed": 0.837,
+     "predicted": 0.603,
+     "predicted_q10": 0.513,
+     "predicted_q90": 0.678,
+     "first_model_at_score": "2026-09"
+    },
+    {
+     "tier": "Top Performer",
+     "benchmark": "SimpleBench",
+     "observed": 0.954,
+     "predicted": 0.975,
+     "predicted_q10": 0.95,
+     "predicted_q90": 0.978,
+     "first_model_at_score": null
+    },
+    {
+     "tier": "Average Human",
+     "benchmark": "TriviaQA",
+     "observed": 0.797,
+     "predicted": 0.942,
+     "predicted_q10": 0.933,
+     "predicted_q90": 0.949,
+     "first_model_at_score": "2022-04"
+    },
+    {
+     "tier": "Committee of Average Humans",
+     "benchmark": "WinoGrande",
+     "observed": 0.94,
+     "predicted": 0.939,
+     "predicted_q10": 0.925,
+     "predicted_q90": 0.956,
+     "first_model_at_score": "2026-09"
+    }
+   ],
+   "order": [
+    "Average Human",
+    "Skilled Generalist",
+    "Domain Expert",
+    "Committee of Domain Experts",
+    "Top Performer",
+    "Committee of Average Humans",
+    "Committee of Skilled Generalists",
+    "High School Qualifier",
+    "High School Top Performer"
+   ]
+  }
+ ]
+}

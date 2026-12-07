@@ -90,6 +90,7 @@ MiniMax-M2.5,open,epoch:Open weights (unrestricted)
 MiniMax-M2.5_high,open,family:MiniMax-M2.5
 MiniMax-M2.7,open,epoch:Open weights (non-commercial)
 MiniMax-M3,open,epoch:Open weights (restricted use)
+MiniMax-M3.1-Flash,open,family:MiniMax-M3.1-Flash_xhigh
 MiniMax-M3.1-Flash_xhigh,open,override
 MiniMax-M3_high,open,epoch:Open weights (restricted use)
 MiniMax-M3_none,open,epoch:Open weights (restricted use)
@@ -474,7 +475,6 @@ gemini-3-flash-preview_medium,closed,epoch:API access
 gemini-3-flash-preview_minimal,closed,epoch:API access
 gemini-3-pro-preview_high,closed,epoch:API access
 gemini-3-pro-preview_low,closed,epoch:API access
-gemini-3-pro-preview_thinking,closed,family:gemini-3-pro-preview_low
 gemini-3.1-flash-lite,closed,epoch:API access
 gemini-3.1-flash-lite_high,closed,epoch:API access
 gemini-3.1-flash-lite_low,closed,epoch:API access
@@ -517,6 +517,14 @@ gemini-4-carbon_low,closed,epoch:API access
 gemini-4-carbon_medium,closed,epoch:API access
 gemini-4-hydrogen,closed,epoch:API access
 gemini-4-hydrogen_high,closed,epoch:API access
+gemini-4-hydrogen_low,closed,epoch:API access
+gemini-4-hydrogen_medium,closed,epoch:API access
+gemini-4-hydrogen_xhigh,closed,epoch:API access
+gemini-4-neon,closed,epoch:API access
+gemini-4-neon_high,closed,epoch:API access
+gemini-4-neon_low,closed,epoch:API access
+gemini-4-neon_medium,closed,epoch:API access
+gemini-4-neon_xhigh,closed,epoch:API access
 gemini-exp-1206,closed,epoch:API access
 gemini-robotics-er-1.5-preview,closed,override
 gemini-robotics-er-1.6-preview,closed,epoch:API access
@@ -564,6 +572,7 @@ glm-5.2_minimal,open,epoch:Open weights (unrestricted)
 glm-5.2_none,open,epoch:Open weights (unrestricted)
 glm-5.2_xhigh,open,family:glm-5.2_high
 glm-5.3,open,override
+glm-5.3-flash,open,family:glm-5.3-flash_high
 glm-5.3-flash_high,open,epoch:Open weights (unrestricted)
 glm-5.3-flash_low,open,epoch:Open weights (unrestricted)
 glm-5.3-flash_max,open,epoch:Open weights (unrestricted)
@@ -625,6 +634,7 @@ gpt-5.1-codex-max,closed,epoch:API access
 gpt-5.1-codex-max_high,closed,epoch:API access
 gpt-5.1-codex-max_xhigh,closed,epoch:API access
 gpt-5.1-codex-mini,closed,epoch:API access
+gpt-5.1-instant,closed,epoch:API access
 gpt-5.2-2025-12-11,closed,epoch:API access
 gpt-5.2-2025-12-11_high,closed,epoch:API access
 gpt-5.2-2025-12-11_low,closed,epoch:API access
@@ -729,7 +739,19 @@ gpt-6.1-terra_max,closed,epoch:API access
 gpt-6.1-terra_medium,closed,epoch:API access
 gpt-6.1-terra_none,closed,epoch:API access
 gpt-6.1-terra_xhigh,closed,epoch:API access
+gpt-6.2-astra,closed,epoch:API access
+gpt-6.2-astra_high,closed,epoch:API access
+gpt-6.2-astra_low,closed,epoch:API access
 gpt-6.2-astra_max,closed,epoch:API access
+gpt-6.2-astra_medium,closed,epoch:API access
+gpt-6.2-astra_promax,closed,epoch:API access
+gpt-6.2-astra_xhigh,closed,epoch:API access
+gpt-6.2-sol,closed,epoch:API access
+gpt-6.2-sol_high,closed,epoch:API access
+gpt-6.2-sol_low,closed,epoch:API access
+gpt-6.2-sol_max,closed,epoch:API access
+gpt-6.2-sol_medium,closed,epoch:API access
+gpt-6.2-sol_xhigh,closed,epoch:API access
 gpt-j-6b,open,epoch:Open weights (unrestricted)
 gpt-neo-2.7B,open,epoch:Open weights (unrestricted)
 gpt-neox-20b,open,epoch:Open weights (unrestricted)
@@ -788,6 +810,8 @@ grok-build-0.1,closed,epoch:API access
 grok-code-fast-1,closed,override
 hy4-preview,open,epoch:Open weights (unrestricted)
 hy4-preview_high,open,epoch:Open weights (unrestricted)
+inkling-2-mini,open,epoch:Open weights (unrestricted)
+inkling-2-mini_xhigh,open,epoch:Open weights (unrestricted)
 inkling-2-small,open,epoch:Open weights (unrestricted)
 inkling-2-small_xhigh,open,epoch:Open weights (unrestricted)
 inkling-small,open,epoch:Open weights (unrestricted)
@@ -887,6 +911,7 @@ nemotron-3-ultra,open,epoch:Open weights (unrestricted)
 nemotron-3-ultra_high,open,epoch:Open weights (unrestricted)
 nemotron-3-ultra_thinking,open,family:nemotron-3-ultra
 nemotron-3.5-bolt-e4b_thinking,open,override
+nemotron-3.5-super-vl,open,override
 nova-2.0-pro-preview_low,closed,epoch:API access
 nova-2.0-pro-preview_medium,closed,epoch:API access
 nova-2.0-pro-preview_none,closed,epoch:API access
@@ -1006,6 +1031,7 @@ qwen3.7-max_xhigh,closed,family:qwen3.7-max
 qwen3.7-plus,closed,override
 qwen3.7-plus_none,closed,epoch:API access
 qwen3.7-plus_thinking,closed,epoch:API access
+qwen3.8-2.4t-a95b,open,family:qwen3.8-2.4t-a95b_xhigh
 qwen3.8-2.4t-a95b_xhigh,open,override
 qwen3.8-27b,open,epoch:Open weights (unrestricted)
 qwen3.8-27b_low,open,epoch:Open weights (unrestricted)
@@ -1016,9 +1042,12 @@ qwen3.8-max,open,override
 qwen3.8-max-0902,closed,epoch:API access
 qwen3.8-max-0902_xhigh,closed,epoch:API access
 qwen3.8-max_xhigh,open,override
+qwen4-max,closed,epoch:API access
+qwen4-max_xhigh,closed,epoch:API access
 qwq-plus,closed,epoch:API access
 reka-flash-3,open,epoch:Open weights (unrestricted)
 seed-1.6,closed,epoch:API access
+seed-1.8_high,closed,epoch:API access
 seed-oss-36b-instruct,open,override
 solar-pro-3,closed,epoch:API access
 stablelm-tuned-alpha-7b,open,override
