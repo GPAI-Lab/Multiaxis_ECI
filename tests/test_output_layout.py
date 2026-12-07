@@ -62,6 +62,33 @@ def test_save_fig_writes_png_beside_html_subfolder(tmp_path, monkeypatch):
     assert (tmp_path / "figures" / "html" / "benchmark_difficulty.html").exists()
 
 
+def test_long_titles_and_captions_wrap_to_fit_the_figure():
+    """A title or y caption wider than its room wraps (user, 2026-12-07: the gsum's axis names
+    ran off the trend figures): the title at its ' · ' note first, the figure growing by the
+    added line; a short text, or one with markup, is left alone."""
+    from multiaxis_eci.viz.core import fit_text
+    long = ("g+specific2: General Capabilities + Visual Tasks & Grade-School Science"
+            " · primary mode, 4 of 50 chains")
+    cap = "Predicted score: General Capabilities + Visual Tasks & Grade-School Science (logit scale)"
+    fig = go.Figure(layout=dict(width=1200, height=640, margin=dict(l=85, t=92, b=68),
+                                title=dict(text=long, x=0, xref="paper", xanchor="left",
+                                           y=0.975, yanchor="top", font=dict(size=24, weight=600)),
+                                yaxis=dict(title=dict(text=cap, font=dict(size=19)))))
+    out = fit_text(fig)
+    assert out.layout.title.text.split("<br>") == [long.split(" · ")[0], long.split(" · ")[1]]
+    assert out.layout.height > 640 and out.layout.margin.t > 92
+    # The anchor moves down by half a line only (plotly raises a wrapped title by that much),
+    # so the title's top and its subtitle's distance to the plot stay as they were.
+    top = (1 - out.layout.title.y) * out.layout.height
+    assert abs(top - ((1 - 0.975) * 640 + 1.3 * 24 / 2)) < 1
+    assert all(len(line) <= 55 for line in out.layout.yaxis.title.text.split("<br>"))
+    assert fig.layout.title.text == long                       # a copy: the original is kept
+    short = go.Figure(layout=dict(width=1200, title_text="Axis 2: Agentic", yaxis_title_text="x"))
+    assert fit_text(short).layout.title.text == "Axis 2: Agentic"
+    marked = go.Figure(layout=dict(width=300, title_text="a<br>" + long))
+    assert fit_text(marked).layout.title.text == "a<br>" + long
+
+
 def test_timeline_starts_with_the_first_model():
     """Benchmarks dated before the first model (TriviaQA, 2017) are left off the timeline unless
     asked for, so they do not stretch the axis years left of the models."""

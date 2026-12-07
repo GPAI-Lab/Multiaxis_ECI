@@ -149,6 +149,7 @@ FR_TABLE: list[tuple[str, str]] = [
     ("Non-frontier AI models", "Modèles d'IA non-frontière"),
     ("Projected trend", "Tendance projetée"),
     ("Projected frontier", "Frontière projetée"),
+    ("Human tier, 80% interval", "Niveau humain, intervalle à 80 %"),
     # Crossover legend
     ("already behind us", "déjà derrière nous"),
     ("still ahead", "encore à venir"),

@@ -295,15 +295,17 @@ def forecast_figures(view, data, raw, names, th_fc,
             y_label += fitted
             subtitle = ("Frontier forecast; no human tier drawn: "
                         "no human score on a benchmark that measures this axis")
+        # The bottom and top tiers carry their 80% interval (user, 2026-12-07), as whiskers
+        # that leave the panel's size and range as they are.
         trend = dict(title=disp, subtitle=subtitle, y_label=y_label, standalone=True,
-                     style=READABLE)
+                     style=READABLE, tier_intervals=True)
         figs[f"forecast_{k+1}_{slug}"] = frontier_trend_fig(
             {names[k]: inputs}, [names[k]], {names[k]: disp}, **trend)
         if doc_variants:
             hs = inputs["hs"]
             doc = {**inputs, "hs": hs[hs["name"].isin(DOC_TIERS)]}
             figs[f"forecast_{k+1}_{slug}__svg"] = frontier_trend_fig(
-                {names[k]: doc}, [names[k]], {names[k]: disp}, tier_intervals=True, **trend)
+                {names[k]: doc}, [names[k]], {names[k]: disp}, **trend)
         if len(cx):
             figs[f"forecast_{k+1}_{slug}_when"] = crossover_panels_fig(
                 cx, [names[k]], {names[k]: disp}, probs=(0.5, 0.8),

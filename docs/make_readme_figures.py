@@ -33,6 +33,7 @@ from multiaxis_eci.analysis import (  # noqa: E402
 from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
 from multiaxis_eci.scripts import load as _load_script  # noqa: E402
 from multiaxis_eci.viz import figure_filename, loadings_grid_fig  # noqa: E402
+from multiaxis_eci.viz.core import fit_text  # noqa: E402
 from multiaxis_eci.viz.dashboard import forecast_figures  # noqa: E402
 
 OUT = ROOT / "docs" / "figures"
@@ -67,7 +68,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for key, fig in figs.items():
         path = OUT / f"{figure_filename(key)}.png"
-        fig.write_image(path, scale=2)
+        fit_text(fig).write_image(path, scale=2)            # long captions wrap, as in save_fig
         print(f"wrote {path.relative_to(ROOT)}")
 
 

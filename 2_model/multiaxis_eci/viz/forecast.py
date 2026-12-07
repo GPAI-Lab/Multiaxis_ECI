@@ -70,7 +70,8 @@ FORECAST_TEXT = {
            "crossing_axis": "Crossing date", "behind": "already behind us",
            "ahead": "still ahead", "median": "median", "interval": "{p:.0%} interval",
            "thick": "{p:.0%} interval (thick)", "thin": "{p:.0%} interval (thin)",
-           "today": "today", "clipped": "continues past the window (date shown)"},
+           "today": "today", "clipped": "continues past the window (date shown)",
+           "tier_bars": "Human tier, 80% interval"},
     "fr": {"trend": "Frontière projetée", "others": "modèles sans raisonnement",
            "release": "Date de sortie", "ability": "capacité",
            "models": "Modèles d'IA non-frontière",
@@ -80,7 +81,8 @@ FORECAST_TEXT = {
            "crossing_axis": "Date de croisement", "behind": "déjà derrière nous",
            "ahead": "encore à venir", "median": "médiane", "interval": "intervalle à {p:.0%}",
            "thick": "intervalle à {p:.0%} (épais)", "thin": "intervalle à {p:.0%} (fin)",
-           "today": "aujourd'hui", "clipped": "dépasse la fenêtre (date indiquée)"},
+           "today": "aujourd'hui", "clipped": "dépasse la fenêtre (date indiquée)",
+           "tier_bars": "Niveau humain, intervalle à 80 %"},
 }
 
 
@@ -165,12 +167,12 @@ def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = No
     and stops at `TREND_WINDOW_END` (2030), the crossover figures' right edge.
 
     `standalone=True` is for a figure read without a caption (the per-fit folders). A legend in
-    the bottom-right corner (each regime's frontier points and line, then the non-frontier
+    the top-left corner (each regime's frontier points and line, then the non-frontier
     cloud) names the point colours and the two lines; the today line is labelled;
-    the method's details go (the bottom and top tiers' intervals, the cloud's whiskers); the
-    tier lines turn thin and solid, so the trend is the only dashed line; the title is set left
-    with `subtitle` under it, in one sans family. `tier_intervals` draws the bottom and top
-    tiers' intervals anyway (None: only when not standalone).
+    the method's details go (the cloud's whiskers); the tier lines turn thin and solid, so the
+    trend is the only dashed line; the title is set left with `subtitle` under it, in one sans
+    family. `tier_intervals` draws the bottom and top tiers' 80% intervals (None: only when not
+    standalone); standalone they are whiskers near the right edge, named in the legend.
     """
     if tier_intervals is None:
         tier_intervals = not standalone
@@ -270,17 +272,22 @@ def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = No
         ylim = (lo - pad, hi + 3 * pad)
         if tier_intervals and has_hdi and len(hs):
             # The bottom and top tiers of the axis carry their 80% interval, so the ladder's
-            # bounds read as the uncertain quantities they are: a faint band when it is
-            # narrower than a quarter of the panel, otherwise (a tier scored on a handful of
-            # benchmarks, on a K-axis fit) a whisker with caps near the panel's right edge,
-            # since a band that wide would only tint the whole panel.
+            # bounds read as the uncertain quantities they are. In the dashboard's panel, a
+            # faint band when it is narrower than a quarter of the panel; otherwise, and always
+            # in a standalone figure (bars, user 2026-12-07), a whisker with caps near the
+            # panel's right edge. The intervals never set the y-range (above), so a whisker
+            # longer than the panel runs off its edge instead of flattening the models.
+            # Standalone, the whiskers wear the tier names' grey ink: the bottom tier's pale
+            # blue is barely visible as a thin bar on white.
             ranked = hs.sort_values("mean")
-            pal = human_tier_palette(len(hs))
+            pal = [INK_MUTED] * len(hs) if standalone else human_tier_palette(len(hs))
             x_end = pd.Timestamp(window[1] if window else TREND_WINDOW_END)
-            for r_, col_, back in ((ranked.iloc[-1], pal[0], 100), (ranked.iloc[0], pal[-1], 220)):
+            # One whisker when the axis has a single tier (it is both the bottom and the top).
+            ends = ((ranked.iloc[-1], pal[0], 100), (ranked.iloc[0], pal[-1], 220))
+            for r_, col_, back in ends[:min(2, len(hs))]:
                 y0, y1, m = float(r_["hdi_low"]), float(r_["hdi_high"]), float(r_["mean"])
                 name_ = labels.get(r_["name"], r_["name"])
-                if y1 - y0 <= 0.25 * (ylim[1] - ylim[0]):
+                if not standalone and y1 - y0 <= 0.25 * (ylim[1] - ylim[0]):
                     fig.add_hrect(y0=y0, y1=y1, row=i, col=1, fillcolor=_rgba(col_, 0.08),
                                   line_width=0, layer="below")
                 else:
@@ -295,7 +302,8 @@ def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = No
         fig.add_vline(x=today_s, row=i, col=1,
                       line=dict(color=TODAY_COLOR, width=style.refline, dash=dot_dash(style.refline)))
         if standalone:
-            # At the top, left of the line: the cloud and the legend sit lower, the band right.
+            # At the top, left of the line: the cloud sits lower, the band right and the legend
+            # far left.
             fig.add_annotation(x=today_s, y=ylim[1], xref=f"x{'' if i == 1 else i}",
                                yref=f"y{'' if i == 1 else i}", text=text["today"],
                                showarrow=False, xanchor="right", yanchor="top", xshift=-5,
@@ -316,7 +324,8 @@ def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = No
     if standalone:
         # Legend-only traces (no data), so the drawn traces keep their hover. One flat list,
         # each regime's frontier points followed by its line, then the rest of the cloud; it
-        # sits in the bottom-right corner, which the rising cloud and trend leave empty.
+        # sits in the top-left corner, which the rising cloud and trend leave empty. Not the
+        # bottom-right one: the bottom tier's whisker sits there (user, 2026-12-07).
         dash = trend_dash(style.trend)
         entries = [(text["reasoning"], dict(mode="markers", marker=dict(
                         color=REASONING_FIT_COLOR, size=style.marker))),
@@ -329,11 +338,15 @@ def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = No
                             color=OTHER_COLOR, width=style.trend * 0.8, dash=dash)))]
         entries.append((text["models"], dict(mode="markers", marker=dict(
             color=_rgba(MODEL_COLOR, 0.45), size=style.marker))))
+        if tier_intervals and any({"hdi_low", "hdi_high"} <= set(per_axis[a]["hs"].columns)
+                                  and len(per_axis[a]["hs"]) for a in axes):
+            entries.append((text["tier_bars"], dict(mode="markers", marker=dict(
+                color=INK_MUTED, size=style.marker - 1, symbol="square"))))
         for label, kw in entries:
             fig.add_trace(go.Scatter(x=[None], y=[None], name=label, hoverinfo="skip", **kw),
                           row=1, col=1)
         fig.update_layout(legend=dict(
-            x=0.99, xanchor="right", y=0.02 if len(axes) == 1 else 0.0, yanchor="bottom",
+            x=0.01, xanchor="left", y=0.99 if len(axes) == 1 else 1.0, yanchor="top",
             traceorder="normal", bgcolor="rgba(255,255,255,0.92)", bordercolor="#e4e7eb",
             borderwidth=1, font=dict(color=INK_MUTED)))
         fig.update_layout(font=dict(family=FONT_FAMILY, color=INK))
