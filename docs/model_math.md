@@ -205,18 +205,24 @@ K-axis fits estimate that **upper asymptote** $d_b = 1 - e_b$:
 
 $$
 \boxed{\;\mu_n = c_{b_n} + \big(d_{b_n} - c_{b_n}\big)\,\sigma(\eta_n)\;}
-\qquad e_b \sim 0.25\cdot\mathrm{Beta}(1.43,\ 4.67)
+\qquad e_b \sim \mathrm{Beta}(1.99,\ 31.9)
 $$
 
 - The gap is drawn on the absolute scale (a share $e$ of wrong keys removes $e$ from the
   top whatever the floor). The prior is benchmark-forecasting's posterior population of
-  $1 - L$ (mean 0.059, median 0.051, $P(e > 0.10) = 0.16$); the cap 0.25 keeps $d_b \ge 0.75$
-  above every chance floor (`config.PRIOR_CEILING_GAP`).
+  $1 - L$, mean 0.059 (median 0.050, $P(e > 0.10) = 0.14$, `config.PRIOR_CEILING_GAP`). Until
+  2026-12-15 it was $0.25\cdot\mathrm{Beta}(1.43,\ 4.67)$, capped at 0.25 like
+  benchmark-forecasting's bound $L \ge 0.75$; both bounds were dropped then, the Beta on
+  $[0, 1]$ keeping the same mean and sd. On the 2026-12-02 fits the cap bit only two
+  benchmarks (SEAL Tool Use (Enterprise) and CritPt, $P(e > 0.20) \approx 4.5\%$).
 - A benchmark whose ceiling the pipeline records (`ceiling` column, 1 for verified answers)
   keeps it fixed.
 - No ceiling sits below the best performance observed on its benchmark, a model score or a
   human baseline: the prior is truncated to $e_b \le 1 - \text{best}_b$, and $d_b = 1$ where
   someone scored 1.0 (`data.load_observed_best`, benchmark-forecasting's `L_floor_observed`).
+  With no cap on the gap, this rule is what keeps $d_b$ above the chance floor $c_b$: a
+  benchmark whose best score does not clear its floor is refused (smallest margin 0.10 on the
+  2026-12-02 data).
 - Why the default: at equal axis structure the ceilings improve out-of-sample prediction
   (robust mixture LOO +47 ± 23 nats on all scores, +56 ± 12 on the 4,967 reliable ones), the
   estimated ceilings agree with benchmark-forecasting's (median gap 0.054 vs 0.055) and they

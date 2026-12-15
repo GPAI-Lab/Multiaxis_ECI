@@ -1383,7 +1383,7 @@ def main():
     parser.add_argument("--no-ceiling", dest="ceiling_noise", action="store_false",
                         help="[exploration] no per-benchmark ceiling (the curve rises to 1); emits "
                              "`_noceiling`. By default since 2026-10-21 each benchmark has an "
-                             "estimated ceiling d_b = 1 - e_b, e_b ~ 0.25 Beta(1.43, 4.67) "
+                             "estimated ceiling d_b = 1 - e_b, e_b ~ Beta(1.99, 31.9) "
                              "(config.PRIOR_CEILING_GAP), never below the best observed score; "
                              "benchmarks with a known ceiling keep it. Read ceiling_d off the trace")
     parser.add_argument("--known-se", action="store_true",

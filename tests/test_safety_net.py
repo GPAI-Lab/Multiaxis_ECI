@@ -659,6 +659,9 @@ class TestGoldenLogp:
         # since 2026-10-15; the relative Beta(1, 20) gap gave -195869.637522), the
         # gap truncated at the best observed score since 2026-10-19 (-211740.068299
         # before: at the initial point a bounded gap sits mid-interval, closer to the data).
+        # The gap's 0.25 cap was dropped on 2026-12-15 (prior Beta(1.99, 31.9) on [0, 1], same
+        # mean and sd; the start kept at the capped prior's): only the gap's two terms move,
+        # the likelihood is unchanged (-220653.026336 with the cap).
         from multiaxis_eci.data import (
             clip_scores_to_floors,
             load_benchmark_ceilings,
@@ -672,7 +675,7 @@ class TestGoldenLogp:
             floor_c=floors, ceiling_noise=True,
             known_ceiling=load_benchmark_ceilings(clipped))
         np.testing.assert_allclose(
-            total_logp(model), -220653.026336, rtol=self.RTOL)
+            total_logp(model), -220556.814093, rtol=self.RTOL)
 
     def test_mirt_k3_anchored(self, data):
         # Pinned at the PERTURBED point (2026-08-31): at the default initial
