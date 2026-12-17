@@ -22,6 +22,7 @@ from multiaxis_eci.viz.core import (
     MODEL_COLOR,
     PASSED_COLOR,
     _rgba,
+    _tier_names_in_margin,
     human_tier_palette,
 )
 from multiaxis_eci.viz.i18n import translate_text
@@ -90,26 +91,6 @@ def _today(today) -> pd.Timestamp:
     return pd.Timestamp(today) if today is not None else pd.Timestamp.today().normalize()
 
 
-def _spread_labels(levels: np.ndarray, gap: float, lo: float, hi: float) -> np.ndarray:
-    """Label positions for `levels` (sorted descending): each label stays on its line unless two
-    would overlap, in which case only the crowded ones move, symmetrically, until every pair is
-    `gap` apart; the stack is then kept inside [lo, hi]."""
-    y = levels.astype(float).copy()
-    for _ in range(200):
-        moved = False
-        for a in range(len(y) - 1):
-            short = gap - (y[a] - y[a + 1])
-            if short > 1e-9:
-                y[a] += short / 2
-                y[a + 1] -= short / 2
-                moved = True
-        if not moved:
-            break
-    if len(y):
-        y += max(0.0, lo - y[-1]) - max(0.0, y[0] - hi)
-    return y
-
-
 def _tier_labels(fig, hs: pd.DataFrame, row: int, yref: str, ylim: tuple[float, float],
                  style: FigureStyle, labels: dict, gap_frac: float | None = None,
                  quiet: bool = False) -> None:
@@ -129,21 +110,14 @@ def _tier_labels(fig, hs: pd.DataFrame, row: int, yref: str, ylim: tuple[float, 
         gap_frac = 1.3 * style.font_tier / plot_px
     gap = gap_frac * span
     levels = rows["mean"].to_numpy(dtype=float)
-    ys = _spread_labels(levels, gap, ylim[0] + 0.02 * span, ylim[1] - 0.02 * span)
-    for (_, r), y, col in zip(rows.iterrows(), ys, colors):
-        level = float(r["mean"])
+    for level, col in zip(levels, colors):
         fig.add_hline(y=level, row=row, col=1, opacity=0.55 if quiet else 0.75,
                       line=dict(color=col, width=style.refline * (0.8 if quiet else 1),
                                 dash="solid" if quiet else "dash"))
-        text = labels.get(r["name"], r["name"])
-        fig.add_annotation(x=1.008, y=y, xref="paper", yref=yref, text=text, showarrow=False,
-                           xanchor="left",
-                           font=dict(size=style.font_tier, color=INK_MUTED if quiet else col))
-        if abs(y - level) > 0.25 * gap:
-            # A thin leader from the line's end to the displaced name, drawn in the margin.
-            fig.add_shape(type="line", xref="paper", yref=yref, x0=1.0, y0=level, x1=1.007,
-                          y1=y, line=dict(color=col, width=max(1, style.refline / 2)),
-                          opacity=0.8)
+    _tier_names_in_margin(fig, [labels.get(n, n) for n in rows["name"]], levels, colors, gap,
+                          ylim[0] + 0.02 * span, ylim[1] - 0.02 * span, font_size=style.font_tier,
+                          yref=yref, font_colors=[INK_MUTED] * len(rows) if quiet else None,
+                          leader_width=max(1, style.refline / 2))
 
 
 def frontier_trend_fig(per_axis: dict, axes: list[str], titles: dict | None = None, *,
