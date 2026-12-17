@@ -511,10 +511,12 @@ REASONING_FAMILY_PATTERNS = [
     # Reasoning by default without an effort suffix in the data, per their developers (2026-10-01):
     r"muse-spark", r"grok-build", r"grok-code-fast", r"mimo-v2", r"gemma-4", r"seed-oss",
     r"mercury-2", r"nemotron-3", r"glm-4\.[5-9]", r"laguna", r"-thinking($|[_-])",
-    r"step-3\.7", r"step-5", r"hy4", r"Ring-2", r"Composer 2", r"^swe-1\.[6-9]", r"solar-pro-3",
-    r"command-a-plus", r"reka-flash-3", r"MiniMax-M1", r"codex-mini", r"cogito-.*-v2",
+    r"step-5", r"hy4", r"Composer 2", r"^swe-1\.[6-9]",
+    r"command-a-plus", r"reka-flash-3", r"MiniMax-M1", r"codex-mini",
     r"ChatGPT agent", r"gemini-robotics-er", r"qwen-plus-2025-04-28",
 ]
+# (`step-3\.7`, `Ring-2`, `solar-pro-3` and `cogito-.*-v2` went on 2026-12-17 with the models they
+# matched, scored on CritPt v1 only, which left the data on 2026-12-15.)
 
 # Every pattern above and below must match a current model (tests/test_model_metadata.py), so a
 # rule nothing uses any more is dropped rather than left to catch a future name by accident.
@@ -542,7 +544,12 @@ HYBRID_LINE_PATTERNS = [r"^claude-", r"^muse-spark"]
 # the scores of unknown thinking mode only (system cards, agent harnesses), the runs without
 # thinking being `_none` and the thinking ones `_thinking` or an effort. Here: Muse Spark of
 # April (Instant by default, the mode of its scores is unknown; no other run of the release).
-REGIME_IGNORED = frozenset({"muse-spark"})
+# Since the 2026-12-15 data, also four hybrid releases whose other run left the data with CritPt
+# v1, its only benchmark (grok-4.3_none, DeepSeek-V3.1-Terminus_thinking, glm-4.6_thinking,
+# mimo-v2.5-pro_thinking): the releases still run both ways, so their bare runs stay undetermined
+# as in every earlier generation instead of reading as reasoning from a name pattern.
+REGIME_IGNORED = frozenset({"muse-spark", "grok-4.3", "DeepSeek-V3.1-Terminus", "glm-4.6",
+                            "mimo-v2.5-pro"})
 
 # Optional backcast clamp per axis (envelope basis): a tier already passed at
 # the window start is backcast at the envelope's early rate, and an entry here
