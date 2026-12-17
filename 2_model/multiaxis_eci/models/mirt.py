@@ -978,8 +978,8 @@ def build_mirt_model(data: ECIData, K: int,
     gap e_b being the share of items a perfect model still fails (wrong keys,
     ambiguous items, judge disagreement). With a share e of wrong keys the mean
     is c + (1 - c - e) * sigmoid(eta), so the gap is absolute, independent of
-    the chance floor: e_b = 0.25 * Beta(1.43, 4.67) (config.PRIOR_CEILING_GAP,
-    benchmark-forecasting's posterior population of 1 - L). d_b is identified
+    the chance floor: e_b ~ Beta(1.99, 31.9) on [0, 1] (config.PRIOR_CEILING_GAP,
+    benchmark-forecasting's posterior population of 1 - L, mean 0.059). d_b is identified
     only where observations press the ceiling; elsewhere the posterior returns
     the prior. Diagnostic use: read `ceiling_d` off the trace. A FIXED wall read
     from a curated file was the retired --ceilings flag, and a freely estimated
@@ -1480,8 +1480,8 @@ def build_mirt_model(data: ECIData, K: int,
             # A gap relative to (1 - c) would ask a 4-choice benchmark for a
             # larger gap than a free-answer one for the same error rate.
             # Prior: benchmark-forecasting's posterior population of 1 - L
-            # (config.PRIOR_CEILING_GAP); its 0.25 cap keeps d_b above every
-            # floor. Benchmarks with a known ceiling keep it.
+            # (config.PRIOR_CEILING_GAP), with no cap since 2026-12-15. Benchmarks
+            # with a known ceiling keep it.
             #
             # The scale decides identifiability. d reaches the likelihood
             # through log(d_b - c_b), a constant shift of eta that D_b absorbs
@@ -1492,28 +1492,35 @@ def build_mirt_model(data: ECIData, K: int,
             # Var = 4 sigma_b^2 mu(1-mu) -> 0 as mu -> 1. The gap is kept
             # small so the mid-scale data still pin A and D as in the 2PL.
             c_full = floor_c if floor_c is not None else np.zeros(data.n_benchmarks)
-            if np.any(c_full >= 1.0 - PRIOR_CEILING_GAP["scale"]):
-                raise ValueError("a chance floor reaches the lowest possible ceiling "
-                                 f"(1 - {PRIOR_CEILING_GAP['scale']})")
             # The ceiling is at least the best performance observed on the benchmark
             # (benchmark-forecasting's L_floor_observed, the rule PRIOR_CEILING_GAP was
             # estimated under): the gap's Beta is truncated to e_b <= 1 - best, as a Uniform
-            # on the allowed interval carrying the Beta density in a Potential. Where the
-            # bound does not bite (best <= 1 - scale) this is the plain Beta, logp included;
-            # where someone scored 1.0 the gap is 0. Forward draws (pm.draw) ignore the
-            # Potential, so they are uniform on the interval: read the prior off config.
-            scale = PRIOR_CEILING_GAP["scale"]
+            # on the allowed interval carrying the Beta density in a Potential; where someone
+            # scored 1.0 the gap is 0. Forward draws (pm.draw) ignore the Potential, so they
+            # are uniform on the interval: read the prior off config. With no cap on the gap,
+            # that rule is also what keeps d_b above the chance floor, so a benchmark whose
+            # best score does not clear its floor is refused.
             best = np.full(data.n_benchmarks, -np.inf)
             np.maximum.at(best, np.asarray(data.bench_idx), np.asarray(data.scores, float))
             if ceiling_lower is not None:
                 best = np.fmax(best, np.asarray(ceiling_lower, dtype=np.float64))
-            top = np.clip((1.0 - best) / scale, 0.0, 1.0)          # allowed share of the scale
+            at_chance = ~(best > c_full)
+            if at_chance.any():
+                order = data.blookup["benchmark"].tolist()         # the `bench` coord
+                names = [order[i] for i in np.flatnonzero(at_chance)]
+                raise ValueError("ceiling_noise: no score above the chance floor on "
+                                 f"{names}, so the ceiling could fall to the floor")
+            top = np.clip(1.0 - best, 0.0, 1.0)                     # largest allowed gap
             reached = top <= 1e-9                                   # someone scored 1.0
-            gap_raw = pm.Uniform("ceiling_gap_raw", lower=0.0, upper=np.maximum(top, 1e-6),
-                                 dims="bench")
+            upper = np.maximum(top, 1e-6)
+            # Start where the capped prior started (half the allowed interval, at most 0.125):
+            # mid-interval of [0, 1 - best] would start a low-scoring benchmark's ceiling near
+            # (1 + best) / 2, far from the prior's bulk, and change the warmup.
+            gap_raw = pm.Uniform("ceiling_gap_raw", lower=0.0, upper=upper, dims="bench",
+                                 initval=np.minimum(0.5 * upper, 0.125))
             gap_lp = pm.logp(pm.Beta.dist(alpha=PRIOR_CEILING_GAP["alpha"],
                                           beta=PRIOR_CEILING_GAP["beta"]), gap_raw)
-            gap = pt.switch(reached, 0.0, scale * gap_raw)
+            gap = pt.switch(reached, 0.0, gap_raw)
             if known_ceiling is not None:
                 known = np.asarray(known_ceiling, dtype=np.float64)
                 pinned = np.isfinite(known)

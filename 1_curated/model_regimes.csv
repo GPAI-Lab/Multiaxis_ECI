@@ -25,14 +25,14 @@ DeepSeek-V3,non-reasoning,default,no reasoning evidence
 DeepSeek-V3-0324,non-reasoning,default,no reasoning evidence
 DeepSeek-V3-Base,non-reasoning,default,no reasoning evidence
 DeepSeek-V3.1,undetermined,default,bare run of a hybrid release
-DeepSeek-V3.1-Terminus,undetermined,default,bare run of a hybrid release
-DeepSeek-V3.1-Terminus_thinking,reasoning,on,run mode on
+DeepSeek-V3.1-Terminus,undetermined,default,config.REGIME_IGNORED
 DeepSeek-V3.1_none,non-reasoning,off,non-reasoning pattern
 DeepSeek-V3.1_thinking,reasoning,on,run mode on
 DeepSeek-V3.2-Exp,undetermined,default,bare run of a hybrid release
 DeepSeek-V3.2-Exp_none,non-reasoning,off,non-reasoning pattern
 DeepSeek-V3.2-Exp_thinking,reasoning,on,run mode on
 DeepSeek-V3.2-Speciale,reasoning,default,pattern 'DeepSeek-V3.2'
+Ergo,non-reasoning,default,no reasoning evidence
 Eurus-2-7B-PRIME,non-reasoning,default,no reasoning evidence
 GLM-4.5-Air,reasoning,default,pattern 'GLM-4.5'
 GLaM (MoE),non-reasoning,default,no reasoning evidence
@@ -122,7 +122,6 @@ Phi-3-small-8k-instruct,non-reasoning,default,no reasoning evidence
 Phi-3.5-MoE-instruct,non-reasoning,default,no reasoning evidence
 Phi-3.5-mini-instruct,non-reasoning,default,no reasoning evidence
 Phi-3.5-vision-instruct,non-reasoning,default,no reasoning evidence
-Phi-4-mini-instruct,non-reasoning,default,no reasoning evidence
 Phi-4-multimodal-instruct,non-reasoning,default,no reasoning evidence
 Pixtral-12B-2409,non-reasoning,default,no reasoning evidence
 QwQ-32B,reasoning,default,a run of the release thinks
@@ -158,8 +157,11 @@ Qwen3-32B_thinking,reasoning,on,run mode on
 Qwen3-Coder-480B-A35B-Instruct,non-reasoning,off,non-reasoning pattern
 Qwen3-Next-80B-A3B-Instruct,non-reasoning,off,non-reasoning pattern
 Qwen3-Omni-30B-A3B-Instruct,non-reasoning,off,non-reasoning pattern
+Qwen4-35B-A3B_high,reasoning,on,run mode on
+Qwen4-35B-A3B_low,reasoning,on,run mode on
+Qwen4-35B-A3B_none,non-reasoning,off,non-reasoning pattern
+Qwen4-35B-A3B_xhigh,reasoning,on,run mode on
 RedPajama-INCITE-7B-Base,non-reasoning,default,no reasoning evidence
-Ring-2.6-1T,reasoning,default,pattern 'Ring-2'
 StableBeluga2,non-reasoning,default,no reasoning evidence
 Voxtral-Small-24B-2507,non-reasoning,default,no reasoning evidence
 WizardLM-2-8x22B,non-reasoning,default,no reasoning evidence
@@ -228,6 +230,7 @@ claude-haiku-4-5-20251001,undetermined,default,bare run of a hybrid release
 claude-haiku-4-5-20251001_16K,reasoning,on,run mode on
 claude-haiku-4-5-20251001_1K,reasoning,on,run mode on
 claude-haiku-4-5-20251001_32K,reasoning,on,run mode on
+claude-haiku-4-5-20251001_59K,reasoning,on,run mode on
 claude-haiku-4-5-20251001_8K,reasoning,on,run mode on
 claude-haiku-4-5-20251001_low,reasoning,on,run mode on
 claude-haiku-4-5-20251001_none,non-reasoning,off,non-reasoning pattern
@@ -264,10 +267,11 @@ claude-opus-4-20250514_8K,reasoning,on,run mode on
 claude-opus-4-20250514_none,non-reasoning,off,non-reasoning pattern
 claude-opus-4-20250514_thinking,reasoning,on,run mode on
 claude-opus-4-5-20251101,undetermined,default,bare run of a hybrid release
-claude-opus-4-5-20251101_128K,reasoning,on,run mode on
 claude-opus-4-5-20251101_16K,reasoning,on,run mode on
 claude-opus-4-5-20251101_32K,reasoning,on,run mode on
 claude-opus-4-5-20251101_48K,reasoning,on,run mode on
+claude-opus-4-5-20251101_59K,reasoning,on,run mode on
+claude-opus-4-5-20251101_60K,reasoning,on,run mode on
 claude-opus-4-5-20251101_64K,reasoning,on,run mode on
 claude-opus-4-5-20251101_8K,reasoning,on,run mode on
 claude-opus-4-5-20251101_high,reasoning,on,run mode on
@@ -358,9 +362,7 @@ claude-sonnet-5_xhigh,reasoning,on,run mode on
 code-davinci-002,non-reasoning,default,no reasoning evidence
 codestral-2501,non-reasoning,default,no reasoning evidence
 codex-mini-2025-05-16_medium,reasoning,on,run mode on
-cogito-671b-v2.1,reasoning,default,pattern 'cogito-671b-v2'
 command-a-plus-05-2026,reasoning,default,pattern 'command-a-plus'
-computer-use-preview-2025-03-11,non-reasoning,default,no reasoning evidence
 curie,non-reasoning,default,no reasoning evidence
 davinci,non-reasoning,default,no reasoning evidence
 dbrx-instruct,non-reasoning,default,no reasoning evidence
@@ -402,7 +404,6 @@ deepseek-v4.1-flash_high,reasoning,on,run mode on
 deepseek-v4.1-flash_low,reasoning,on,run mode on
 deepseek-v4.1-flash_max,reasoning,on,run mode on
 deepseek-v4.1-flash_none,non-reasoning,off,non-reasoning pattern
-devstral-small-2512,non-reasoning,default,no reasoning evidence
 dolly-v2-12b,non-reasoning,default,no reasoning evidence
 doubao-seed-2.0-lite-260428_high,reasoning,on,run mode on
 doubao-seed-2.0-pro-260215_high,reasoning,on,run mode on
@@ -414,6 +415,8 @@ falcon-180B,non-reasoning,default,no reasoning evidence
 falcon-40b,non-reasoning,default,no reasoning evidence
 falcon-40b-instruct,non-reasoning,default,no reasoning evidence
 falcon-7b,non-reasoning,default,no reasoning evidence
+flint,non-reasoning,default,no reasoning evidence
+flint-int4-gguf,non-reasoning,default,no reasoning evidence
 gdm-ai-co-mathematician,non-reasoning,default,no reasoning evidence
 gemini-1.0-pro-001,non-reasoning,default,no reasoning evidence
 gemini-1.5-flash-001,non-reasoning,default,no reasoning evidence
@@ -535,7 +538,6 @@ gemma-2-9b-it,non-reasoning,default,no reasoning evidence
 gemma-2b,non-reasoning,default,no reasoning evidence
 gemma-3-12b-it,non-reasoning,default,no reasoning evidence
 gemma-3-1b-it,non-reasoning,default,no reasoning evidence
-gemma-3-270m-it,non-reasoning,default,no reasoning evidence
 gemma-3-27b-it,non-reasoning,default,no reasoning evidence
 gemma-3-4b-it,non-reasoning,default,no reasoning evidence
 gemma-3n-E4B-it,non-reasoning,default,no reasoning evidence
@@ -551,8 +553,7 @@ gemma-4-E4B-it_thinking,reasoning,on,run mode on
 gemma-7b,non-reasoning,default,no reasoning evidence
 glm-4.5,undetermined,default,bare run of a hybrid release
 glm-4.5_thinking,reasoning,on,run mode on
-glm-4.6,undetermined,default,bare run of a hybrid release
-glm-4.6_thinking,reasoning,on,run mode on
+glm-4.6,undetermined,default,config.REGIME_IGNORED
 glm-4.7,undetermined,default,bare run of a hybrid release
 glm-4.7-flash_none,non-reasoning,off,non-reasoning pattern
 glm-4.7-flash_thinking,reasoning,on,run mode on
@@ -578,6 +579,9 @@ glm-5.3-flash_low,reasoning,on,run mode on
 glm-5.3-flash_max,reasoning,on,run mode on
 glm-5.3_low,reasoning,on,run mode on
 glm-5.3_max,reasoning,on,run mode on
+glm-5.4_high,reasoning,on,run mode on
+glm-5.4_low,reasoning,on,run mode on
+glm-5.4_max,reasoning,on,run mode on
 glm-5_high,reasoning,on,run mode on
 glm-5_thinking,reasoning,on,run mode on
 gpt-3.5-turbo-0125,non-reasoning,default,no reasoning evidence
@@ -752,12 +756,17 @@ gpt-6.2-sol_low,reasoning,on,run mode on
 gpt-6.2-sol_max,reasoning,on,run mode on
 gpt-6.2-sol_medium,reasoning,on,run mode on
 gpt-6.2-sol_xhigh,reasoning,on,run mode on
+gpt-6.3-astra,reasoning,default,a run of the release thinks
+gpt-6.3-astra_high,reasoning,on,run mode on
+gpt-6.3-astra_low,reasoning,on,run mode on
+gpt-6.3-astra_max,reasoning,on,run mode on
+gpt-6.3-astra_medium,reasoning,on,run mode on
+gpt-6.3-astra_xhigh,reasoning,on,run mode on
 gpt-j-6b,non-reasoning,default,no reasoning evidence
 gpt-neo-2.7B,non-reasoning,default,no reasoning evidence
 gpt-neox-20b,non-reasoning,default,no reasoning evidence
 gpt-oss-120b,reasoning,default,a run of the release thinks
 gpt-oss-120b_high,reasoning,on,run mode on
-gpt-oss-120b_low,reasoning,on,run mode on
 gpt-oss-120b_medium,reasoning,on,run mode on
 gpt-oss-20b,reasoning,default,a run of the release thinks
 gpt-oss-20b_high,reasoning,on,run mode on
@@ -773,7 +782,6 @@ granite-4.0-1b,non-reasoning,default,no reasoning evidence
 granite-4.0-350m,non-reasoning,default,no reasoning evidence
 granite-4.0-h-small,non-reasoning,default,no reasoning evidence
 granite-4.0-micro,non-reasoning,default,no reasoning evidence
-granite-4.1-30b,non-reasoning,default,no reasoning evidence
 grok-2,non-reasoning,default,no reasoning evidence
 grok-2-1212,non-reasoning,default,no reasoning evidence
 grok-3,non-reasoning,default,no reasoning evidence
@@ -789,9 +797,8 @@ grok-4-20_high,reasoning,on,run mode on
 grok-4-20_thinking,reasoning,on,run mode on
 grok-4-fast_thinking,reasoning,on,run mode on
 grok-4.20-0309-reasoning,reasoning,default,pattern 'grok-4'
-grok-4.3,undetermined,default,bare run of a hybrid release
+grok-4.3,undetermined,default,config.REGIME_IGNORED
 grok-4.3_high,reasoning,on,run mode on
-grok-4.3_none,non-reasoning,off,non-reasoning pattern
 grok-4.5,reasoning,default,a run of the release thinks
 grok-4.5_high,reasoning,on,run mode on
 grok-4.5_low,reasoning,on,run mode on
@@ -808,6 +815,7 @@ grok-4.7_medium,reasoning,on,run mode on
 grok-4.7_xhigh,reasoning,on,run mode on
 grok-build-0.1,reasoning,default,pattern 'grok-build'
 grok-code-fast-1,reasoning,default,pattern 'grok-code-fast'
+hy4-fp8-modal_high,reasoning,on,run mode on
 hy4-preview,reasoning,default,a run of the release thinks
 hy4-preview_high,reasoning,on,run mode on
 inkling-2-mini,reasoning,default,a run of the release thinks
@@ -845,17 +853,14 @@ laguna-xs.2,reasoning,default,pattern 'laguna'
 launa-omni-1,non-reasoning,default,no reasoning evidence
 magistral-medium-2506,undetermined,default,bare run of a hybrid release
 magistral-medium-2506_thinking,reasoning,on,run mode on
-magistral-medium-2509,reasoning,default,pattern 'magistral'
 magistral-small-2506,reasoning,default,pattern 'magistral'
 magistral-small-2509,reasoning,default,pattern 'magistral'
 mercury-2,reasoning,default,pattern 'mercury-2'
 mercury-2.5,reasoning,default,pattern 'mercury-2'
-mimo-v2-flash_none,non-reasoning,off,non-reasoning pattern
 mimo-v2-pro,reasoning,default,a run of the release thinks
 mimo-v2-pro_high,reasoning,on,run mode on
 mimo-v2.5,reasoning,default,pattern 'mimo-v2'
-mimo-v2.5-pro,undetermined,default,bare run of a hybrid release
-mimo-v2.5-pro_thinking,reasoning,on,run mode on
+mimo-v2.5-pro,undetermined,default,config.REGIME_IGNORED
 mimo-v2.6-flash,reasoning,default,pattern 'mimo-v2'
 mimo-v2.6-pro,reasoning,default,pattern 'mimo-v2'
 ministral-3b-2410,non-reasoning,default,no reasoning evidence
@@ -889,6 +894,8 @@ mpt-30b-instruct,non-reasoning,default,no reasoning evidence
 mpt-7b,non-reasoning,default,no reasoning evidence
 muse-ember-1.0,reasoning,default,a run of the release thinks
 muse-ember-1.0_max,reasoning,on,run mode on
+muse-ember-1.0_xhigh,reasoning,on,run mode on
+muse-ember-1.1_max,reasoning,on,run mode on
 muse-glimmer_high,reasoning,on,run mode on
 muse-spark,undetermined,default,config.REGIME_IGNORED
 muse-spark-1.1,undetermined,default,bare run of a hybrid release
@@ -903,6 +910,7 @@ muse-spark-1.3_xhigh,reasoning,on,run mode on
 muse-spark_max,reasoning,on,run mode on
 muse-spark_thinking,reasoning,on,run mode on
 muse-wonder-1.0,reasoning,default,a run of the release thinks
+muse-wonder-1.0_high,reasoning,on,run mode on
 muse-wonder-1.0_max,reasoning,on,run mode on
 muse-wonder-1.0_xhigh,reasoning,on,run mode on
 nemotron-3-nano-4b_thinking,reasoning,on,run mode on
@@ -912,11 +920,7 @@ nemotron-3-ultra_high,reasoning,on,run mode on
 nemotron-3-ultra_thinking,reasoning,on,run mode on
 nemotron-3.5-bolt-e4b_thinking,reasoning,on,run mode on
 nemotron-3.5-super-vl,reasoning,default,pattern 'nemotron-3'
-nova-2.0-pro-preview_low,reasoning,on,run mode on
-nova-2.0-pro-preview_medium,reasoning,on,run mode on
-nova-2.0-pro-preview_none,non-reasoning,off,non-reasoning pattern
 nova-premier,non-reasoning,default,no reasoning evidence
-nvidia-nemotron-nano-9b-v2,non-reasoning,default,no reasoning evidence
 o1-2024-12-17,reasoning,default,a run of the release thinks
 o1-2024-12-17_high,reasoning,on,run mode on
 o1-2024-12-17_low,reasoning,on,run mode on
@@ -984,11 +988,8 @@ qwen3-8b_none,non-reasoning,off,non-reasoning pattern
 qwen3-8b_thinking,reasoning,on,run mode on
 qwen3-coder-next,non-reasoning,off,non-reasoning pattern
 qwen3-max-2025-09-23,non-reasoning,off,non-reasoning pattern
-qwen3.5-0.8b,undetermined,default,bare run of a hybrid release
-qwen3.5-0.8b_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-122b-a10b_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-27B,reasoning,default,pattern 'qwen3'
-qwen3.5-2b_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-35b-a3b,undetermined,default,bare run of a hybrid release
 qwen3.5-35b-a3b_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-397b-a17b,undetermined,default,bare run of a hybrid release
@@ -999,7 +1000,6 @@ qwen3.5-4b_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-4b_thinking,reasoning,on,run mode on
 qwen3.5-9B,undetermined,default,bare run of a hybrid release
 qwen3.5-9B_none,non-reasoning,off,non-reasoning pattern
-qwen3.5-9B_thinking,reasoning,on,run mode on
 qwen3.5-flash,undetermined,default,bare run of a hybrid release
 qwen3.5-flash_none,non-reasoning,off,non-reasoning pattern
 qwen3.5-flash_thinking,reasoning,on,run mode on
@@ -1049,12 +1049,10 @@ reka-flash-3,reasoning,default,pattern 'reka-flash-3'
 seed-1.6,non-reasoning,default,no reasoning evidence
 seed-1.8_high,reasoning,on,run mode on
 seed-oss-36b-instruct,reasoning,default,pattern 'seed-oss'
-solar-pro-3,reasoning,default,pattern 'solar-pro-3'
 stablelm-tuned-alpha-7b,non-reasoning,default,no reasoning evidence
 starcoder2-15b,non-reasoning,default,no reasoning evidence
 starcoder2-3b,non-reasoning,default,no reasoning evidence
 starcoder2-7b,non-reasoning,default,no reasoning evidence
-step-3.7-flash,reasoning,default,pattern 'step-3.7'
 step-5-preview,reasoning,default,pattern 'step-5'
 swe-1.6,reasoning,default,pattern 'swe-1.6'
 swe-1.7,reasoning,default,pattern 'swe-1.7'

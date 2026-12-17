@@ -109,11 +109,15 @@ SIGMA_B_FLOOR = 0.005
 # e of wrong keys, mu = c + (1 - c - e) * sigmoid(eta): the gap below 1 is e whatever the chance
 # floor c, so it is drawn on the absolute scale. Prior: benchmark-forecasting's posterior
 # population of 1 - L (harvey joint skew Lobs Lceil Lb1, cutoff 20261001, posterior medians of
-# L_raw_mu 0.765 and L_raw_sigma 0.159): e = 0.25 * Beta(1.43, 4.67), mean 0.059, median 0.051,
-# P(e > 0.10) = 0.16; a benchmark whose ceiling the pipeline records (its `ceiling` column, 1 for
-# verified answers) keeps it, as benchmark-forecasting pins L there (user, 2026-10-15). The cap
-# 0.25 keeps d_b >= 0.75 above every chance floor (0.5 at most today).
-PRIOR_CEILING_GAP = dict(alpha=1.43, beta=4.67, scale=0.25)
+# L_raw_mu 0.765 and L_raw_sigma 0.159), first 0.25 * Beta(1.43, 4.67); since 2026-12-15 (user)
+# without its 0.25 cap, as benchmark-forecasting dropped its bound L >= 0.75: the Beta on [0, 1]
+# with the same mean and sd, Beta(1.99, 31.9), mean 0.059, median 0.050, P(e > 0.10) = 0.14,
+# P(e > 0.25) = 0.0009. On the 2026-12-02 fits the cap bit only SEAL Tool Use (Enterprise) and
+# CritPt (P(e > 0.20) about 4.5 %); the other 79 estimated gaps stayed far below it. A benchmark
+# whose ceiling the pipeline records (its `ceiling` column, 1 for verified answers) keeps it, as
+# benchmark-forecasting pins L there (user, 2026-10-15). The ceiling stays above the chance
+# floor through the best observed score (models/mirt.py).
+PRIOR_CEILING_GAP = dict(alpha=1.99, beta=31.9)
 
 # Ordered human prior (models/mirt.py, build_mirt_model(..., human_order=...)).
 # Human baseline tiers enter the MIRT as test-takers but their per-axis ability
@@ -507,10 +511,12 @@ REASONING_FAMILY_PATTERNS = [
     # Reasoning by default without an effort suffix in the data, per their developers (2026-10-01):
     r"muse-spark", r"grok-build", r"grok-code-fast", r"mimo-v2", r"gemma-4", r"seed-oss",
     r"mercury-2", r"nemotron-3", r"glm-4\.[5-9]", r"laguna", r"-thinking($|[_-])",
-    r"step-3\.7", r"step-5", r"hy4", r"Ring-2", r"Composer 2", r"^swe-1\.[6-9]", r"solar-pro-3",
-    r"command-a-plus", r"reka-flash-3", r"MiniMax-M1", r"codex-mini", r"cogito-.*-v2",
+    r"step-5", r"hy4", r"Composer 2", r"^swe-1\.[6-9]",
+    r"command-a-plus", r"reka-flash-3", r"MiniMax-M1", r"codex-mini",
     r"ChatGPT agent", r"gemini-robotics-er", r"qwen-plus-2025-04-28",
 ]
+# (`step-3\.7`, `Ring-2`, `solar-pro-3` and `cogito-.*-v2` went on 2026-12-17 with the models they
+# matched, scored on CritPt v1 only, which left the data on 2026-12-15.)
 
 # Every pattern above and below must match a current model (tests/test_model_metadata.py), so a
 # rule nothing uses any more is dropped rather than left to catch a future name by accident.
@@ -538,7 +544,12 @@ HYBRID_LINE_PATTERNS = [r"^claude-", r"^muse-spark"]
 # the scores of unknown thinking mode only (system cards, agent harnesses), the runs without
 # thinking being `_none` and the thinking ones `_thinking` or an effort. Here: Muse Spark of
 # April (Instant by default, the mode of its scores is unknown; no other run of the release).
-REGIME_IGNORED = frozenset({"muse-spark"})
+# Since the 2026-12-15 data, also four hybrid releases whose other run left the data with CritPt
+# v1, its only benchmark (grok-4.3_none, DeepSeek-V3.1-Terminus_thinking, glm-4.6_thinking,
+# mimo-v2.5-pro_thinking): the releases still run both ways, so their bare runs stay undetermined
+# as in every earlier generation instead of reading as reasoning from a name pattern.
+REGIME_IGNORED = frozenset({"muse-spark", "grok-4.3", "DeepSeek-V3.1-Terminus", "glm-4.6",
+                            "mimo-v2.5-pro"})
 
 # Optional backcast clamp per axis (envelope basis): a tier already passed at
 # the window start is backcast at the envelope's early rate, and an entry here

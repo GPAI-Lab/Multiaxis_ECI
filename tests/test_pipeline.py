@@ -781,9 +781,8 @@ class TestPPC:
 
 
 class TestFloors:
-    # Floors/clips are exploration-side (on by default there; --no-floors opts
-    # out), and exploration fits the full
-    # benchmark set. Exercise them on data_all (include_all_benchmarks=True) so
+    # Floors/clips are on by default in both modes since 2026-12-15 (--no-floors
+    # opts out); exploration fits the full benchmark set. Exercise them on data_all (include_all_benchmarks=True) so
     # the test mirrors that scope: on the canonical scope the curated-excluded
     # benchmarks (OpenBookQA/VPCT/SimpleBench) drop out and their clip rows read
     # as out-of-scope, tripping the file's drift guard spuriously.
@@ -1102,20 +1101,34 @@ class TestMIRT:
 
     def test_ceiling_noise_gap_is_noise_sized(self, data_all):
         """the estimated ceiling stays a noise-sized gap under 1, never a wall:
-        e = 0.25 * Beta(1.43, 4.67), benchmark-forecasting's population of 1 - L
-        (median 0.051, P(e > 0.10) = 0.16), capped at 0.25. The model carries
-        that Beta in a Potential over a Uniform on the allowed interval (the
-        observed-best truncation), which pm.draw ignores: the population is drawn
-        from config, the model's draws checked for the cap only."""
+        e ~ Beta(1.99, 31.9), benchmark-forecasting's population of 1 - L (mean
+        0.059, median 0.050, P(e > 0.10) = 0.14), uncapped since 2026-12-15 with the
+        moments of the former 0.25 * Beta(1.43, 4.67). The model carries that Beta in
+        a Potential over a Uniform on the allowed interval (the observed-best
+        truncation), which pm.draw ignores: the population is drawn from config, the
+        model's draws checked against the best observed score only."""
         from multiaxis_eci.config import PRIOR_CEILING_GAP as G
-        gap = G["scale"] * pm.draw(pm.Beta.dist(G["alpha"], G["beta"]), draws=4000,
-                                   random_seed=0)
+        assert "scale" not in G, "no cap on the gap"
+        gap = pm.draw(pm.Beta.dist(G["alpha"], G["beta"]), draws=4000, random_seed=0)
         assert 0.035 < np.median(gap) < 0.065
-        assert 0.10 < (gap > 0.10).mean() < 0.22
+        assert 0.10 < (gap > 0.10).mean() < 0.20
+        assert (gap > 0.25).mean() < 0.005
         m = build_mirt_model(data_all, K=1, ceiling_noise=True)
         d = pm.draw(m["ceiling_d"], draws=50, random_seed=0)
         assert d.shape == (50, data_all.n_benchmarks)
-        assert np.all((1.0 - d >= 0.0) & (1.0 - d <= G["scale"] + 1e-12))
+        best = np.full(data_all.n_benchmarks, -np.inf)
+        np.maximum.at(best, np.asarray(data_all.bench_idx), np.asarray(data_all.scores, float))
+        assert np.all((1.0 - d >= 0.0) & (d >= np.minimum(best, 1.0) - 1e-9))
+
+    def test_ceiling_noise_refuses_a_benchmark_at_chance(self, data_all):
+        """without a cap, the best observed score keeps the ceiling above the chance
+        floor: a benchmark whose best score does not clear its floor is refused."""
+        best = np.full(data_all.n_benchmarks, -np.inf)
+        np.maximum.at(best, np.asarray(data_all.bench_idx), np.asarray(data_all.scores, float))
+        floors = np.zeros(data_all.n_benchmarks)
+        floors[int(np.argmin(best))] = float(np.min(best))
+        with pytest.raises(ValueError, match="chance floor"):
+            build_mirt_model(data_all, K=1, ceiling_noise=True, floor_c=floors)
 
     def test_ceiling_noise_floor_is_the_best_observed(self, data_all):
         """the ceiling never sits below the best performance observed on its
@@ -1137,11 +1150,10 @@ class TestMIRT:
             d = d_of(np.full_like(z0, z))
             assert np.all(d >= np.minimum(best, 1.0) - 1e-9)
             assert np.all(d[reached] == 1.0)
-        # where the bound does not bite, the far end of the line is the plain cap
-        free = best <= 1.0 - G["scale"]
-        np.testing.assert_allclose(d_of(np.full_like(z0, 30.0))[free], 1.0 - G["scale"])
+        # with no cap, the far end of the line is the best observed score itself
+        np.testing.assert_allclose(d_of(np.full_like(z0, 30.0))[~reached], best[~reached])
         # the Potential is the Beta log-density of the estimated raw gaps, unnormalised
-        top = np.clip((1.0 - best) / G["scale"], 0.0, 1.0)
+        top = np.clip(1.0 - best, 0.0, 1.0)
         z = np.linspace(-2.0, 2.0, data_all.n_benchmarks)
         raw = np.maximum(top, 1e-6) / (1.0 + np.exp(-z))
         beta_lp = pm.logp(pm.Beta.dist(G["alpha"], G["beta"]), raw).eval()
@@ -3159,6 +3171,33 @@ class TestPipelineIdentity:
         assert np.isfinite(model.compile_logp()(model.initial_point()))
         with pytest.raises(ValueError):
             build_mirt_model(data, K=1, lineage=lin, lineage_links=False, lineage_bm=True)
+
+    def test_canonical_index_builds_with_floors_and_ceilings(self, data):
+        """The canonical K=1 index with the K-axis fits' bounds (user, 2026-12-15): fixed-c
+        floors from the pipeline's lower_bound, estimated ceilings pinned where the pipeline
+        records one, on top of the release nodes, effort means, Beta-binomial and merged order."""
+        from multiaxis_eci.config import HUMAN_ORDER_MERGED
+        from multiaxis_eci.data import (
+            clip_scores_to_floors,
+            load_benchmark_ceilings,
+            load_benchmark_floors,
+            load_binomial_n,
+            load_observed_best,
+        )
+        from multiaxis_eci.lineage import build_lineage_structure
+        from multiaxis_eci.models.mirt import build_mirt_model
+        floors = load_benchmark_floors(data)
+        assert (floors > 0).any(), "some benchmark has a chance floor"
+        clipped = clip_scores_to_floors(data, floors)
+        model = build_mirt_model(
+            clipped, K=1, loading_prior="pt1", human_order=HUMAN_ORDER_MERGED,
+            lineage=build_lineage_structure(clipped.mlookup), lineage_links=False,
+            effort_means=True, binomial_n=load_binomial_n(clipped), floor_c=floors,
+            ceiling_noise=True, known_ceiling=load_benchmark_ceilings(clipped),
+            ceiling_lower=load_observed_best(clipped))
+        names = {v.name for v in model.free_RVs} | {d.name for d in model.deterministics}
+        assert {"ceiling_gap_raw", "ceiling_d"} <= names
+        assert np.isfinite(model.compile_logp()(model.initial_point()))
 
     def test_reasoning_off_variants_get_their_own_offset_scale(self, data):
         from multiaxis_eci.lineage import build_lineage_structure

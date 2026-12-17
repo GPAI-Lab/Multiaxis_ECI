@@ -1,5 +1,18 @@
 benchmark,model_version,is_human,original_score,lower_bound,clipped_score,release_date,taker_class
 ARC AI2,opt-1.3b,False,0.232,0.25,0.25,2022-05-11,old/weak
+Chess Puzzles,gpt-4.1-nano-2025-04-14,False,0.0,0.0496,0.0496,2025-04-14,old/weak
+Chess Puzzles,gpt-5-mini-2025-08-07_minimal,False,0.0,0.0496,0.0496,2025-08-07,frontier
+Chess Puzzles,gpt-4.1-mini-2025-04-14,False,0.01,0.0496,0.0496,2025-04-14,old/weak
+Chess Puzzles,gpt-5-nano-2025-08-07_minimal,False,0.02,0.0496,0.0496,2025-08-07,frontier
+Chess Puzzles,gpt-5.2-2025-12-11_none,False,0.02,0.0496,0.0496,2025-12-11,frontier
+Chess Puzzles,gpt-5.4-mini-2026-03-17_none,False,0.02,0.0496,0.0496,2026-03-17,frontier
+Chess Puzzles,gpt-5.4-nano-2026-03-17_none,False,0.02,0.0496,0.0496,2026-03-17,frontier
+Chess Puzzles,gpt-4o-mini-2024-07-18,False,0.03,0.0496,0.0496,2024-07-18,old/weak
+Chess Puzzles,gpt-5.4-2026-03-05_none,False,0.03,0.0496,0.0496,2026-03-05,frontier
+Chess Puzzles,gpt-5.6-luna_none,False,0.03,0.0496,0.0496,2026-07-09,frontier
+Chess Puzzles,claude-3-opus-20240229,False,0.04,0.0496,0.0496,2024-02-29,frontier
+Chess Puzzles,deepseek-v4-pro_none,False,0.04,0.0496,0.0496,2026-04-24,frontier
+Furniture Assembly,qwen3.8-27b_xhigh,False,0.15,0.3,0.3,2026-08-14,frontier
 Furniture Assembly,inkling-2-mini_xhigh,False,0.175,0.3,0.3,2026-11-20,frontier
 Furniture Assembly,qwen3.8-max-0902_xhigh,False,0.2,0.3,0.3,2026-09-01,frontier
 Furniture Assembly,grok-4.7_xhigh,False,0.2083333333333333,0.3,0.3,2026-09-21,frontier
@@ -7,10 +20,12 @@ Furniture Assembly,mistral-large-4-0_high,False,0.2083333333333333,0.3,0.3,2026-
 Furniture Assembly,kimi-k2.6_thinking,False,0.2166666666666666,0.3,0.3,2026-04-20,frontier
 Furniture Assembly,grok-4.5_high,False,0.225,0.3,0.3,2026-07-08,frontier
 Furniture Assembly,gemini-3.6-flash_high,False,0.2333333333333333,0.3,0.3,2026-07-21,frontier
+Furniture Assembly,glm-5.4_max,False,0.2333333333333333,0.3,0.3,2026-11-23,frontier
 Furniture Assembly,gemini-3.1-pro-preview_high,False,0.2666666666666666,0.3,0.3,2026-02-19,frontier
 Furniture Assembly,gemini-3.7-flash_high,False,0.2666666666666666,0.3,0.3,2026-08-13,frontier
-Furniture Assembly,claude-opus-4-5-20251101_64K,False,0.2833333333333333,0.3,0.3,2025-11-24,frontier
+Furniture Assembly,claude-opus-4-5-20251101_60K,False,0.2833333333333333,0.3,0.3,2025-11-24,frontier
 Furniture Assembly,claude-opus-4-6_max,False,0.2833333333333333,0.3,0.3,2026-02-05,frontier
+Furniture Assembly,Qwen4-35B-A3B_xhigh,False,0.2916666666666667,0.3,0.3,2026-12-04,frontier
 GPQA Diamond,deepseek-r1-0528-qwen3-8b,False,0.0928030303030303,0.25,0.25,2025-05-29,old/weak
 GPQA Diamond,granite-4.0-350m,False,0.1123737373737373,0.25,0.25,2025-10-28,frontier
 GPQA Diamond,open-mistral-7b,False,0.132260101010101,0.25,0.25,2023-09-27,old/weak
@@ -61,6 +76,7 @@ Mystery Game Puzzles,glm-5.3-flash_max,False,0.08,0.0922,0.0922,2026-08-20,front
 Mystery Game Puzzles,gpt-5-nano-2025-08-07_high,False,0.08,0.0922,0.0922,2025-08-07,frontier
 Mystery Game Puzzles,gpt-5.4-mini-2026-03-17_low,False,0.08,0.0922,0.0922,2026-03-17,frontier
 Mystery Game Puzzles,Qwen3-235B-A22B-Thinking-2507,False,0.09,0.0922,0.0922,2025-07-25,frontier
+Mystery Game Puzzles,flint,False,0.09,0.0922,0.0922,2026-10-21,frontier
 Mystery Game Puzzles,gpt-5-nano-2025-08-07_low,False,0.09,0.0922,0.0922,2025-08-07,frontier
 Mystery Game Puzzles,gpt-5-nano-2025-08-07_medium,False,0.09,0.0922,0.0922,2025-08-07,frontier
 Mystery Game Puzzles,gpt-5.4-nano-2026-03-17_none,False,0.09,0.0922,0.0922,2026-03-17,frontier

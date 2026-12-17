@@ -8,6 +8,10 @@ the mean $\mu$:
 - **KD** — the $K$-axis compensatory MIRT.
 - **KD 3PL** — KD with a fixed per-benchmark chance floor.
 
+Both the canonical index and the $K$-axis fits run, by default, with the fixed chance floor of
+§4.3 and the estimated ceiling of §4.4 (the canonical index since 2026-12-15): the mean is
+$c_b + (d_b - c_b)\,\sigma(\eta)$ at any $K$.
+
 Everything else (the Beta likelihood, the priors on difficulty, noise, and
 abilities) is shared. This document defines every symbol. By default the
 item-scored benchmarks enter through the Beta-binomial of §2.3 and the
@@ -155,6 +159,13 @@ model with a Beta response. (The retired standalone 1D model wrote the same
 mean as $\alpha_b(C_m - D_b)$; that is an affine reparametrization of
 $A_b\theta_m - D_b$, absorbed by the ECI-H anchoring in Section 6.)
 
+By default the canonical index bounds this sigmoid as the $K$-axis fits do (since 2026-12-15):
+$\mu_n = c_{b_n} + (d_{b_n} - c_{b_n})\,\sigma(A_{b_n}\theta_{m_n} - D_{b_n})$, with the fixed
+chance floor of §4.3 and the estimated ceiling of §4.4 (`--no-floors`, `--no-ceiling` opt out).
+Epoch's ECI bounds every benchmark too, but by normalising the scores between a fixed random
+baseline and a fixed ceiling before the fit; the plain 2PL above is that model on normalised
+scores, and what `--eci-data-only` fits on Epoch's own (already normalised) table.
+
 ### 4.2 KD (K-axis compensatory MIRT)
 
 The general case, $K\ge 1$:
@@ -205,18 +216,24 @@ K-axis fits estimate that **upper asymptote** $d_b = 1 - e_b$:
 
 $$
 \boxed{\;\mu_n = c_{b_n} + \big(d_{b_n} - c_{b_n}\big)\,\sigma(\eta_n)\;}
-\qquad e_b \sim 0.25\cdot\mathrm{Beta}(1.43,\ 4.67)
+\qquad e_b \sim \mathrm{Beta}(1.99,\ 31.9)
 $$
 
 - The gap is drawn on the absolute scale (a share $e$ of wrong keys removes $e$ from the
   top whatever the floor). The prior is benchmark-forecasting's posterior population of
-  $1 - L$ (mean 0.059, median 0.051, $P(e > 0.10) = 0.16$); the cap 0.25 keeps $d_b \ge 0.75$
-  above every chance floor (`config.PRIOR_CEILING_GAP`).
+  $1 - L$, mean 0.059 (median 0.050, $P(e > 0.10) = 0.14$, `config.PRIOR_CEILING_GAP`). Until
+  2026-12-15 it was $0.25\cdot\mathrm{Beta}(1.43,\ 4.67)$, capped at 0.25 like
+  benchmark-forecasting's bound $L \ge 0.75$; both bounds were dropped then, the Beta on
+  $[0, 1]$ keeping the same mean and sd. On the 2026-12-02 fits the cap bit only two
+  benchmarks (SEAL Tool Use (Enterprise) and CritPt, $P(e > 0.20) \approx 4.5\%$).
 - A benchmark whose ceiling the pipeline records (`ceiling` column, 1 for verified answers)
   keeps it fixed.
 - No ceiling sits below the best performance observed on its benchmark, a model score or a
   human baseline: the prior is truncated to $e_b \le 1 - \text{best}_b$, and $d_b = 1$ where
   someone scored 1.0 (`data.load_observed_best`, benchmark-forecasting's `L_floor_observed`).
+  With no cap on the gap, this rule is what keeps $d_b$ above the chance floor $c_b$: a
+  benchmark whose best score does not clear its floor is refused (smallest margin 0.10 on the
+  2026-12-02 data).
 - Why the default: at equal axis structure the ceilings improve out-of-sample prediction
   (robust mixture LOO +47 ± 23 nats on all scores, +56 ± 12 on the 4,967 reliable ones), the
   estimated ceilings agree with benchmark-forecasting's (median gap 0.054 vs 0.055) and they
@@ -657,7 +674,8 @@ $$
 with the same $y_n\sim\mathrm{Beta}(\mu_n\phi_{b_n},(1-\mu_n)\phi_{b_n})$,
 $\phi_b = \tfrac{1}{4\sigma_b^2}-1$, boundary clipping at $\varepsilon=10^{-3}$ (or the Beta-binomial of §2.3 on item-scored benchmarks, the default),
 and the priors of Section 5 throughout. 1D is KD at $K=1$; KD is KD 3PL at
-$c\equiv 0$; KD 3PL is the default at $d\equiv 1$ (`--no-ceiling`).
+$c\equiv 0$; KD 3PL is the default at $d\equiv 1$ (`--no-ceiling`). The default, at $K=1$ as
+at any $K$, is the 4PL line.
 
 ---
 
