@@ -903,6 +903,24 @@ class TestPlots:
         right = capability_timeline_fig(tl, human_stats=humans, tier_names_at_right=True)
         assert not [t for t in right.data if t.legendgroup == "humans"]
         assert len(right.layout.annotations) >= n_lines
+        # With bands, one legend entry names them, and the legend moves inside the plot.
+        right_b = capability_timeline_fig(tl, human_stats=humans, tier_names_at_right=True,
+                                          hdi_prob=0.8, human_bands=True)
+        assert [t.name for t in right_b.data
+                if t.legendgroup == "human_bands"] == ["Human tier, 80% interval"]
+        assert right_b.layout.legend.x < 0.5
+
+    def test_tier_names_in_margin_spread_only_crowded_names(self):
+        # The K-axis panels' rule, shared with the ECI-H timeline: a name stays level with its
+        # line unless crowded; crowded names spread symmetrically, each joined by a leader.
+        from multiaxis_eci.viz.core import _tier_names_in_margin
+        fig = go.Figure()
+        _tier_names_in_margin(fig, ["a", "b", "c"], np.array([10.0, 5.2, 5.0]),
+                              ["#000"] * 3, gap=1.0, lo=0.0, hi=20.0, font_size=12)
+        ys = [a.y for a in fig.layout.annotations]
+        assert ys[0] == 10.0 and ys[1] - ys[2] == pytest.approx(1.0)
+        assert ys[1] + ys[2] == pytest.approx(10.2)
+        assert len(fig.layout.shapes) == 2           # leaders for the two crowded names only
 
     def test_timeline_stats_on_the_eci_scale(self, synth_trace, data, raw_df):
         # metric='ECI' pins the two anchors (when present) and narrows the

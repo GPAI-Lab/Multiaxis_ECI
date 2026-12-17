@@ -11,10 +11,9 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from multiaxis_eci.analysis.forecast import _to_year
-from multiaxis_eci.viz.core import _rgba, pretty_model_name
+from multiaxis_eci.viz.core import _rgba, _spread_labels, pretty_model_name
 from multiaxis_eci.viz.forecast import (
     TODAY_COLOR,
-    _spread_labels,
     _tier_labels,
     _today,
     dot_dash,

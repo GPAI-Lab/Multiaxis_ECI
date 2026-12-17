@@ -602,12 +602,14 @@ TIMELINE_TEXT = {
     "en": {"title": "AI capability, human baselines and benchmark difficulty",
            "xaxis": "Release date", "yaxis": "Estimated capability / difficulty",
            "humans": "Human tiers", "bench": "Benchmark difficulty", "models": "AI models",
-           "interval": lambda p: f"{p:.0%} interval"},
+           "interval": lambda p: f"{p:.0%} interval",
+           "band": lambda p: f"Human tier, {p:.0%} interval"},
     "fr": {"title": "Capacités des IA, références humaines et difficulté des benchmarks",
            "xaxis": "Date de sortie", "yaxis": "Capacité / difficulté estimée",
            "humans": "Niveaux humains", "bench": "Difficulté des benchmarks",
            "models": "Modèles d'IA",
-           "interval": lambda p: f"intervalle à {p * 100:.0f} %"},
+           "interval": lambda p: f"intervalle à {p * 100:.0f} %",
+           "band": lambda p: f"Niveau humain, intervalle à {p * 100:.0f} %"},
 }
 # The two tiers whose interval the 1D ECI-H figures draw as a band by default:
 # the bottom and the top of the human ladder, so the reader gets its bounds.
@@ -636,6 +638,46 @@ def human_tier_palette(n: int) -> list[str]:
     import plotly.colors as pc
     fractions = np.linspace(0.92, 0.35, n) if n > 1 else [0.7]
     return [pc.sample_colorscale("Blues", float(f))[0] for f in fractions]
+
+
+def _spread_labels(levels: np.ndarray, gap: float, lo: float, hi: float) -> np.ndarray:
+    """Label positions for `levels` (sorted descending): each label stays on its line unless two
+    would overlap, in which case only the crowded ones move, symmetrically, until every pair is
+    `gap` apart; the stack is then kept inside [lo, hi]."""
+    y = levels.astype(float).copy()
+    for _ in range(200):
+        moved = False
+        for a in range(len(y) - 1):
+            short = gap - (y[a] - y[a + 1])
+            if short > 1e-9:
+                y[a] += short / 2
+                y[a + 1] -= short / 2
+                moved = True
+        if not moved:
+            break
+    if len(y):
+        y += max(0.0, lo - y[-1]) - max(0.0, y[0] - hi)
+    return y
+
+
+def _tier_names_in_margin(fig: go.Figure, names: list[str], levels: np.ndarray,
+                          colors: list[str], gap: float, lo: float, hi: float, *,
+                          font_size: int, yref: str = "y", font_colors: list[str] | None = None,
+                          leader_width: float = 1.0) -> None:
+    """Human tier names in the right margin, `levels` sorted descending. A name sits level with
+    its line whenever the neighbours leave room; where tiers crowd, the crowded names spread just
+    enough to stay `gap` apart (`_spread_labels`) and a thin leader joins each displaced name to
+    its line. The one rule of the K-axis panels (`viz.forecast._tier_labels`) and the ECI-H
+    timeline (`capability_timeline_fig`)."""
+    levels = np.asarray(levels, dtype=float)
+    ys = _spread_labels(levels, gap, lo, hi)
+    for name, level, y, col, ink in zip(names, levels, ys, colors, font_colors or colors):
+        fig.add_annotation(x=1.008, y=y, xref="paper", yref=yref, text=name, showarrow=False,
+                           xanchor="left", font=dict(size=font_size, color=ink))
+        if abs(y - level) > 0.25 * gap:
+            # A thin leader from the line's end to the displaced name, drawn in the margin.
+            fig.add_shape(type="line", xref="paper", yref=yref, x0=1.0, y0=level, x1=1.007,
+                          y1=y, line=dict(color=col, width=leader_width), opacity=0.8)
 
 
 def capability_timeline_fig(timeline_df: pd.DataFrame,
@@ -669,8 +711,10 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
     canonical ECI-H figure), None for lines only.
 
     `lang` picks the labels ("en" default, "fr"); `human_labels` overrides the
-    tier display names. `tier_names_at_right` writes each tier's name at the
-    right end of its line instead of the legend (the post's arrangement).
+    tier display names. `tier_names_at_right` writes each tier's name in the right
+    margin instead of the legend, by the K-axis panels' rule (`_tier_names_in_margin`:
+    level with its line unless tiers crowd, then spread just enough, with a leader);
+    the legend then moves into the plot's top left corner and names the bands once.
     `x_min` drops models and benchmarks released before that date. Benchmarks released before the
     first model shown are dropped too unless `benchmarks_before_models` (since benchmarks are dated
     by their own release, TriviaQA's 2017 stretched the axis two years left of GPT-2).
@@ -702,11 +746,15 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
         benches = benches[benches["release_date"] >= models["release_date"].min()]
 
     fig = go.Figure()
+    # Outer size and margins, here because the tier names' spacing reads the plot's height.
+    height = int(style.height_per_row * 1.35)
+    margin_t, margin_b = int(style.font_title * 4.5), int(style.font_tick * 4.5)
+    margin_r = int(style.font_legend * 24)
 
     # Human posterior reference levels (drawn first so AI/benchmark points sit
     # on top): a dashed median line per tier, the interval band for the tiers
-    # `human_bands` names. Tier names live in the legend on the right, or at the
-    # right end of the lines with `tier_names_at_right`.
+    # `human_bands` names. Tier names live in the legend on the right, or in the
+    # right margin level with their lines with `tier_names_at_right`.
     if human_stats is not None and len(human_stats):
         rows = human_stats.sort_values("mean", ascending=False).reset_index(drop=True)
         palette = human_tier_palette(len(rows))
@@ -741,19 +789,26 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
                 hoverinfo="skip",
             ))
         if tier_names_at_right:
-            # Crowded tiers are nudged apart vertically (top-down), so a name can
-            # sit a little off its line.
-            lo = min(tl["hdi_low"].min(), rows["hdi_low"].min())
-            hi = max(tl["hdi_high"].max(), rows["hdi_high"].max())
-            gap = 0.038 * (hi - lo)
-            prev = np.inf
-            for i, (_, r) in enumerate(rows.iterrows()):
-                y = min(float(r["mean"]), prev - gap)
-                prev = y
-                fig.add_annotation(
-                    x=1.005, y=y, xref="paper", yref="y",
-                    text=labels.get(r["name"], r["name"]), showarrow=False,
-                    xanchor="left", font=dict(size=style.font_tier, color=palette[i]))
+            if y_range:
+                lo, hi = (float(v) for v in y_range)
+            else:
+                lo = min(tl["hdi_low"].min(), rows["hdi_low"].min())
+                hi = max(tl["hdi_high"].max(), rows["hdi_high"].max())
+            span = hi - lo
+            # The type height plus a little air, in axis units (the K-axis panels' spacing).
+            gap = 1.3 * style.font_tier / (height - margin_t - margin_b) * span
+            names = [labels.get(n, n) for n in rows["name"]]
+            _tier_names_in_margin(fig, names, rows["mean"].to_numpy(dtype=float), palette, gap,
+                                  lo + 0.02 * span, hi - 0.02 * span, font_size=style.font_tier,
+                                  leader_width=max(1, style.refline / 2))
+            margin_r = int(style.font_tier * (0.55 * max(len(n) for n in names) + 1.5))
+            if banded and hdi_prob:
+                # One legend entry for the shaded bands, which the names no longer carry.
+                fig.add_trace(go.Scatter(
+                    x=[None], y=[None], mode="markers", name=text["band"](hdi_prob),
+                    marker=dict(symbol="square", size=style.marker + 5,
+                                color=_rgba(palette[len(rows) // 2], 0.3)),
+                    legendgroup="human_bands", hoverinfo="skip"))
 
     # Benchmarks (difficulty)
     fig.add_trace(go.Scatter(
@@ -790,7 +845,7 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
             text = own[0] if own else text
             fig.add_annotation(x=r["release_date"], y=r["mean"], ax=lx, ay=ly,
                                axref="x", ayref="y", text=text, showarrow=True, arrowhead=0,
-                               arrowwidth=0.8, arrowcolor="rgba(90,90,90,0.6)", standoff=3,
+                               arrowwidth=0.9, arrowcolor="rgba(70,70,70,0.75)", standoff=3,
                                bgcolor="rgba(255,255,255,0.85)", borderpad=2,
                                font=dict(size=style.font_note - 1, color=color))
         else:
@@ -816,16 +871,16 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
                    showgrid=True, gridcolor="rgba(0,0,0,0.06)",
                    **({"range": list(y_range)} if y_range else {})),
         template="plotly_white",
-        height=int(style.height_per_row * 1.35), width=int(style.width * 1.25),
-        # Right margin holds the legend (human groups + the two data series):
-        # the group title + 7 entries need ~290px at dashboard scale before clipping.
-        margin=dict(l=int(style.font_tick * 6), r=int(style.font_legend * 24),
-                    t=int(style.font_title * 4.5), b=int(style.font_tick * 4.5)),
+        height=height, width=int(style.width * 1.25),
+        # Right margin holds the legend (human groups + the two data series): the group
+        # title + 7 entries need ~290px at dashboard scale before clipping. With the tier
+        # names there instead, it is sized to the longest name and the legend moves inside.
+        margin=dict(l=int(style.font_tick * 6), r=margin_r, t=margin_t, b=margin_b),
         legend=dict(
             orientation="v",
             yanchor="top",   y=0.99,
-            xanchor="left",  x=1.01,
-            bgcolor="rgba(255,255,255,0.85)",
+            xanchor="left",  x=0.01 if tier_names_at_right else 1.01,
+            bgcolor="rgba(255,255,255,0.92)" if tier_names_at_right else "rgba(255,255,255,0.85)",
             bordercolor="rgba(0,0,0,0.1)",
             borderwidth=1,
         ),

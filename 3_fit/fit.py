@@ -139,15 +139,28 @@ class _Heartbeat:
 # for legibility (only the lower bar of WMDP Biology runs below it, 2026-10-01).
 TIMELINE_HDI_PROB = 0.80
 TIMELINE_ECI_RANGE = (50, 230)
-# The names written on that figure, and where their labels sit (release date, ECI-H): in the
-# empty parts of the plot, joined to their point by a leader line, so none covers the cloud.
-# Placed for the scale of the anchors of 2026-11-19: clear of the tier lines (High School Top
-# Performer near 158, Top Performer near 219 with its band from 203).
-TIMELINE_BENCH_LABELS = {"MMLU": ("2020-11-15", 80), "GSM8K": ("2021-10-15", 128),
-                         "GPQA Diamond": ("2023-04-01", 165), "OSWorld": ("2024-04-11", 168),
-                         "GSO-Bench": ("2024-12-01", 196), "HLE Diamond": ("2026-11-10", 226)}
-TIMELINE_MODEL_LABELS = {config.ANCHOR_LOW[0]: ("2024-11-01", 62, "Claude 3.5 Sonnet (Jun 2024)"),
-                         config.ANCHOR_HIGH[0]: ("2025-09-20", 72, "GPT-5 (high)")}
+# The names written on that figure, and where their labels sit (release date, ECI-H, and the
+# text when it is not the benchmark's name or `pretty_model_name`): in the empty parts of the
+# plot, joined to their point by a leader line, so none covers the cloud. They trace the two
+# frontiers: models that set the ECI-H record at their release (the two anchors among them), named
+# along the bottom; well-known benchmarks that were among the hardest at their release, along the
+# top. Chosen and placed on the data of 2026-12-15 (2026-12-17, at the user's request): a refresh
+# that moves the frontier calls for another look.
+TIMELINE_BENCH_LABELS = {"MMLU": ("2021-03-20", 98),
+                         "MATH Level 5": ("2021-09-01", 142),
+                         "GPQA Diamond": ("2023-04-01", 172),
+                         "FrontierMath Tiers 1-3 v2": ("2024-03-15", 186, "FrontierMath Tiers 1-3"),
+                         "Remote Labor Index": ("2025-04-20", 222),
+                         "FrontierMath Erdos": ("2026-11-20", 225, "FrontierMath Erdős")}
+TIMELINE_MODEL_LABELS = {"gpt2-xl": ("2019-11-05", 58, "GPT-2 XL"),
+                         "davinci": ("2020-06-11", 70, "GPT-3"),
+                         "gpt-4-0314": ("2023-03-20", 62, "GPT-4"),
+                         config.ANCHOR_LOW[0]: ("2024-03-01", 70, "Claude 3.5 Sonnet"),
+                         "o1-2024-12-17_high": ("2024-12-10", 58, "o1 (high)"),
+                         config.ANCHOR_HIGH[0]: ("2025-07-20", 70, "GPT-5 (high)"),
+                         "claude-opus-4-6_high": ("2025-11-06", 58, "Claude Opus 4.6 (high)"),
+                         "claude-mythos-preview": ("2026-06-14", 70, "Claude Mythos Preview"),
+                         "gpt-6.3-astra_max": ("2026-12-13", 82, "GPT-6.3 Astra (max)")}
 
 def load_axis_pin(path) -> dict:
     """--axis-pin FILE: a CSV with `benchmark` and `axis` (1-based) columns, as
@@ -676,6 +689,7 @@ def run_canonical(args) -> None:
                     tl_eci, human_stats=humans_eci, lang=lang,
                     hdi_prob=TIMELINE_HDI_PROB, y_label="ECI-H",
                     y_range=TIMELINE_ECI_RANGE, human_bands=DEFAULT_HUMAN_BANDS,
+                    tier_names_at_right=True,
                     annotate_benchmarks=list(TIMELINE_BENCH_LABELS),
                     annotate_models=list(TIMELINE_MODEL_LABELS),
                     label_positions={**TIMELINE_BENCH_LABELS, **TIMELINE_MODEL_LABELS}),
