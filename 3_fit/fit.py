@@ -4,7 +4,8 @@ Two modes:
 
   python 3_fit/fit.py --preset canonical
       The headline ECI-H pipeline: K=1, "pt1" loading prior, curated
-      benchmark exclusions, humans as test-takers. No human ordering prior
+      benchmark exclusions, humans as test-takers, the K-axis fits' fixed-c
+      floors and estimated ceilings (since 2026-12-15). No human ordering prior
       unless one is asked for; every analysis asks for --human-merge.
       Produces the anchored ECI-H
       scale, SOTA table, forests, timeline, PPC/GoF and figures under
@@ -65,8 +66,10 @@ from multiaxis_eci.data import (
     PROCESSED_FILE,
     REFERENCE_ECI_FILE,
     access_scope_drop_list,
+    clip_scores_to_floors,
     drop_zero_scores,
     load_benchmark_ceilings,
+    load_benchmark_floors,
     load_binomial_n,
     load_boundary_eps,
     load_eci_data,
@@ -364,6 +367,13 @@ def run_canonical(args) -> None:
         raise ValueError("--no-humans and the ordered-human priors cannot compose: there are no "
                          "human test-takers left to order.")
     scope_tag = f"canonical_{access}" if access else "canonical"
+    # Chance floors and ceilings as in the K-axis fits (user, 2026-12-15): Epoch's ECI bounds
+    # every benchmark too, by normalising its scores between a fixed random baseline and a
+    # fixed ceiling before the fit. Here the floor is the pipeline's lower_bound in the link
+    # (fixed-c 3PL) and the ceiling is estimated (models/mirt.py, ceiling_noise), pinned where
+    # the pipeline records one. Epoch's reference table is already normalised: no bounds on it.
+    use_floors = args.floors and not args.eci_data_only
+    use_ceiling = args.ceiling_noise and not args.eci_data_only
     # The ordered-human prior is a MODEL choice on top of the scope, so it gets
     # its own folder suffix: canonical/ stays the plain index.
     human_order = (config.HUMAN_ORDER_MERGED if args.human_merge
@@ -382,6 +392,10 @@ def run_canonical(args) -> None:
         scope_tag += "_nohumans"
     if args.keep_isolated:
         scope_tag += "_keepiso"
+    if not args.floors and not args.eci_data_only:
+        scope_tag += "_nofloors"
+    if not args.ceiling_noise and not args.eci_data_only:
+        scope_tag += "_noceiling"
     if args.censor_bounds:
         scope_tag += "_censor"
     elif not args.beta_binomial:
@@ -448,6 +462,20 @@ def run_canonical(args) -> None:
         print(f"   --drop-zero-scores: removed {before - data.n_obs} zero-score observations")
     print(f"   n_obs={data.n_obs}  n_models={data.n_models}  "
           f"n_benchmarks={data.n_benchmarks}  zero_scores={data.zero_score_mask.sum()}")
+    floor_c = None
+    if use_floors:
+        floor_c = load_benchmark_floors(data)
+        n_below = int((data.scores < floor_c[data.bench_idx]).sum())
+        data = clip_scores_to_floors(data, floor_c)
+        print(f"   floors (default; --no-floors opts out): fixed-c 3PL on "
+              f"{int((floor_c > 0).sum())} benchmarks with a chance floor; clipped {n_below} "
+              f"below-floor scores up to it", flush=True)
+    if use_ceiling:
+        print("   ceilings (default; --no-ceiling opts out): estimated per benchmark, "
+              "pinned where the pipeline records one", flush=True)
+    if args.eci_data_only:
+        print("   --eci-data-only: no floors or ceilings, the reference table being "
+              "normalised already", flush=True)
 
     if access:
         # Sampling costs hours; catch a missing anchor here rather than in
@@ -480,6 +508,19 @@ def run_canonical(args) -> None:
     if args.skip_sampling:
         print(f"   reusing trace from {trace_path}")
         trace = load_trace(trace_path)
+        # The PPC must use the bounds the trace was sampled with: a canonical trace from before
+        # 2026-12-15 carries neither (no mirt_floor_c attr, no ceiling_d).
+        attrs = trace.posterior.attrs
+        sampled_floors = bool(attrs.get("mirt_floor_c"))
+        sampled_ceiling = "ceiling_d" in trace.posterior
+        if (sampled_floors, sampled_ceiling) != (floor_c is not None, use_ceiling):
+            # Each opt-out names its own folder, so a trace from before the bounds is reread by
+            # moving it to the folder its flags name, then passing those flags.
+            raise ValueError(
+                f"{trace_path}: sampled with floors={sampled_floors}, ceilings={sampled_ceiling}, "
+                f"but this run asks floors={floor_c is not None}, ceilings={use_ceiling}. Refit, "
+                "or move the trace to the folder that --no-floors / --no-ceiling name "
+                "(_nofloors, _noceiling tokens) and rerun with those flags")
     else:
         # pt1 is the canonical loading prior: product-1 identification (Epoch's
         # sum-to-zero log-alpha gauge), fewer divergences than `normal` on this
@@ -495,6 +536,7 @@ def run_canonical(args) -> None:
                   f"{releases.n_groups} (release, variant) offsets", flush=True)
         trace, _ = sample_mirt(data, 1, sample_kw, loading_prior="pt1",
                                human_order=human_order, censor_eps=censor_eps,
+                               floor_c=floor_c, ceiling_noise=use_ceiling,
                                lineage=releases, lineage_links=False,
                                effort_means=args.effort_means,
                                binomial_n=load_binomial_n(data) if beta_binomial else None,
@@ -505,6 +547,9 @@ def run_canonical(args) -> None:
         trace.posterior.attrs["mirt_beta_binomial"] = json.dumps(beta_binomial)
         trace.posterior.attrs["mirt_release_nodes"] = json.dumps(releases is not None)
         trace.posterior.attrs["mirt_effort_means"] = json.dumps(bool(args.effort_means))
+        trace.posterior.attrs["mirt_ceiling_noise"] = json.dumps(bool(use_ceiling))
+        if floor_c is not None:
+            trace.posterior.attrs["mirt_floor_c"] = json.dumps(floor_c.tolist())
         if args.censor_bounds:
             trace.posterior.attrs["mirt_censor_bounds"] = json.dumps(True)
         if args.keep_isolated:
@@ -555,8 +600,8 @@ def run_canonical(args) -> None:
 
     # ── PPC + GoF ──────────────────────────────────────────────────────────
     print("\n── Posterior predictive + GoF ───────────────────────────────────")
-    y_rep_flat = posterior_predictive_mirt(trace, data)
-    mu_flat = posterior_predictive_mirt(trace, data, return_mean=True)
+    y_rep_flat = posterior_predictive_mirt(trace, data, floor_c=floor_c)
+    mu_flat = posterior_predictive_mirt(trace, data, floor_c=floor_c, return_mean=True)
     gof = compute_gof(y_rep_flat, data, mu_flat, pointwise_log_lik(trace))
     save_json(gof.metrics, results_dir / "gof.json")
     save_pit(gof.pit_all, data, results_dir / "pit.csv", pareto_k=gof.pareto_k)
@@ -1372,7 +1417,8 @@ def main():
                              "changes how much of the population the location pin "
                              "covers")
     parser.add_argument("--no-floors", dest="floors", action="store_false",
-                        help="[exploration] drop the fixed-c 3PL floors, which are "
+                        help="drop the fixed-c 3PL floors (both modes; the canonical index "
+                             "has them since 2026-12-15), which are "
                              "ON by default: with them, scores are clipped up to "
                              "each benchmark's chance floor and mu = c + "
                              "(1-c)*sigmoid, floors read from "
@@ -1381,7 +1427,8 @@ def main():
                              "below-chance score becomes a point demand on ability "
                              "again rather than reading as uninformative-low")
     parser.add_argument("--no-ceiling", dest="ceiling_noise", action="store_false",
-                        help="[exploration] no per-benchmark ceiling (the curve rises to 1); emits "
+                        help="no per-benchmark ceiling (both modes; the canonical index has "
+                             "them since 2026-12-15): the curve rises to 1; emits "
                              "`_noceiling`. By default since 2026-10-21 each benchmark has an "
                              "estimated ceiling d_b = 1 - e_b, e_b ~ Beta(1.99, 31.9) "
                              "(config.PRIOR_CEILING_GAP), never below the best observed score; "

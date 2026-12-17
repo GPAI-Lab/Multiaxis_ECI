@@ -781,9 +781,8 @@ class TestPPC:
 
 
 class TestFloors:
-    # Floors/clips are exploration-side (on by default there; --no-floors opts
-    # out), and exploration fits the full
-    # benchmark set. Exercise them on data_all (include_all_benchmarks=True) so
+    # Floors/clips are on by default in both modes since 2026-12-15 (--no-floors
+    # opts out); exploration fits the full benchmark set. Exercise them on data_all (include_all_benchmarks=True) so
     # the test mirrors that scope: on the canonical scope the curated-excluded
     # benchmarks (OpenBookQA/VPCT/SimpleBench) drop out and their clip rows read
     # as out-of-scope, tripping the file's drift guard spuriously.
@@ -3172,6 +3171,33 @@ class TestPipelineIdentity:
         assert np.isfinite(model.compile_logp()(model.initial_point()))
         with pytest.raises(ValueError):
             build_mirt_model(data, K=1, lineage=lin, lineage_links=False, lineage_bm=True)
+
+    def test_canonical_index_builds_with_floors_and_ceilings(self, data):
+        """The canonical K=1 index with the K-axis fits' bounds (user, 2026-12-15): fixed-c
+        floors from the pipeline's lower_bound, estimated ceilings pinned where the pipeline
+        records one, on top of the release nodes, effort means, Beta-binomial and merged order."""
+        from multiaxis_eci.config import HUMAN_ORDER_MERGED
+        from multiaxis_eci.data import (
+            clip_scores_to_floors,
+            load_benchmark_ceilings,
+            load_benchmark_floors,
+            load_binomial_n,
+            load_observed_best,
+        )
+        from multiaxis_eci.lineage import build_lineage_structure
+        from multiaxis_eci.models.mirt import build_mirt_model
+        floors = load_benchmark_floors(data)
+        assert (floors > 0).any(), "some benchmark has a chance floor"
+        clipped = clip_scores_to_floors(data, floors)
+        model = build_mirt_model(
+            clipped, K=1, loading_prior="pt1", human_order=HUMAN_ORDER_MERGED,
+            lineage=build_lineage_structure(clipped.mlookup), lineage_links=False,
+            effort_means=True, binomial_n=load_binomial_n(clipped), floor_c=floors,
+            ceiling_noise=True, known_ceiling=load_benchmark_ceilings(clipped),
+            ceiling_lower=load_observed_best(clipped))
+        names = {v.name for v in model.free_RVs} | {d.name for d in model.deterministics}
+        assert {"ceiling_gap_raw", "ceiling_d"} <= names
+        assert np.isfinite(model.compile_logp()(model.initial_point()))
 
     def test_reasoning_off_variants_get_their_own_offset_scale(self, data):
         from multiaxis_eci.lineage import build_lineage_structure

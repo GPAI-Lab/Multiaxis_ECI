@@ -12,6 +12,7 @@ positive, math-vs-agentic negative) is the signature of a second latent factor.
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT / "2_model"))
 
 from multiaxis_eci import config  # noqa: E402
 from multiaxis_eci.analysis import capability_draws  # noqa: E402
-from multiaxis_eci.data import load_eci_data  # noqa: E402
+from multiaxis_eci.data import clip_scores_to_floors, load_eci_data  # noqa: E402
 from multiaxis_eci.persistence import save_df  # noqa: E402
 from multiaxis_eci.viz import save_fig  # noqa: E402
 
@@ -45,6 +46,14 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 # ── Load trace + data ─────────────────────────────────────────────────────
 trace = az.from_netcdf(config.RESULTS_DIR / "canonical_humanmerge" / "trace.nc")
 data = load_eci_data()
+# The bounds the trace was sampled with (the canonical index has them since 2026-12-15): the
+# fixed-c floors in an attr, with the same clips the fit applied, and the estimated ceilings.
+_floor_attr = trace.posterior.attrs.get("mirt_floor_c")
+floor_c = np.asarray(json.loads(_floor_attr)) if _floor_attr else np.zeros(data.n_benchmarks)
+if _floor_attr:
+    data = clip_scores_to_floors(data, floor_c)
+ceiling_d = (trace.posterior["ceiling_d"].mean(("chain", "draw")).values
+             if "ceiling_d" in trace.posterior else np.ones(data.n_benchmarks))
 
 C_mean = capability_draws(trace).mean(axis=0)                        # (M,)
 D_mean = trace.posterior["D"].mean(("chain", "draw")).values         # (B,)
@@ -70,11 +79,12 @@ bench_names = data.blookup.sort_values("benchmark_idx")["benchmark"].tolist()
 score_mat = np.full((M, B), np.nan)
 score_mat[data.model_idx, data.bench_idx] = data.scores
 
-# mu_{m,b} = sigmoid(A_b * theta_m - D_b) for every (m, b) — the K=1 link.
-# Restrict to the observed cells so observed and implied correlations are
-# computed over the same per-pair model set.
+# mu_{m,b} = c_b + (d_b - c_b) sigmoid(A_b * theta_m - D_b) for every (m, b) — the K=1 link
+# with the trace's floors c and ceilings d (0 and 1 for a trace without them). Restrict to the
+# observed cells so observed and implied correlations are computed over the same per-pair
+# model set.
 logit = A_mean[None, :] * C_mean[:, None] - D_mean[None, :]  # (M, B)
-mu_mat = 1.0 / (1.0 + np.exp(-logit))
+mu_mat = floor_c[None, :] + (ceiling_d - floor_c)[None, :] / (1.0 + np.exp(-logit))
 mu_mat[np.isnan(score_mat)] = np.nan
 
 
