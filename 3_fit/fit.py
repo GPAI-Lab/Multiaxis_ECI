@@ -1444,7 +1444,7 @@ def main():
                         help="no per-benchmark ceiling (both modes; the canonical index has "
                              "them since 2026-12-15): the curve rises to 1; emits "
                              "`_noceiling`. By default since 2026-10-21 each benchmark has an "
-                             "estimated ceiling d_b = 1 - e_b, e_b ~ Beta(1.99, 31.9) "
+                             "estimated ceiling d_b = 1 - e_b, e_b ~ Beta(1.155, 22.07) "
                              "(config.PRIOR_CEILING_GAP), never below the best observed score; "
                              "benchmarks with a known ceiling keep it. Read ceiling_d off the trace")
     parser.add_argument("--known-se", action="store_true",
@@ -1506,6 +1506,11 @@ def main():
         parser.error(f"{', '.join(stray)}: {other[1:-1]} only, "
                      + ("not with --preset canonical" if args.preset == "canonical"
                         else "needs --preset canonical"))
+
+    # The ceiling-gap prior is benchmark-forecasting's main fit, which moves with its refreshes:
+    # say when config's copy is no longer the latest (user, 2026-12-18). A warning, not a stop.
+    from multiaxis_eci.mbf_prior import check_ceiling_gap_prior
+    check_ceiling_gap_prior(ceiling=args.ceiling_noise)
 
     if args.preset == "canonical":
         run_canonical(args)

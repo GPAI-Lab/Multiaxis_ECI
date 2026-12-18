@@ -1119,9 +1119,10 @@ class TestMIRT:
 
     def test_ceiling_noise_gap_is_noise_sized(self, data_all):
         """the estimated ceiling stays a noise-sized gap under 1, never a wall:
-        e ~ Beta(1.99, 31.9), benchmark-forecasting's population of 1 - L (mean
-        0.059, median 0.050, P(e > 0.10) = 0.14), uncapped since 2026-12-15 with the
-        moments of the former 0.25 * Beta(1.43, 4.67). The model carries that Beta in
+        e ~ Beta(1.155, 22.07), benchmark-forecasting's population of 1 - L in its
+        main fit without a lower bound on L (mean 0.050, median 0.037, P(e > 0.10) =
+        0.13; 0.25 * Beta(1.43, 4.67) until 2026-12-15, then Beta(1.99, 31.9) with its
+        moments, until 2026-12-18). The model carries that Beta in
         a Potential over a Uniform on the allowed interval (the observed-best
         truncation), which pm.draw ignores: the population is drawn from config, the
         model's draws checked against the best observed score only."""

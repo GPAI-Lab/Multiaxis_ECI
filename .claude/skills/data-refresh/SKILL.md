@@ -93,6 +93,12 @@ files (it happened on 2026-11-18; check with `python -c "import multiaxis_eci; p
    (two goldens can share a value), and add a dated entry to the docstring of
    `tests/test_safety_net.py` with the new scope (obs / models / benchmarks).
 5. Commit the sync, the curated tables, the goldens and `sync_audit.md` together.
+6. Before any fit: `python -m multiaxis_eci.mbf_prior`. The ceiling-gap prior
+   (`config.PRIOR_CEILING_GAP`) is benchmark-forecasting's main fit; when that repository has
+   been refitted since, paste the printed values into config (prior and its `_SOURCE`), re-pin
+   the full-options golden and update the prior's figures in `docs/model_math.md` §4.4, the
+   README and `docs/cli.md`. A prior change is a DECIDE when benchmark-forecasting's refit is
+   not on its main yet. Every `3_fit/fit.py` launch prints the same check as a warning.
 
 ## 3. Investigating CHECK findings
 

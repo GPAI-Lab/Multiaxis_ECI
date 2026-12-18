@@ -216,16 +216,25 @@ K-axis fits estimate that **upper asymptote** $d_b = 1 - e_b$:
 
 $$
 \boxed{\;\mu_n = c_{b_n} + \big(d_{b_n} - c_{b_n}\big)\,\sigma(\eta_n)\;}
-\qquad e_b \sim \mathrm{Beta}(1.99,\ 31.9)
+\qquad e_b \sim \mathrm{Beta}(1.155,\ 22.07)
 $$
 
 - The gap is drawn on the absolute scale (a share $e$ of wrong keys removes $e$ from the
   top whatever the floor). The prior is benchmark-forecasting's posterior population of
-  $1 - L$, mean 0.059 (median 0.050, $P(e > 0.10) = 0.14$, `config.PRIOR_CEILING_GAP`). Until
-  2026-12-15 it was $0.25\cdot\mathrm{Beta}(1.43,\ 4.67)$, capped at 0.25 like
-  benchmark-forecasting's bound $L \ge 0.75$; both bounds were dropped then, the Beta on
-  $[0, 1]$ keeping the same mean and sd. On the 2026-12-02 fits the cap bit only two
+  $1 - L$ in its main fit: the posterior medians of the mean and sd of $L$'s Beta, turned
+  into the Beta of $1 - L$. Since 2026-12-18 that fit has no lower bound on $L$, so the gap is
+  that Beta itself (main fit at cutoff 2026-12-02: mean 0.050, median 0.037,
+  $P(e > 0.10) = 0.13$, `config.PRIOR_CEILING_GAP`, its source in
+  `config.PRIOR_CEILING_GAP_SOURCE`). Until 2026-12-15 it was
+  $0.25\cdot\mathrm{Beta}(1.43,\ 4.67)$, read from the fit at cutoff 2026-10-01 under
+  benchmark-forecasting's bound $L \ge 0.75$ ($1 - L = 0.25\,(1 - L_{raw})$) and capped at
+  0.25; both bounds were dropped then, the Beta on $[0, 1]$ keeping the same mean and sd,
+  $\mathrm{Beta}(1.99,\ 31.9)$, until 2026-12-18. On the 2026-12-02 fits the cap bit only two
   benchmarks (SEAL Tool Use (Enterprise) and CritPt, $P(e > 0.20) \approx 4.5\%$).
+- The prior follows benchmark-forecasting's refreshes: every fit compares it with
+  benchmark-forecasting's latest main fit and prints a warning when they differ
+  (`mbf_prior.check_ceiling_gap_prior`); `python -m multiaxis_eci.mbf_prior` prints the
+  values to paste into config.
 - A benchmark whose ceiling the pipeline records (`ceiling` column, 1 for verified answers)
   keeps it fixed.
 - No ceiling sits below the best performance observed on its benchmark, a model score or a

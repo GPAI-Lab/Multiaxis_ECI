@@ -9,6 +9,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]   # 2_model/multiaxis_eci/con
 INPUT_DIR    = PROJECT_ROOT / "0_input"     # tables of benchmark-data-pipeline, copied by `python -m multiaxis_eci sync`
 CURATED_DIR  = PROJECT_ROOT / "1_curated"   # inputs specific to this model (exclusions, lineages, SOTA list, clips)
 PIPELINE_DIR = PROJECT_ROOT.parent / "benchmark-data-pipeline"
+# benchmark-forecasting, whose main fit gives the ceiling-gap prior (PRIOR_CEILING_GAP): every fit
+# checks it is still the latest (`mbf_prior`). MBF_ROOT in the environment overrides the place.
+MBF_DIR      = PROJECT_ROOT.parent / "Model_Benchmark_forecasting"
 # name here -> folder of the pipeline checkout; `sync` reads the file from that folder's latest
 # run, `<folder>/<YYYYMMDD>/` (the date the pipeline ran)
 INPUT_FILES = {
@@ -108,16 +111,26 @@ SIGMA_B_FLOOR = 0.005
 # perfect model still fails (wrong keys, two defensible answers, judge disagreement). With a share
 # e of wrong keys, mu = c + (1 - c - e) * sigmoid(eta): the gap below 1 is e whatever the chance
 # floor c, so it is drawn on the absolute scale. Prior: benchmark-forecasting's posterior
-# population of 1 - L (harvey joint skew Lobs Lceil Lb1, cutoff 20261001, posterior medians of
-# L_raw_mu 0.765 and L_raw_sigma 0.159), first 0.25 * Beta(1.43, 4.67); since 2026-12-15 (user)
-# without its 0.25 cap, as benchmark-forecasting dropped its bound L >= 0.75: the Beta on [0, 1]
-# with the same mean and sd, Beta(1.99, 31.9), mean 0.059, median 0.050, P(e > 0.10) = 0.14,
-# P(e > 0.25) = 0.0009. On the 2026-12-02 fits the cap bit only SEAL Tool Use (Enterprise) and
-# CritPt (P(e > 0.20) about 4.5 %); the other 79 estimated gaps stayed far below it. A benchmark
-# whose ceiling the pipeline records (its `ceiling` column, 1 for verified answers) keeps it, as
+# population of 1 - L in its main fit, the posterior medians of L_raw_mu and L_raw_sigma turned
+# into the Beta of 1 - L_raw. Since 2026-12-18 (user) that fit has no lower bound on L (L_min = 0,
+# benchmark-forecasting 38f72ff), so 1 - L = 1 - L_raw and the gap is that Beta itself, with no
+# scale: harvey joint skew Lmin0 Lobs Lceil Lb1 accel, cutoff 20261202 (L_raw_mu 0.9503,
+# L_raw_sigma 0.0442), Beta(1.155, 22.07), mean 0.050, median 0.037, P(e > 0.10) = 0.13,
+# P(e > 0.25) = 0.0025. Before: 0.25 * Beta(1.43, 4.67) (2026-10-15, fit of cutoff 20261001 under
+# L >= 0.75, 1 - L = 0.25 (1 - L_raw)), capped at 0.25; then (2026-12-15) the Beta on [0, 1] with
+# its mean and sd, Beta(1.99, 31.9). On the 2026-12-02 fits the cap had bitten only SEAL Tool Use
+# (Enterprise) and CritPt. Every fit compares this prior with benchmark-forecasting's latest
+# main fit and warns when they differ (`mbf_prior.check_ceiling_gap_prior`;
+# `python -m multiaxis_eci.mbf_prior` prints the values to paste here). A benchmark whose
+# ceiling the pipeline records (its `ceiling` column, 1 for verified answers) keeps it, as
 # benchmark-forecasting pins L there (user, 2026-10-15). The ceiling stays above the chance
 # floor through the best observed score (models/mirt.py).
-PRIOR_CEILING_GAP = dict(alpha=1.99, beta=31.9)
+PRIOR_CEILING_GAP = dict(alpha=1.155, beta=22.07)
+# The benchmark-forecasting fit PRIOR_CEILING_GAP was read from (file name, its L_min, the
+# posterior medians), against which `mbf_prior` compares the latest one.
+PRIOR_CEILING_GAP_SOURCE = dict(
+    fit="harvey_joint_skew_Lmin0_Lobs_Lceil_Lb1_accel_cutoff20261202_nutpie_da8ca92.nc",
+    L_min=0.0, L_raw_mu=0.9503, L_raw_sigma=0.0442)
 
 # Ordered human prior (models/mirt.py, build_mirt_model(..., human_order=...)).
 # Human baseline tiers enter the MIRT as test-takers but their per-axis ability

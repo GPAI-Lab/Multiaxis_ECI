@@ -978,8 +978,8 @@ def build_mirt_model(data: ECIData, K: int,
     gap e_b being the share of items a perfect model still fails (wrong keys,
     ambiguous items, judge disagreement). With a share e of wrong keys the mean
     is c + (1 - c - e) * sigmoid(eta), so the gap is absolute, independent of
-    the chance floor: e_b ~ Beta(1.99, 31.9) on [0, 1] (config.PRIOR_CEILING_GAP,
-    benchmark-forecasting's posterior population of 1 - L, mean 0.059). d_b is identified
+    the chance floor: e_b ~ Beta(1.155, 22.07) on [0, 1] (config.PRIOR_CEILING_GAP,
+    benchmark-forecasting's posterior population of 1 - L, mean 0.050). d_b is identified
     only where observations press the ceiling; elsewhere the posterior returns
     the prior. Diagnostic use: read `ceiling_d` off the trace. A FIXED wall read
     from a curated file was the retired --ceilings flag, and a freely estimated
@@ -1480,7 +1480,8 @@ def build_mirt_model(data: ECIData, K: int,
             # A gap relative to (1 - c) would ask a 4-choice benchmark for a
             # larger gap than a free-answer one for the same error rate.
             # Prior: benchmark-forecasting's posterior population of 1 - L
-            # (config.PRIOR_CEILING_GAP), with no cap since 2026-12-15. Benchmarks
+            # (config.PRIOR_CEILING_GAP), with no cap since 2026-12-15 and read from its
+            # main fit without a lower bound on L since 2026-12-18. Benchmarks
             # with a known ceiling keep it.
             #
             # The scale decides identifiability. d reaches the likelihood

@@ -669,7 +669,9 @@ class TestGoldenLogp:
         # before: at the initial point a bounded gap sits mid-interval, closer to the data).
         # The gap's 0.25 cap was dropped on 2026-12-15 (prior Beta(1.99, 31.9) on [0, 1], same
         # mean and sd; the start kept at the capped prior's): only the gap's two terms move,
-        # the likelihood is unchanged (-220653.026336 with the cap).
+        # the likelihood is unchanged (-220653.026336 with the cap). On 2026-12-18 the prior
+        # became benchmark-forecasting's L_min = 0 main fit, Beta(1.155, 22.07): only the
+        # gap's prior term moves (-205313.897238 under Beta(1.99, 31.9)).
         from multiaxis_eci.data import (
             clip_scores_to_floors,
             load_benchmark_ceilings,
@@ -683,7 +685,7 @@ class TestGoldenLogp:
             floor_c=floors, ceiling_noise=True,
             known_ceiling=load_benchmark_ceilings(clipped))
         np.testing.assert_allclose(
-            total_logp(model), -205313.897238, rtol=self.RTOL)
+            total_logp(model), -205317.422313, rtol=self.RTOL)
 
     def test_mirt_k3_anchored(self, data):
         # Pinned at the PERTURBED point (2026-08-31): at the default initial
