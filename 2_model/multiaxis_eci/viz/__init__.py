@@ -63,6 +63,7 @@ from multiaxis_eci.viz.gof import (
 )
 from multiaxis_eci.viz.i18n import FR_TABLE, translate_fig
 from multiaxis_eci.viz.mirt import (
+    abilities_heatmap_fig,
     axes_frontier_fig,
     axes_scatter_matrix_fig,
     binary_qmatrix_fig,
@@ -86,7 +87,7 @@ __all__ = [
     "pit_hist_fig", "pit_ecdf_fig", "density_overlay_fig", "pred_vs_obs_fig",
     "benchmark_obs_vs_pred_fig", "benchmark_icc_fig",
     "residuals_per_benchmark_fig",
-    "loadings_heatmap_fig", "factor_corr_fig", "binary_qmatrix_fig",
+    "loadings_heatmap_fig", "abilities_heatmap_fig", "factor_corr_fig", "binary_qmatrix_fig",
     "forest_grid_fig", "loadings_grid_fig", "subplot_grid",
     "ppca_spectrum_fig", "factor_vs_1d_fig", "pred_scatter_fig",
     "per_bench_r2_delta_fig", "axes_frontier_fig", "axes_scatter_matrix_fig",

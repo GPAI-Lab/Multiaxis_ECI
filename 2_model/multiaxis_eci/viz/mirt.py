@@ -60,6 +60,47 @@ def loadings_heatmap_fig(A: np.ndarray, names, bench,
     return fig
 
 
+def abilities_heatmap_fig(theta: np.ndarray, names, models, dates,
+                          title: str | None = None) -> go.Figure:
+    """Model × axis median-ability heatmap, every model one row, oldest at the bottom
+    (user, 2026-12-18: the whole ability matrix, the companion of the loadings heatmap).
+    `theta` is the (S, M, K) ability draws of the models to show, `dates` their release
+    dates. Signed abilities get the diverging scale centred on 0, as the loadings do.
+
+    The rows are too many to name: the y axis marks the first model of each year (a year
+    whose first row sits too close to the next labelled one is left unlabelled, so the
+    sparse early years do not pile up), and the hover names the model."""
+    med = np.median(theta, axis=0)
+    dates = pd.to_datetime(pd.Series(list(dates)))
+    order = np.lexsort((np.asarray(models, dtype=object).astype(str), dates.to_numpy()))
+    z = med[order]
+    d = dates.iloc[order].reset_index(drop=True)
+    labels = [f"{models[i]} ({dates.iloc[i]:%Y-%m-%d})" for i in order]
+    if (z < 0.0).any():
+        m = float(np.abs(z).max())
+        heat_kw = dict(colorscale="RdBu", reversescale=True, zmid=0.0, zmin=-m, zmax=m)
+    else:
+        heat_kw = dict(colorscale="Viridis")
+    n = len(order)
+    min_gap = max(1, n // 60)
+    tickvals, ticktext = [], []
+    starts = d.dt.year.drop_duplicates()
+    for pos, year in zip(starts.index[::-1], starts.to_numpy()[::-1]):
+        if not tickvals or tickvals[-1] - pos >= min_gap:
+            tickvals.append(int(pos))
+            ticktext.append(str(int(year)))
+    fig = go.Figure(go.Heatmap(
+        z=z, x=list(names), y=list(range(n)), customdata=labels,
+        hovertemplate="%{customdata}<br>%{x}: θ = %{z:.2f}<extra></extra>",
+        colorbar=dict(title="θ (median)"), **heat_kw))
+    fig.update_layout(
+        title=dict(text=title or f"Model abilities θ, all {n} models by release date", x=0.5),
+        template="plotly_white", width=620, height=max(600, min(1400, 3 * n)),
+        yaxis=dict(title="release date", tickmode="array", tickvals=tickvals,
+                   ticktext=ticktext, range=[-0.5, n - 0.5]))
+    return fig
+
+
 def factor_corr_fig(Phi: np.ndarray, names, rotated: bool = False,
                     Phi_raw: np.ndarray | None = None) -> go.Figure:
     """Factor / ability correlation heatmap. When `rotated`, the title flags promax

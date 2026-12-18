@@ -31,6 +31,7 @@ from multiaxis_eci.viz.gof import (
     residuals_per_benchmark_fig,
 )
 from multiaxis_eci.viz.mirt import (
+    abilities_heatmap_fig,
     binary_qmatrix_fig,
     factor_corr_fig,
     forest_grid_fig,
@@ -481,6 +482,17 @@ def build_fit_figures(view, gof, yrep, data, raw, bench, mod, idata,
         # correlation, instead of presenting promax under "(ability)".
         figs["factor_correlations"] = factor_corr_fig(
             view.Phi, names, rotated=view.phi_is_promax, Phi_raw=view.Phi_raw)
+        # The whole ability matrix on the fitted abilities, the companion of the loadings
+        # heatmap: every dated model one row, by release date. Human rows have no date.
+        from multiaxis_eci.analysis import _release_dates
+        model_dates, _ = _release_dates(raw)
+        is_h = np.asarray(data.is_human, dtype=bool)
+        dated = [i for i in range(len(mod))
+                 if not is_h[i] and pd.notna(model_dates.get(mod[i]))]
+        if dated:
+            figs["abilities_heatmap"] = abilities_heatmap_fig(
+                view.theta[:, dated], names, [mod[i] for i in dated],
+                [model_dates[mod[i]] for i in dated])
 
     if view.is_nc:
         Q = idata.constant_data["Q"].values
