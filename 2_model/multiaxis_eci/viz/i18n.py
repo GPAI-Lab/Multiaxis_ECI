@@ -90,6 +90,7 @@ FR_TABLE: list[tuple[str, str]] = [
     ("PIT histogram", "Histogramme PIT"),
     ("95% band under H0", "bande à 95 % sous H0"),
     ("(uniform 1/12", "(uniforme 1/12"),
+    ("with Pareto k > 0.7)", "avec un k de Pareto > 0,7)"),
     ("variance", "variance"),
     ("axis share", "part de l'axe"),
     ("loading", "saturation"),

@@ -16,7 +16,7 @@ Data scope scored on:
 
 | fit | type | K | free_loadings | R2 | RMSE | MAE | PIT_var | eta_rhat | divergences | max_phi |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| K=4 · no humans · flagship | exploratory | 4 | 412 | 0.9665 | 0.044 | 0.0291 | 0.0681 | 1.042 | 503 | 0.553 |
+| K=4 · no humans · flagship | exploratory | 4 | 412 | 0.9665 | 0.044 | 0.0291 | 0.0745 | 1.042 | 503 | 0.553 |
 
 Columns: `type`; `free_loadings` = free loading cells (complexity); `R2`/`RMSE`/
 `MAE` = fit; `PIT_var` = calibration (ideal 0.083, below = under-confident);

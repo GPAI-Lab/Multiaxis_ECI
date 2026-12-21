@@ -601,10 +601,12 @@ REFERENCE_ECI_DATES: dict[str, str] = {
 
 PPC_SEED      = 42
 PIT_TIE_SEED  = 0
-# LOO-PIT (ppc.compute_gof): an observation whose PSIS Pareto k exceeds this is left out of the
-# calibration summaries and figures, its importance weights too unstable to stand for a refit
-# without it (Vehtari et al. 2024). On the 2026-10-03 fits: 14.5% of the K=4 flagship's
-# observations (test-takers with few scores), 3.7% of the canonical K=1's.
+# LOO-PIT (ppc.compute_gof): an observation whose PSIS Pareto k exceeds this has importance
+# weights too unstable to stand exactly for a refit without it (Vehtari et al. 2024). It is
+# COUNTED (`pit_n_pareto_k_high`), not left out: since 2026-12-21 (user) every score enters the
+# calibration summaries and figures, because k is high precisely when the score surprises the fit
+# and dropping those rows hides the PIT's tails. On the 12-02 K=4 flagship 14% of the scores.
+# The frozen blog post's figure script still filters on it, so the name stays.
 PIT_PARETO_K_MAX = 0.7
 DENSITY_SEED  = 1
 

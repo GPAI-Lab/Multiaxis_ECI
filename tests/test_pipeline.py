@@ -703,14 +703,16 @@ class TestPPC:
         idata = self._with_log_lik(synth_trace, data)
         y_rep = posterior_predictive_mirt(idata, data)
         # The synthetic draws are not fitted to the scores, so their full log-likelihood
-        # puts every Pareto k above the cut; a tempered one keeps some rows in.
+        # puts every Pareto k above the cut; a tempered one leaves some rows below it.
         ll = 0.05 * pointwise_log_lik(idata)
         gof = compute_gof(y_rep, data, log_lik_flat=ll)
         assert gof.metrics["pit_kind"] == "loo" and gof.pit.size > 0
         assert np.isfinite(gof.metrics["ks_stat"])
         assert gof.pit_all.shape == gof.pareto_k.shape == ((~boundary_mask(data)).sum(),)
-        assert gof.metrics["pit_n"] == gof.pit.size == (gof.pareto_k <= PIT_PARETO_K_MAX).sum()
-        assert gof.metrics["pit_n_pareto_k_high"] + gof.pit.size == gof.pit_all.size
+        # Every non-boundary row is summarised, high Pareto k included; those are only counted.
+        assert gof.metrics["pit_n"] == gof.pit.size == gof.pit_all.size
+        assert np.array_equal(gof.pit, gof.pit_all)
+        assert gof.metrics["pit_n_pareto_k_high"] == (gof.pareto_k > PIT_PARETO_K_MAX).sum()
         assert compute_gof(y_rep, data).metrics["pit_kind"] == "in-sample"
         with pytest.raises(ValueError):
             compute_gof(y_rep, data, log_lik_flat=pointwise_log_lik(idata, max_draws=50))

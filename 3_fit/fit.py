@@ -696,7 +696,8 @@ def run_canonical(args) -> None:
                  "capability_timeline", sub)
 
     loo = gof.metrics["pit_kind"] == "loo"
-    save_fig(pit_hist_fig(gof.pit, loo=loo), "calibration_pit_histogram", figures_dir)
+    save_fig(pit_hist_fig(gof.pit, loo=loo, n_pareto_high=gof.metrics["pit_n_pareto_k_high"]),
+             "calibration_pit_histogram", figures_dir)
     save_fig(pit_ecdf_fig(gof.pit, loo=loo), "calibration_pit_ecdf", figures_dir)
     save_fig(density_overlay_fig(y_rep_flat, data.scores), "ppc_score_density", figures_dir)
 
@@ -1076,8 +1077,8 @@ def run_exploration(args, parser) -> None:
     # ── PPC goodness-of-fit + residual analysis ───────────────────────────
     # The same PPC-based GoF the canonical pipeline uses: Bayesian R², RMSE, MAE on
     # posterior-predictive draws, per-observation residuals for the residual-per-benchmark
-    # diagnostic, and the LOO-PIT (PSIS weights; 14.5% of the 2026-10-03 flagship's
-    # observations have Pareto k > 0.7 and are left out of its summaries).
+    # diagnostic, and the LOO-PIT (PSIS weights) on every score, those with Pareto k > 0.7
+    # included (14% of the 12-02 flagship's; counted in pit_n_pareto_k_high).
 
     def gof_report(idata, label, gtag):
         y_rep = posterior_predictive_mirt(idata, data, floor_c=floor_c,

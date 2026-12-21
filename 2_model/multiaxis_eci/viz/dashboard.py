@@ -49,7 +49,7 @@ def _slug(s: str) -> str:
 def build_gof_figures(scores, y_pred_mean, yrep, pit, hover, bench_of_obs,
                       residual_mask=None, include_ecdf: bool = False, pit_loo: bool = True,
                       model_of_obs=None, eta_of_obs=None,
-                      floor=None, ceiling=None) -> dict:
+                      floor=None, ceiling=None, n_pareto_high: int | None = None) -> dict:
     """Shared goodness-of-fit figure set — the core figures 3_fit/fit.py, `plot_mirt`
     and the dashboard all read from here.
 
@@ -59,11 +59,12 @@ def build_gof_figures(scores, y_pred_mean, yrep, pit, hover, bench_of_obs,
     `model_of_obs` (model name per observation) adds the per-benchmark
     raw-scores-vs-predictions dropdown figure. `eta_of_obs` (per-observation
     A_b·θ_m − D_b) adds the per-benchmark item characteristic curve, with
-    optional per-benchmark `floor`/`ceiling` asymptotes."""
+    optional per-benchmark `floor`/`ceiling` asymptotes. `n_pareto_high` (the GoF's
+    `pit_n_pareto_k_high`) goes into the PIT histogram's note."""
     figs = {
         "gof_pred_vs_observed":     pred_vs_obs_fig(scores, y_pred_mean, hover),
         "gof_posterior_predictive": density_overlay_fig(yrep, scores),
-        "gof_pit":                  pit_hist_fig(pit, loo=pit_loo),
+        "gof_pit":                  pit_hist_fig(pit, loo=pit_loo, n_pareto_high=n_pareto_high),
     }
     if include_ecdf:
         figs["gof_pit_ecdf"] = pit_ecdf_fig(pit, loo=pit_loo)
@@ -413,7 +414,8 @@ def build_fit_figures(view, gof, yrep, data, raw, bench, mod, idata,
                                   hover, bench_of_obs,
                                   pit_loo=gof.metrics.get("pit_kind") == "loo",
                                   model_of_obs=[mod[m] for m in data.model_idx],
-                                  eta_of_obs=eta_of_obs, floor=floor, ceiling=ceiling))
+                                  eta_of_obs=eta_of_obs, floor=floor, ceiling=ceiling,
+                                  n_pareto_high=gof.metrics.get("pit_n_pareto_k_high")))
 
     K, names = view.K, view.names
     signed_frames = signed_display_frames(view, idata)

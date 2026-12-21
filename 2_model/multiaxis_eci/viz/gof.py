@@ -14,7 +14,8 @@ from multiaxis_eci.viz.style import DASHBOARD, FigureStyle, apply_fonts
 # ── Goodness of fit ───────────────────────────────────────────────────────
 def pit_hist_fig(pit: np.ndarray, n_bins: int = 20, *, style: FigureStyle = DASHBOARD,
                  title: str | None = "", h0_band: bool = True,
-                 note: bool = True, loo: bool = True) -> go.Figure:
+                 note: bool = True, loo: bool = True,
+                 n_pareto_high: int | None = None) -> go.Figure:
     """PIT histogram against the uniform density: calibration in one panel.
 
     u_n = P(Y_rep <= y_n) under the leave-one-out predictive (`loo`, ppc.compute_gof's
@@ -22,8 +23,9 @@ def pit_hist_fig(pit: np.ndarray, n_bins: int = 20, *, style: FigureStyle = DASH
     pointwise log-likelihood; a calibrated fit puts the bars flat on
     the dotted density-1 line. `h0_band` shades the 95% band a uniform sample of this size would
     stay in; `note` writes n and the PIT variance under the x title (uniform 1/12: a variance
-    below it means intervals wider than the data needs). `title=None` leaves the description to
-    the caption.
+    below it means intervals wider than the data needs), and with `n_pareto_high` how many of the
+    n have a Pareto k above config.PIT_PARETO_K_MAX (kept in, their PIT a rougher PSIS
+    approximation). `title=None` leaves the description to the caption.
     """
     if title == "":
         title = "LOO-PIT histogram" if loo else "PIT histogram (in-sample)"
@@ -52,7 +54,8 @@ def pit_hist_fig(pit: np.ndarray, n_bins: int = 20, *, style: FigureStyle = DASH
     xtitle = ("LOO-PIT  u<sub>n</sub> = P(Y<sub>rep</sub> ≤ y<sub>n</sub> | y<sub>−n</sub>)"
               if loo else "PIT  u<sub>n</sub> = P(Y<sub>rep</sub> ≤ y<sub>n</sub>)")
     if note:
-        xtitle += (f'<br><span style="font-size:{style.font_note}px">n = {n}, '
+        high = (f" ({n_pareto_high} with Pareto k > 0.7)" if n_pareto_high else "")
+        xtitle += (f'<br><span style="font-size:{style.font_note}px">n = {n}{high}, '
                    f"variance {pit.var():.3f} (uniform 1/12 ≈ 0.083)</span>")
     fig.update_xaxes(title_text=xtitle, range=[0, 1], dtick=0.2, gridcolor="#e9e9e9")
     fig.update_yaxes(title_text="density", rangemode="tozero", gridcolor="#e9e9e9")

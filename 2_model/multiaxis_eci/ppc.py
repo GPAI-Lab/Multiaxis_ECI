@@ -5,9 +5,13 @@ a fit WITHOUT observation n, approximated by Pareto-smoothed importance sampling
 posterior draws (PSIS-LOO, weights from the pointwise log-likelihood). The in-sample PIT it
 replaced scores each observation against a posterior that has seen it, which pulls u toward
 0.5 (a hump on the 2026-10-03 flagship, 196 draws in the first decile for 513 expected) and
-cannot tell an over-wide predictive from that overfit. Observations with Pareto k above
-config.PIT_PARETO_K_MAX are left out of the summaries; a trace without a log_likelihood group
-falls back to the in-sample PIT, and the metrics say which one they hold (`pit_kind`).
+cannot tell an over-wide predictive from that overfit. Every observation enters the summaries,
+those with a Pareto k above config.PIT_PARETO_K_MAX included (their PIT is a rougher PSIS
+approximation, and their count is reported as `pit_n_pareto_k_high`): k is high because the
+score surprises the fit, so leaving those rows out drops the extreme PITs and makes the fit look
+more cautious than it is (2026-12-21: the 12-02 flagship's variance 0.068 on k <= 0.7 against
+0.075 on every score). A trace without a log_likelihood group falls back to the in-sample PIT,
+and the metrics say which one they hold (`pit_kind`).
 
 PIT excludes the boundary-clipped rows on BOTH sides (exact zeros and scores
 at/above 1 - ECI_EPS): the model never saw those observed values, and an
@@ -30,7 +34,7 @@ from multiaxis_eci.data import ECIData
 class GoFResults:
     y_rep_flat: np.ndarray     # (n_samples, n_obs) posterior predictive draws
     y_pred_mean: np.ndarray    # (n_obs,) posterior predictive mean per observation
-    pit: np.ndarray            # the PIT values the summaries read: LOO, reliable k only
+    pit: np.ndarray            # the PIT values the summaries read (every non-boundary row)
     metrics: dict
     pit_all: np.ndarray | None = None    # (n_non_boundary,) every PIT, boundary rows excluded
     pareto_k: np.ndarray | None = None   # (n_non_boundary,) PSIS k per row; None in-sample
@@ -390,8 +394,9 @@ def compute_gof(y_rep_flat: np.ndarray, data: ECIData,
                 mu_flat: np.ndarray | None = None,
                 log_lik_flat: np.ndarray | None = None) -> GoFResults:
     """Fit metrics and the calibration PIT. `log_lik_flat` (`pointwise_log_lik` of the same
-    trace, same `max_draws`) makes the PIT leave-one-out, summarised on the rows whose Pareto
-    k stays at or below config.PIT_PARETO_K_MAX; without it the PIT is in-sample."""
+    trace, same `max_draws`) makes the PIT leave-one-out, summarised on every non-boundary row
+    (`pit_n_pareto_k_high` counts those whose Pareto k exceeds config.PIT_PARETO_K_MAX); without
+    it the PIT is in-sample."""
     y_pred_mean = y_rep_flat.mean(axis=0)
     if log_lik_flat is not None and log_lik_flat.shape != y_rep_flat.shape:
         raise ValueError(f"log-likelihood draws {log_lik_flat.shape} do not match the "
@@ -403,10 +408,10 @@ def compute_gof(y_rep_flat: np.ndarray, data: ECIData,
     else:
         pit_all, pareto_k = pit_values(y_rep_flat, data.scores, boundary_mask(data),
                                        log_lik_flat=log_lik_flat)
-        pit = pit_all[pareto_k <= PIT_PARETO_K_MAX]
+        pit = pit_all
     resid = data.scores - y_pred_mean
 
-    # Every row above the k cut (a posterior far from its data) leaves nothing to summarise.
+    # A data set of boundary rows only leaves nothing to summarise.
     ks_stat, ks_p = kstest(pit, "uniform") if pit.size else (float("nan"), float("nan"))
 
     # Posterior probability that the zero-score rows would be replicated at or
