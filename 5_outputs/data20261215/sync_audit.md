@@ -1,12 +1,12 @@
 # Sync audit, data generation 20261215
 
-Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the procedure is `.claude/skills/data-refresh/SKILL.md`.
+Reference: 0_input/ at `ea4188e`. Produced by `1_curated/0_audit_sync.py`; the procedure is `.claude/skills/data-refresh/SKILL.md`.
 
 | level | findings |
 |---|---|
 | BLOCK | 0 |
 | DECIDE | 2 |
-| CHECK | 20 |
+| CHECK | 21 |
 | INFO | 5 |
 
 ## DECIDE
@@ -19,7 +19,7 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 ## CHECK
 
 **provenance**
-- `ca2da719d`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
+- `012a6d5ce`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
 
 **benchmark removed**
 - `CL-bench`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
@@ -35,6 +35,7 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 - `METR Time Horizons / gpt-4-0314`: 0.361 -> 0.293: an upstream revision (source page, METR/AISI update) or an identity change?
 - `METR Time Horizons / gpt-4o-2024-05-13`: 0.408 -> 0.338: an upstream revision (source page, METR/AISI update) or an identity change?
 - `SimpleQA Verified / Qwen3-235B-A22B-Thinking-2507`: 0.537 -> 0.404: an upstream revision (source page, METR/AISI update) or an identity change?
+- `WMDP Chemistry / claude-haiku-5-5_none`: 0.630 -> 0.700: an upstream revision (source page, METR/AISI update) or an identity change?
 - `GPQA Diamond / grok-3`: 0.676 -> 0.758: an upstream revision (source page, METR/AISI update) or an identity change?
 
 **scores dropped**
@@ -54,7 +55,7 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 ## INFO
 
 **provenance**
-- `20261215`: pipeline commit ca2da719d, run 20261215
+- `20261215`: pipeline commit 012a6d5ce, run 20261215
 
 **new benchmark**
 - `ProofBench v1.0`: 35 test-takers, category Mathematics, floor 0.0, ceiling 1.0, access semi_private, scores 0.000-0.690
@@ -64,4 +65,4 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 - `2`: gemini-3.1-flash-live-preview_minimal, gemini-3.1-flash-live-preview_thinking
 
 **scores**
-- `6212`: -82 (model, benchmark) cells; 6110 carried over, 5 revised by more than 0.05
+- `6212`: -82 (model, benchmark) cells; 6110 carried over, 6 revised by more than 0.05
