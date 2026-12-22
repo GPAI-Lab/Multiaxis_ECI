@@ -25,7 +25,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -38,7 +37,7 @@ from multiaxis_eci.analysis import (  # noqa: E402
     require_axis_titles,
 )
 from multiaxis_eci.analysis import FLAGSHIP_TRACE as TRACE
-from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
+from multiaxis_eci.data import read_view  # noqa: E402
 from multiaxis_eci.viz import POST, frontier_trend_fig  # noqa: E402
 from multiaxis_eci.viz.core import save_html, save_print  # noqa: E402
 
@@ -69,8 +68,9 @@ def forecast(trace: Path, cached: bool = False,
     if chains is not None:
         from make_all import compute
 
-        from multiaxis_eci.analysis import align_to_reference_loadings
+        from multiaxis_eci.analysis import align_to_reference_loadings, require_one_mode
 
+        require_one_mode(trace, chains)
         idata = FLAGSHIP.open_posterior(keep=["A", "theta", "tau_A"],
                                         thin=FLAGSHIP_THIN, chains=chains,
                                         path=trace)
@@ -78,7 +78,7 @@ def forecast(trace: Path, cached: bool = False,
         view = prepare_fit(idata, data)
         view = align_to_reference_loadings(view, data, trace.parent / "mirt_loadings.csv")
         require_axis_titles(trace.parent, view, data)
-        return compute(view, data, pd.read_csv(PROCESSED_FILE))
+        return compute(view, data, read_view())
     cache = trace.parent / "lw_forecast_cache_80.pkl"
     if cache.exists():
         # A cache written before the package rename pickled the result as
@@ -100,7 +100,7 @@ def forecast(trace: Path, cached: bool = False,
     data, *_ = FLAGSHIP.load_data(idata)
     view = prepare_fit(idata, data)
     require_axis_titles(trace.parent, view, data)
-    per_axis = compute(view, data, pd.read_csv(PROCESSED_FILE))
+    per_axis = compute(view, data, read_view())
     cache.write_bytes(pickle.dumps(per_axis))
     print(f"  wrote {cache}")
     return per_axis

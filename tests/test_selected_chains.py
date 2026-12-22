@@ -6,8 +6,9 @@ import json
 
 import arviz as az
 import numpy as np
+import pytest
 
-from multiaxis_eci.analysis import best_mode_chains
+from multiaxis_eci.analysis import best_mode_chains, require_one_mode
 from multiaxis_eci.scripts import load
 
 
@@ -29,6 +30,18 @@ def test_selected_chains_override_the_best_mode(tmp_path):
     assert best_mode_chains(trace) == [0, 2]
     split = load("4_diagnostics/3_plot_mirt.py").chain_split(trace, 6)
     assert split["primary"] == [0, 2] and split["secondary"] == [1, 3, 4, 5]
+
+
+def test_a_hand_written_subset_must_sit_in_one_mode(tmp_path):
+    """Chain numbers belong to one fit: the post's majority chains mix modes of a later one."""
+    trace = tmp_path / "trace_mirt_k4_x.nc"
+    modes = tmp_path / "mirt_modes_trace_mirt_k4_x.json"
+    require_one_mode(trace, [0, 4])                       # no modes file: nothing is known
+    _modes(modes, trace, selected=[2, 3])
+    for chains in (None, [0, 2], [3, 4, 5], [3, 2]):      # one mode, or the recorded selection
+        require_one_mode(trace, chains)
+    with pytest.raises(SystemExit, match="mix several modes"):
+        require_one_mode(trace, [0, 4])
 
 
 def test_rewriting_the_modes_keeps_the_selection(tmp_path, monkeypatch):

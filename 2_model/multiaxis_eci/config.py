@@ -56,6 +56,20 @@ LEGACY_RESULTS_DIR = OUTPUTS_DIR / "pre_pipeline"
 FIGURES_DIRNAME = "figures"
 WRITEUPS_DIR    = PROJECT_ROOT / "6_writeups"
 
+# ── Benchmarks split by version ────────────────────────────────────────────
+# Benchmarks whose series mixes scores of several versions (the view's `benchmark_version`) that do
+# not share a difficulty: each version enters as a benchmark of its own, "<name> v<version>", with
+# its own difficulty, loadings and noise (`data.read_view`, `data.by_version`). ProofBench (user,
+# 2026-12-22): 1.1 corrects Lean statements and hardens the grader, and reads 6.6 points higher on
+# average on the 17 models vals.ai ran on both. METR Time Horizons mixes 1.0 and 1.1 too and stays
+# one series (user, the same day).
+SPLIT_BY_VERSION = ("ProofBench",)
+# Versions whose ceiling is estimated although the pipeline records one for the benchmark
+# (`data.load_benchmark_ceilings`). ProofBench v1.0 (user, 2026-12-22): vals.ai's note on 1.1 says
+# that some 1.0 statements were cut short before their proof obligation and that its grader failed
+# correct but expensive proofs, so 1.0 may not have been fully solvable; only 1.1 comes near 1.
+ESTIMATED_CEILING_VERSIONS = ("ProofBench v1.0",)
+
 # ── Zero-score diagnostic threshold ───────────────────────────────────────
 # The level `ppc.py` scores `zero_pred_below_threshold` against: the posterior
 # probability that the exact-zero rows replicate at or below 0.5%. Diagnostic
@@ -527,6 +541,12 @@ REASONING_FAMILY_PATTERNS = [
     r"step-5", r"hy4", r"Composer 2", r"^swe-1\.[6-9]",
     r"command-a-plus", r"reka-flash-3", r"MiniMax-M1", r"codex-mini",
     r"ChatGPT agent", r"gemini-robotics-er", r"qwen-plus-2025-04-28",
+    # Amazon Ergo "always reasons at a fixed effort level" and refuses effort `none`
+    # (docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html, 2026-12-22).
+    r"^Ergo($|[-_ ])",
+    # Recursive's Flint reasons on every run, with no effort setting and no switch to turn it off
+    # (model card, huggingface.co/recursivesi/flint, 2026-12-22).
+    r"^flint($|[-_])",
 ]
 # (`step-3\.7`, `Ring-2`, `solar-pro-3` and `cogito-.*-v2` went on 2026-12-17 with the models they
 # matched, scored on CritPt v1 only, which left the data on 2026-12-15.)
@@ -560,9 +580,11 @@ HYBRID_LINE_PATTERNS = [r"^claude-", r"^muse-spark"]
 # Since the 2026-12-15 data, also four hybrid releases whose other run left the data with CritPt
 # v1, its only benchmark (grok-4.3_none, DeepSeek-V3.1-Terminus_thinking, glm-4.6_thinking,
 # mimo-v2.5-pro_thinking): the releases still run both ways, so their bare runs stay undetermined
-# as in every earlier generation instead of reading as reasoning from a name pattern.
+# as in every earlier generation instead of reading as reasoning from a name pattern. And Mistral
+# Small 4 (2603), whose reasoning effort is `none` or `high` per request (its model card): its two
+# scores, both of conceptualreasoning.ai, state neither (2026-12-22).
 REGIME_IGNORED = frozenset({"muse-spark", "grok-4.3", "DeepSeek-V3.1-Terminus", "glm-4.6",
-                            "mimo-v2.5-pro"})
+                            "mimo-v2.5-pro", "mistral-small-2603"})
 
 # Optional backcast clamp per axis (envelope basis): a tier already passed at
 # the window start is backcast at the envelope's early rate, and an entry here

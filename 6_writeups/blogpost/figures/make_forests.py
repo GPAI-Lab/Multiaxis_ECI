@@ -27,8 +27,6 @@ import argparse
 import sys
 from pathlib import Path
 
-import pandas as pd
-
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "2_model"))
@@ -42,9 +40,10 @@ from multiaxis_eci.analysis import (  # noqa: E402
     forest_frames,
     prepare_fit,
     require_axis_titles,
+    require_one_mode,
 )
 from multiaxis_eci.analysis import FLAGSHIP_TRACE as TRACE
-from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
+from multiaxis_eci.data import read_view  # noqa: E402
 from multiaxis_eci.viz import POST, forest_grid_fig  # noqa: E402
 from multiaxis_eci.viz.core import save_html, save_print  # noqa: E402
 
@@ -53,8 +52,10 @@ from multiaxis_eci.viz.core import save_html, save_print  # noqa: E402
 # "Top models, frontier releases and human tiers per axis".
 TITLE = None
 
-# The majority mode of the flagship fit (6 of 10 chains), the same subset the
-# trend and crossover figures draw; the minority appendix variant is 0,1,3,8.
+# The majority mode of the post's flagship fit (6 of 10 chains, frozen on the
+# `blogpost-frozen` branch), the same subset the trend and crossover figures
+# draw; the minority appendix variant is 0,1,3,8. On a later fit these numbers
+# name other chains: `require_one_mode` refuses them when they mix its modes.
 MAJORITY_CHAINS = [2, 4, 5, 6, 7, 9]
 MINORITY_CHAINS = [0, 1, 3, 8]
 
@@ -78,6 +79,7 @@ COL_DOMAINS = [(0.0, 0.27), (0.73, 0.96)]
 
 def main(trace: Path = TRACE, tag: str = "_humanmerge", out_dir: Path = HERE,
          chains: list[int] | None = MAJORITY_CHAINS) -> None:
+    require_one_mode(trace, chains)
     idata = FLAGSHIP.open_posterior(keep=["A", "theta", "tau_A"],
                                     thin=FLAGSHIP_THIN, chains=chains, path=trace)
     data, *_ = FLAGSHIP.load_data(idata)
@@ -92,7 +94,7 @@ def main(trace: Path = TRACE, tag: str = "_humanmerge", out_dir: Path = HERE,
     # (the forecast's candidates, the pinned frontier releases, every human
     # tier). The post draws frontier releases as ordinary model rows: one
     # marker class for machines, no "shown even when wide" legend entry.
-    frames = forest_frames(view, data, pd.read_csv(PROCESSED_FILE), A_draws=view.A)
+    frames = forest_frames(view, data, read_view(), A_draws=view.A)
     fig = forest_grid_fig(frames, [titles[n] for n in view.names], title=TITLE,
                           style=POST, collapse_frontier=True, col_domains=COL_DOMAINS)
 

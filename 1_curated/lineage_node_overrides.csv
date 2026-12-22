@@ -36,15 +36,5 @@ gpt-3.5-turbo-1106,gpt-3.5,3.5-turbo-1106,,2023-11-06
 gpt-3.5-turbo-0125,gpt-3.5,3.5-turbo-0125,,2024-01-25
 qwen1.5-32b-chat,qwen-open-32b,1.5-32B 2024-04-03,,2024-04-03
 qwen-plus-2025-04-28,qwen-plus,plus 2.5 2025-04-28,,2025-04-28
-claude-opus-5-5_max,opus,Opus 5.5,Opus 5,2026-09-22
-claude-opus-5-5_xhigh,opus,Opus 5.5,Opus 5,2026-09-22
-claude-sonnet-5-5_max,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28
-claude-opus-5-5,opus,Opus 5.5,Opus 5,2026-09-22
 grok-2-1212,grok,2-1212,,2024-12-12
 gemini-2.5-flash-2025-05,gemini-flash,flash 2.5 2025-05-20,,2025-05-20
-claude-opus-5-5_medium,opus,Opus 5.5,Opus 5,2026-09-22
-claude-sonnet-5-5_high,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28
-claude-sonnet-5-5_low,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28
-claude-sonnet-5-5_medium,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28
-claude-sonnet-5-5_xhigh,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28
-claude-sonnet-5-5,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28

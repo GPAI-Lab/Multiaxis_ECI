@@ -63,7 +63,6 @@ Qwen3-Omni-30B-A3B-Instruct,open,weights on Hugging Face (Qwen; Apache 2.0)
 Voxtral-Small-24B-2507,open,weights on Hugging Face (mistralai; Apache 2.0)
 ada,closed,API only
 babbage,closed,API only
-codex-mini-2025-05-16,closed,API only
 computer-use-preview-2025-03-11,closed,API only
 curie,closed,API only
 gemini-2.5-flash-2025-04,closed,API only

@@ -88,7 +88,7 @@ def build_mirt_sparse_model(data: ECIData, anchors: dict, K: int = 3,
     anchors : dict[str, int]
         Pure-anchor identity block, benchmark name -> axis index; must pin each
         axis 0..K-1 exactly once (e.g. {"ARC-AGI-2": 0, "MMLU": 1,
-        "OS World (Screenshot)": 2}).
+        "MirrorCode": 2}).
     K : int
         Number of skill axes (default 3).
     human_order, lineage :

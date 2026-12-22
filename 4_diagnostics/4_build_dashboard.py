@@ -52,14 +52,18 @@ from multiaxis_eci.analysis import (  # noqa: E402
     prepare_fit,
     trace_loading_prior,
 )
+from multiaxis_eci.analysis.human_placement import (  # noqa: E402
+    PLACEMENT_DRAWS,
+    PLACEMENT_JSON,
+)
 from multiaxis_eci.scripts import load as _load_script  # noqa: E402
 
 modes_path = _load_script("4_diagnostics/diagnose_chains.py").modes_path
 from multiaxis_eci.data import (  # noqa: E402
     CURATED_DIR,
-    PROCESSED_FILE,
     SCORE_COLUMNS,
     load_benchmark_floors,
+    read_view,
 )
 from multiaxis_eci.persistence import save_df  # noqa: E402
 from multiaxis_eci.ppc import (  # noqa: E402
@@ -273,7 +277,7 @@ def _modes_table_html(doc):
 # names, the display frame, the synced data, the curated tables and the display
 # thresholds), so naming the axes or resyncing re-renders without --force.
 # Bump RENDER_REV (or use --force) when the figure set itself changes.
-RENDER_REV = 15  # posterior summaries are median + central interval
+RENDER_REV = 16  # placed human tiers as median + central interval, forest titles, axis unit
 CACHE_DIR = config.OUTPUTS_DIR / "dashboard_cache"
 
 
@@ -283,15 +287,17 @@ _RENDER_SETTINGS = ("MIN_AXIS_COVERAGE", "HUMAN_AXIS_SHARE_MIN", "HUMAN_AXIS_CON
 
 
 def _render_inputs(trace_path) -> str:
-    """Hash of what a card is drawn from besides its trace: the fit folder's axis names and
-    display frame (`mirt_loadings.csv`, rewritten by `diagnose_chains --write-tables`), the
+    """Hash of what a card is drawn from besides its trace: the fit folder's axis names, display
+    frame (`mirt_loadings.csv`, rewritten by `diagnose_chains --write-tables`) and human
+    placement (`human_placement.json` and its draws, rewritten by `5_place_humans.py`), the
     synced data (`provenance.json`, its sync time left out), the curated tables of
     `1_curated/` and the display settings of `_RENDER_SETTINGS`. Until 2026-10-06 the key was
     the trace and the mode split only, so a card named after its axes, or drawn before a
     resync, kept being served until --force-all."""
     import hashlib
     h = hashlib.sha256()
-    files = [trace_path.parent / "axis_names.json", trace_path.parent / "mirt_loadings.csv",
+    files = [*(trace_path.parent / name for name in ("axis_names.json", "mirt_loadings.csv",
+                                                     PLACEMENT_JSON, PLACEMENT_DRAWS)),
              *sorted(config.CURATED_DIR.glob("*.csv")), *sorted(config.CURATED_DIR.glob("*.txt"))]
     for f in files:
         h.update(f.name.encode())
@@ -738,7 +744,7 @@ def main():
         return
 
     CMP_DIR.mkdir(parents=True, exist_ok=True)
-    raw = pd.read_csv(PROCESSED_FILE)[SCORE_COLUMNS]
+    raw = read_view()[SCORE_COLUMNS]
 
     # Fits span several data scopes. Each spec loads its own scope once — the
     # same loads, drops and clips its fit ran — so the n_models sanity-check and

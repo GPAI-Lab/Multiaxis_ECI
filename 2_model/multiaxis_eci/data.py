@@ -14,6 +14,10 @@ per-benchmark chance floor is the view's `lower_bound` column, read by the defau
 Model and benchmark integer indices are derived in-memory by sorting unique `model_version` /
 `benchmark` values alphabetically.
 
+A benchmark whose series mixes versions that do not share a difficulty (config.SPLIT_BY_VERSION)
+enters as one benchmark per version: `read_view` names its scores, `by_version` gives each version
+the rows of the tables that know the benchmark by the pipeline's name.
+
 The view holds every benchmark the pipeline includes. One curated list filters it here:
 `1_curated/excluded_benchmarks.txt`, the "easy for humans / hard for machines" drop, a per-fit
 scope choice (include_all_benchmarks). Retired benchmarks (FrontierMath v1, AlgoTune, MindCube,
@@ -36,8 +40,10 @@ import pandas as pd
 from multiaxis_eci.config import (
     CURATED_DIR,
     ECI_EPS,
+    ESTIMATED_CEILING_VERSIONS,
     INPUT_DIR,
     LOW_OBS_THRESHOLD,
+    SPLIT_BY_VERSION,
     ZERO_DIAG_THRESHOLD,
 )
 
@@ -57,13 +63,75 @@ SCORE_COLUMNS = ["model_version", "score", "release_date", "organization", "benc
                  "stderr", "source", "category"]
 
 
+def read_view(source=None, **read_csv) -> pd.DataFrame:
+    """The flat score view, every column, with each benchmark of `config.SPLIT_BY_VERSION` split
+    into one per version: a ProofBench score measured on 1.0 is a score of `ProofBench v1.0`.
+
+    Whatever reads benchmark names off the view goes through here, and whatever looks one up in a
+    table keyed on the pipeline's names through `by_version`, so that the two agree. A view synced
+    before the pipeline gave versions (no `benchmark_version` column, schema < 2.4) keeps each
+    benchmark whole.
+
+    Args:
+        source: another copy of the view (path or buffer); the synced one by default.
+        read_csv: passed on to `pandas.read_csv`.
+
+    Raises:
+        ValueError: a benchmark to split has scores without a version.
+    """
+    # As text: read as a number, a version 1.10 would be 1.1.
+    view = pd.read_csv(PROCESSED_FILE if source is None else source,
+                       dtype={"benchmark_version": str}, **read_csv)
+    if "benchmark_version" not in view:
+        return view
+    for name in SPLIT_BY_VERSION:
+        rows = view["benchmark"] == name
+        version = view.loc[rows, "benchmark_version"]
+        if version.isna().all():      # not scored, or down to one version upstream
+            continue
+        if version.isna().any():
+            raise ValueError(f"{name}: {int(version.isna().sum())} score(s) without a "
+                             "benchmark_version, so they cannot be split by version")
+        view.loc[rows, "benchmark"] = f"{name} v" + version
+    return view
+
+
+def by_version(table: pd.DataFrame, column: str = "benchmark",
+               view: pd.DataFrame | None = None) -> pd.DataFrame:
+    """A table keyed on the pipeline's benchmark names, brought to the names of `read_view`: the
+    rows of a split benchmark are repeated for each of its versions (the floor, the item count or
+    the human baseline of ProofBench serves `ProofBench v1.0` and `ProofBench v1.1`).
+
+    A version the table names itself keeps its own rows and gets none from the whole benchmark.
+    The repeated rows share the index of the row they come from. A table without a split benchmark
+    comes back as it is.
+
+    Args:
+        table: the table, one or more rows per benchmark.
+        column: its column of benchmark names.
+        view: the view (`read_view`) whose versions to use; the synced one by default.
+    """
+    if column not in table or not table[column].isin(SPLIT_BY_VERSION).any():
+        return table
+    view = read_view() if view is None else view
+    if "benchmark_version" not in view:
+        return table
+    own, versions = set(table[column]), {}
+    for name in SPLIT_BY_VERSION:
+        of_name = view["benchmark"] == f"{name} v" + view["benchmark_version"]
+        if of_name.any():
+            versions[name] = sorted(set(view.loc[of_name, "benchmark"]) - own)
+    rows = [(i, name) for i, b in enumerate(table[column]) for name in versions.get(b, [b])]
+    return table.iloc[[i for i, _ in rows]].assign(**{column: [name for _, name in rows]})
+
+
 def read_scores() -> pd.DataFrame:
     """The flat score view, restricted to the modeling columns plus `lower_bound`."""
     if not PROCESSED_FILE.exists():
         raise FileNotFoundError(
             f"{PROCESSED_FILE} not found. Run `python -m multiaxis_eci sync` with a "
             "benchmark-data-pipeline checkout next to this repository.")
-    df = pd.read_csv(PROCESSED_FILE)
+    df = read_view()
     # A row the pipeline leaves without an organization takes its release's (`models_table`).
     missing = df["organization"].isna() | (df["organization"].astype(str).str.strip() == "")
     if missing.any():
@@ -155,11 +223,16 @@ def _curated_name_list(filename: str) -> set[str]:
     return set(names[names != ""].tolist())
 
 
+def _names_by_version(names) -> set[str]:
+    """A list of benchmark names, each split benchmark replaced by its versions (`by_version`)."""
+    return set(by_version(pd.DataFrame({"benchmark": sorted(names)}))["benchmark"])
+
+
 def load_excluded_benchmarks() -> set[str]:
     """The curated "easy for humans" exclusion list. A per-fit scope choice:
     `load_eci_data` drops it by default and `include_all_benchmarks=True` keeps
     it, so the list also travels on `ECIData` as metadata."""
-    return _curated_name_list("excluded_benchmarks.txt")
+    return _names_by_version(_curated_name_list("excluded_benchmarks.txt"))
 
 
 def benchmark_floors_table() -> pd.DataFrame:
@@ -197,11 +270,13 @@ def load_benchmark_ceilings(data: ECIData) -> np.ndarray:
 
     Reads the `ceiling` column of the pipeline's benchmarks table (1.0 where answers are verified
     or a human reaches the top of the scale): those benchmarks keep their ceiling under
-    `--ceiling-noise` instead of estimating one.
+    `--ceiling-noise` instead of estimating one. A version of a split benchmark listed in
+    `config.ESTIMATED_CEILING_VERSIONS` does not take the ceiling recorded for the whole benchmark.
     """
     benchmarks = list(data.blookup.sort_values("benchmark_idx")["benchmark"])
-    table = pd.read_csv(BENCHMARKS_FILE)
+    table = by_version(pd.read_csv(BENCHMARKS_FILE), "name")
     ceiling_by_bench = dict(zip(table["name"], pd.to_numeric(table["ceiling"], errors="coerce")))
+    ceiling_by_bench |= dict.fromkeys(ESTIMATED_CEILING_VERSIONS, np.nan)
     ceilings = np.array([ceiling_by_bench.get(b, np.nan) for b in benchmarks], dtype=np.float64)
     known = np.isfinite(ceilings)
     if not np.all((ceilings[known] > 0.0) & (ceilings[known] <= 1.0)):
@@ -255,7 +330,7 @@ def load_boundary_eps(data: ECIData) -> np.ndarray:
     count falls back to ECI_EPS and is listed in a warning. Returns one value per observation.
     """
     benchmarks = list(data.blookup.sort_values("benchmark_idx")["benchmark"])
-    table = pd.read_csv(N_ITEMS_FILE)
+    table = by_version(pd.read_csv(N_ITEMS_FILE))
     counts = pd.to_numeric(table["n_items"], errors="coerce")
     n_by = {b: float(n) for b, n in zip(table["benchmark"], counts) if np.isfinite(n) and n > 0}
     missing = [b for b in benchmarks if b not in n_by]
@@ -280,7 +355,7 @@ def load_binomial_n(data: ECIData, table_path: Path | None = None) -> np.ndarray
     """
     table_path = Path(table_path) if table_path else N_ITEMS_FILE
     benchmarks = list(data.blookup.sort_values("benchmark_idx")["benchmark"])
-    table = pd.read_csv(table_path)
+    table = by_version(pd.read_csv(table_path))
     bad = sorted(set(table["scoring"]) - {"items", "continuous"})
     if bad:
         raise ValueError(f"{table_path.name}: scoring must be items or continuous, got {bad}")
@@ -318,7 +393,7 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
     so the boundary diagnostics are unchanged there.
     """
     from dataclasses import replace
-    table = pd.read_csv(BENCHMARK_CLIPS_FILE)
+    table = by_version(pd.read_csv(BENCHMARK_CLIPS_FILE))
 
     model_of = dict(zip(data.mlookup["model_idx"] - 1, data.mlookup["model"]))
     bench_of = dict(zip(data.blookup["benchmark_idx"] - 1, data.blookup["benchmark"]))
@@ -327,12 +402,12 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
     row_by_key = {(r.benchmark, r.model_version): r for r in table.itertuples()}
 
     new_scores = data.scores.copy()
-    matched: set[tuple[str, str]] = set()
+    matched: set[int] = set()   # rows of the file (a row repeated by version matches once)
     for i, key in enumerate(obs_key):
         r = row_by_key.get(key)
         if r is None:
             continue
-        matched.add(key)
+        matched.add(r.Index)
         if abs(data.scores[i] - r.original_score) > 1e-6:
             warnings.warn(
                 f"benchmark_score_clips.csv: original_score for {key} is "
@@ -343,7 +418,7 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
             continue
         new_scores[i] = r.clipped_score
 
-    stale = set(row_by_key) - matched
+    stale = {key for key, r in row_by_key.items() if r.Index not in matched}
     # A clip row whose BENCHMARK is absent from this fit's scope (retired /
     # excluded / dropped), or whose MODEL has no observation left in it
     # (--no-sg runs drop_model_observations before this), is a scope
@@ -609,7 +684,7 @@ def _load_human_baselines_as_models() -> pd.DataFrame:
     # these strings, so trim first.
     hb["group"] = hb["group"].astype(str).str.strip()
     hb["benchmark"] = hb["benchmark"].astype(str).str.strip()
-    hb = hb.drop_duplicates(subset=["benchmark", "group", "score"])
+    hb = by_version(hb.drop_duplicates(subset=["benchmark", "group", "score"]))
     out = pd.DataFrame({
         "model_version": hb["group"].astype(str),
         "score":         hb["score"].astype(float),
@@ -863,6 +938,7 @@ def load_eci_data(drop_low_obs_models: bool = False,
     # Targeted per-fit drops (sensitivity runs). Before humans, so their rows
     # on the dropped benchmarks go too.
     if drop_benchmarks and not eci_data_only:
+        drop_benchmarks = _names_by_version(drop_benchmarks)
         # An absent name is a typo, which would silently fit the full scope, so
         # it warns rather than passing unseen.
         unknown = set(drop_benchmarks) - set(df["benchmark"])
@@ -1028,7 +1104,7 @@ def access_scope_drop_list(include_all_benchmarks: bool, access: str) -> list[st
         raise ValueError(f"access scope must be one of {ACCESS_SCOPES}, got {access!r}")
     if not BENCHMARKS_FILE.exists():
         raise FileNotFoundError(f"--access needs {BENCHMARKS_FILE}: run `python -m multiaxis_eci sync`.")
-    table = pd.read_csv(BENCHMARKS_FILE)
+    table = by_version(pd.read_csv(BENCHMARKS_FILE), "name")
     keep = (set(table.loc[table["access"] != "public", "name"]) if access == "nonpublic"
             else set(table.loc[table["access"] == access, "name"]))
     # The access table covers the pipeline's full included scope; canonical only

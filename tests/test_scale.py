@@ -1,6 +1,7 @@
 """Human units: Average Human at 0 and Top Performer at 1 on every axis, on finished summaries."""
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 
 import numpy as np
@@ -48,6 +49,13 @@ def test_human_units():
     f2 = rescale_forecast(fc, 0, affine)
     np.testing.assert_allclose(f2.slope, 3.0 / unit[0])
     np.testing.assert_allclose(f2.median, (fc.median - origin[0]) / unit[0])
+    # The envelope basis carries its per-draw frontier: it moves with the bands.
+    env = dataclasses.replace(fc, kind="envelope", env_x=np.array([2025.0, 2026.0]),
+                              env_E=np.array([[1.0, 2.0], [1.5, 3.0]]), slope_early=np.full(2, 1.5))
+    e2 = rescale_forecast(env, 0, affine)
+    np.testing.assert_allclose(e2.env_E, (env.env_E - origin[0]) / unit[0])
+    np.testing.assert_allclose(e2.slope_early, 1.5 / unit[0])
+    np.testing.assert_array_equal(e2.env_x, env.env_x)
     assert ability_label(affine).startswith("ability (Average Human = 0")
     # No anchors in the fit: no scale, frames pass through, the caption stays generic.
     data2 = _Data(pd.DataFrame({"model": ["a", "b", "c", "d"], "model_idx": np.arange(1, 5)}))

@@ -89,7 +89,7 @@ from multiaxis_eci.analysis.timelines import (  # noqa: E402
     mirt_model_timeline_df,
 )
 from multiaxis_eci.config import FORECAST_KW, INFORMED_SD_CAP  # noqa: E402
-from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
+from multiaxis_eci.data import read_view  # noqa: E402
 from multiaxis_eci.scripts import load as _load_script  # noqa: E402
 
 _dc = _load_script("4_diagnostics/diagnose_chains.py")
@@ -1090,7 +1090,7 @@ def main():
     chained = np.zeros(M, bool)
     if ls is not None:
         chained[ls.row_idx] = True
-    raw_df = pd.read_csv(PROCESSED_FILE, parse_dates=["release_date"])
+    raw_df = read_view(parse_dates=["release_date"])
     dates, _ = _release_dates(raw_df)
 
     stats = taker_axis_stats(theta)

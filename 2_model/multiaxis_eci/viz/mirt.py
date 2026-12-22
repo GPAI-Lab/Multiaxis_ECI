@@ -181,9 +181,12 @@ def forest_grid_fig(dfs, titles, ncols: int = 2,
     independent: the same name may sit at a different height in each panel, which is the point
     of a per-axis forest. `col_domains` fixes a two-column grid's x domains (`two_column_layout`)
     when the row names need a wider gutter than the default spacing gives; `title=None` leaves
-    the description to the caption.
+    the description to the caption. A title announcing human tiers loses them when no frame has
+    a human row (a fit without humans).
     """
     dfs = list(dfs)
+    if title and not any("kind" in df and (df["kind"] == "human").any() for df in dfs):
+        title = title.replace(", frontier releases and human tiers", " and frontier releases")
     nrows = -(-len(dfs) // ncols)
     fig = make_subplots(rows=nrows, cols=ncols, subplot_titles=list(titles),
                         horizontal_spacing=0.36 / ncols, vertical_spacing=0.10)

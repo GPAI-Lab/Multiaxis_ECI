@@ -11,7 +11,7 @@ import pandas as pd
 from multiaxis_eci import (
     config,  # attribute access so runtime overrides (e.g., --eci-data-only) propagate
 )
-from multiaxis_eci.data import BENCHMARKS_FILE, ECIData, find_model_idx
+from multiaxis_eci.data import BENCHMARKS_FILE, ECIData, by_version, find_model_idx
 
 
 @dataclass
@@ -286,7 +286,7 @@ def _release_dates(raw_df: pd.DataFrame):
     model_dates = valid.groupby("model_version")["release_date"].min()
     bench_dates = valid.groupby("benchmark")["release_date"].min()
     if BENCHMARKS_FILE.exists():
-        table = pd.read_csv(BENCHMARKS_FILE)
+        table = by_version(pd.read_csv(BENCHMARKS_FILE), "name")
         if "release_date" in table.columns:
             released = table.dropna(subset=["release_date"]).set_index("name")["release_date"]
             undated = sorted(set(bench_dates.index) - set(released.index))

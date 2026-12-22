@@ -775,7 +775,9 @@ def capability_timeline_fig(timeline_df: pd.DataFrame,
                           layer="below")
             if tier_names_at_right:
                 continue
-            legend_label = f"{label_name} (n={r['n_obs']})"
+            legend_label = label_name
+            if pd.notna(r["n_obs"]):       # a placed tier has no count (placement_frame)
+                legend_label += f" (n={int(r['n_obs'])})"
             if r["name"] in banded and hdi_prob:
                 legend_label += f", {text['interval'](hdi_prob)}"
             # Invisible Scatter trace solely to surface this group in the

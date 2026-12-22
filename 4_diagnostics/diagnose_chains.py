@@ -59,6 +59,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.optimize import linear_sum_assignment
 from scipy.spatial.distance import pdist, squareform
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -174,24 +175,16 @@ def _is_cliff(logp, se, upper: int, lower: int) -> bool:
 
 
 def _match_corr(ref, other):
-    """Min over axes of the greedily permutation/sign-matched |corr| between two
-    chains' mean loading matrices, each (bench, K) — the 'same solution?' score.
-    1.0 for K=1, where there is nothing to match."""
+    """Min over axes of the permutation/sign-matched |corr| between two chains' mean
+    loading matrices, each (bench, K) — the 'same solution?' score. The permutation is the
+    one of largest total |corr|: a greedy one, axis after axis, depended on the axes' order
+    and could give the last axis a partner another axis had no use for. 1.0 for K=1, where
+    there is nothing to match."""
     K = ref.shape[1]
     if K == 1:
         return 1.0
-    used, corrs = set(), []
-    for ja in range(K):
-        best = (-1.0, None)
-        for jb in range(K):
-            if jb in used:
-                continue
-            r = abs(np.corrcoef(ref[:, ja], other[:, jb])[0, 1])
-            if r > best[0]:
-                best = (r, jb)
-        used.add(best[1])
-        corrs.append(best[0])
-    return min(corrs)
+    corr = np.abs(np.corrcoef(ref.T, other.T)[:K, K:])
+    return float(corr[linear_sum_assignment(corr, maximize=True)].min())
 
 
 def _match_to_ref(post, ref_chain: int):

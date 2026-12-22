@@ -295,3 +295,23 @@ def test_trend_standalone_explains_itself():
     from multiaxis_eci.viz.core import _untitled
     assert _untitled(fig).layout.title.text is None
     assert _untitled(fig).layout.margin.t < fig.layout.margin.t
+
+
+def test_group_envelope_counts_one_effort_per_release():
+    """Two efforts of one release are not its best and second-best: the leader's per-draw running
+    second-best waits for the second release, and the lag of a follower point is dated on it."""
+    from multiaxis_eci.analysis.frontier_gap import build_group_frontier, frontier_lag
+
+    names = ["gpt-4.1", "gpt-5_high", "gpt-5_medium", "gpt-5.1_high", "qwen-9"]
+    dates = pd.Series(pd.to_datetime(["2025-01-01", "2025-06-01", "2025-06-01", "2025-12-01",
+                                      "2026-01-01"]), index=names)
+    E = np.tile([100.0, 150.0, 149.0, 151.0, 145.0], (4, 1))
+    E = E + np.linspace(-0.1, 0.1, 4)[:, None]
+    leader = build_group_frontier(E, names, dates, np.array([1, 1, 1, 1, 0], bool), "US",
+                                  fit_start="2024-10-01", frontier_k=2)
+    assert list(leader.env_names) == ["gpt-5_high", "gpt-5.1_high"]
+    assert np.allclose(leader.env_E, np.column_stack([E[:, 0], E[:, 1]]))
+    follower = build_group_frontier(E, names, dates, np.array([0, 0, 0, 0, 1], bool), "CN",
+                                    fit_start="2024-10-01", frontier_k=1)
+    lag, _ = frontier_lag(follower, leader, E)
+    assert np.allclose(lag["lag_months_mean"], 31 / 30.4375, atol=0.05)     # 2025-12-01, not June

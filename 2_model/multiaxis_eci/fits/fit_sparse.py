@@ -1,7 +1,7 @@
 """Fit the sparse-gate non-compensatory Beta-MIRT and write its artefacts.
 
 Driver for models/mirt_sparse.py. Three pure anchors form an identity block
-(ARC-AGI-2 -> reasoning, MMLU -> knowledge, OS World (Screenshot) -> agentic); a
+(ARC-AGI-2 -> reasoning, MMLU -> knowledge, MirrorCode -> agentic); a
 regularized ("Finnish") horseshoe estimates every other benchmark's per-axis
 gates. Discrimination is fixed a=1. --human-merge / --lineage-prior add the theta
 ordering priors.
@@ -65,8 +65,17 @@ RESULTS_DIR = _RESULTS_ROOT / "mirt_sparse"
 FIGURES_DIR = RESULTS_DIR / FIGURES_DIRNAME
 
 # Identity-block anchors: one pure benchmark per axis.
+# The agentic anchor was "OS World (Screenshot)", a pre-pipeline name the synced data never
+# carried (the pipeline files it as "OSWorld"), and OSWorld itself left the data on 2026-12-15
+# with OSWorld 2.0. MirrorCode replaces it: on the last flagship that still saw OSWorld
+# (5_outputs/data20261202/mirt_lineageprior_lineagebm/mirt_loadings.csv, axis2 "Agentic
+# Capabilities & Programming") OSWorld held 0.94 of its loading variance on that axis and
+# MirrorCode 0.90, the highest of every benchmark still in the data — the next ones are
+# PostTrainBench v1.1 (0.85), SWE Atlas (0.79) and MCP Atlas (0.61), and no surviving
+# "Agentic Computer Use" benchmark even has axis2 for its dominant axis. MirrorCode is also
+# the best-measured of them (54 scored test-takers against 36 for MCP Atlas).
 AXES = ["Reasoning", "Knowledge", "Agentic"]
-ANCHORS = {"ARC-AGI-2": 0, "MMLU": 1, "OS World (Screenshot)": 2}
+ANCHORS = {"ARC-AGI-2": 0, "MMLU": 1, "MirrorCode": 2}
 
 GATE_SURVIVE = 0.2   # posterior-median gate above this counts as an active axis
 

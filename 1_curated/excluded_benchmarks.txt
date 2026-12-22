@@ -1,5 +1,6 @@
 # Benchmarks excluded from the index — one name per line, '#' starts a comment.
-# Matches the `benchmark` column of 0_input/all_scores_flat.csv (the pipeline's names) exactly.
+# Matches the `benchmark` column of 0_input/all_scores_flat.csv (the pipeline's names) exactly;
+# a benchmark split by version (config.SPLIT_BY_VERSION) goes out with all its versions.
 #
 # Current list filters out "intentionally easy for humans" benchmarks —
 # keeping them (even with the scores dropped) would bias both capability

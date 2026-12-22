@@ -19,8 +19,9 @@ from multiaxis_eci.lineage import LINEAGE_MAP
 
 # A drop is flagged when the child loses at least MIN_DROP ECI-H points (the frontier gains about
 # 20 a year), its whole credible interval lies below the parent's posterior mean, and the parent's
-# lies above the child's: a run measured on one or two scores cannot raise a flag on its own.
-MIN_DROP = 5.0
+# lies above the child's: a run measured on one or two scores cannot raise a flag on its own. It was
+# 5 before the scale tightened by about a fifth (2026-11-19): the same drop (user, 2026-12-22).
+MIN_DROP = 4.0
 
 
 def edges(lineage: pd.DataFrame) -> pd.DataFrame:

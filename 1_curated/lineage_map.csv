@@ -111,10 +111,8 @@ gemma-3-12b-it,Google,,gemma-3-12b-it,,2025-03-12,bare,no,7
 gemma-3-1b-it,Google,,gemma-3-1b-it,,2025-03-12,bare,no,2
 gemma-3-4b-it,Google,,gemma-3-4b-it,,2025-03-12,bare,no,8
 gemma-3n-E4B-it,Google,,gemma-3n-e4b-it,,2025-06-26,bare,no,1
-gemma-4-26b-a4b_thinking,Google,,gemma-4-26b-a4b_thinking,,2026-04-02,thinking,no,1
-gemma-4-31b-it_thinking,Google,,gemma-4-31b-it_thinking,,2026-04-02,thinking,no,6
-gemma-4-E2B-it_thinking,Google,,gemma-4-e2b-it_thinking,,2026-04-02,thinking,no,1
-gemma-4-E4B-it_thinking,Google,,gemma-4-e4b-it_thinking,,2026-04-02,thinking,no,1
+gemma-4-E2B-it_thinking,Google,,gemma-4-e2b-it,,2026-04-02,thinking,no,1
+gemma-4-E4B-it_thinking,Google,,gemma-4-e4b-it,,2026-04-02,thinking,no,1
 gdm-ai-co-mathematician,Google,,legacy,,2026-05-08,,no,1
 bloom,Hugging Face,,(independent),,2022-07-06,,no,2
 starcoder2-15b,Hugging Face,,(independent),,2024-02-20,,no,4
@@ -152,10 +150,6 @@ Llama-3.1-Tulu-3-70B-DPO,Meta,,llama-other,,2024-11-21,,no,3
 Llama-4-Maverick-17B-128E-Instruct,Meta,,llama-other,,2025-04-05,,no,33
 Llama-4-Scout-17B-16E-Instruct,Meta,,llama-other,,2025-04-05,,no,23
 muse-glimmer_high,Meta,,llama-other,,2026-08-10,,no,1
-muse-ember-1.0_max,Meta,,llama-other,,2026-11-09,,no,12
-muse-ember-1.0_xhigh,Meta,,llama-other,,2026-11-09,,no,1
-muse-ember-1.0,Meta,,llama-other,,2026-11-09,,no,3
-muse-ember-1.1_max,Meta,,llama-other,,2026-12-08,,no,7
 Megatron-Turing NLG 530B,Microsoft,,(independent),,2021-10-11,,no,3
 phi-1_5,Microsoft,,(independent),,2023-09-11,,no,5
 phi-2,Microsoft,,(independent),,2023-12-12,,no,6
@@ -169,13 +163,8 @@ Phi-3.5-MoE-instruct,Microsoft,,(independent),,2024-08-17,,no,2
 Phi-4-multimodal-instruct,Microsoft,,(independent),,2025-02-26,,no,1
 phi-4,Microsoft Research,,(independent),,2024-12-12,,no,6
 Pixtral-12B-2409,Mistral,,pixtral,,2024-09-17,,no,2
-ministral-8b-2410,Mistral,,ministral,,2024-10-16,,no,6
-ministral-3b-2410,Mistral,,ministral,,2024-10-16,,no,5
 pixtral-large-2411,Mistral,,pixtral,,2024-11-18,,no,2
 codestral-2501,Mistral,,2501,,2025-01-13,bare,no,4
-ministral-3b-2512,Mistral,,ministral,,2025-12-02,,no,2
-ministral-3b-2512_thinking,Mistral,,ministral,,2025-12-02,,no,1
-ministral-8b-2512_thinking,Mistral,,ministral,,2025-12-02,,no,1
 kimi-k2.7-code_high,Moonshot,,kimi-code,,2026-06-12,,no,1
 kimi-k2.7-code,Moonshot,,kimi-code,,2026-06-12,,no,12
 kimi-k2.7-code_xhigh,Moonshot,,kimi-code,,2026-06-12,,no,1
@@ -185,9 +174,6 @@ mpt-30b-instruct,MosaicML,,(independent),,2023-06-22,,no,1
 Nemotron-4 15B,NVIDIA,,(independent),,2024-02-26,,no,6
 nemotron-3-super,NVIDIA,,(independent),,2026-03-11,,no,1
 nemotron-3-nano-4b_thinking,NVIDIA,,(independent),,2026-03-16,,no,1
-nemotron-3-ultra_high,NVIDIA,,(independent),,2026-06-04,,no,1
-nemotron-3-ultra_thinking,NVIDIA,,(independent),,2026-06-04,,no,2
-nemotron-3-ultra,NVIDIA,,(independent),,2026-06-04,,no,9
 nemotron-3.5-super-vl,NVIDIA,,(independent),,2026-10-15,,no,2
 nemotron-3.5-bolt-e4b_thinking,NVIDIA,,(independent),,2026-10-23,,no,1
 gpt2-xl,OpenAI,,GPT-3-era,,2019-11-05,,no,8
@@ -212,12 +198,6 @@ laguna-xs.2,Poolside,,(independent),,2026-04-28,,no,1
 INTELLECT-1-Instruct,Prime Intellect,,(independent),,2024-11-29,,no,5
 flint,Recursive,,(independent),,2026-10-21,,no,4
 flint-int4-gguf,Recursive,,(independent),,2026-10-21,,no,4
-beam-1.0_max,Reflection,,(independent),,2026-10-05,,no,1
-beam-1.0_high,Reflection,,(independent),,2026-10-05,,no,2
-beam-1.0_low,Reflection,,(independent),,2026-10-05,,no,2
-beam-1.0_medium,Reflection,,(independent),,2026-10-05,,no,2
-beam-1.0_xhigh,Reflection,,(independent),,2026-10-05,,no,3
-beam-1.0,Reflection,,(independent),,2026-10-05,,no,2
 reka-flash-3,Reka AI,,(independent),,2025-03-10,,no,1
 xgen-7b-8k-base,Salesforce,,(independent),,2023-06-27,,no,6
 tiny-recursion-model,Samsung SAIL Montréal,,(independent),,2025-10-06,,no,2
@@ -232,9 +212,6 @@ falcon-7b,Technology Innovation Institute,,(independent),,2023-04-24,,no,8
 falcon-40b-instruct,Technology Innovation Institute,,(independent),,2023-05-25,,no,1
 falcon-180B,Technology Innovation Institute,,(independent),,2023-09-06,,no,7
 falcon-11b,Technology Innovation Institute,,(independent),,2024-05-09,,no,4
-hy4-preview_high,Tencent,,(independent),,2026-08-28,,no,1
-hy4-preview,Tencent,,(independent),,2026-08-28,,no,1
-hy4-fp8-modal_high,Tencent,,(independent),,2026-11-04,,no,8
 tml-interaction-small,Thinking Machines,,(independent),,,,no,1
 RedPajama-INCITE-7B-Base,Together AI,,(independent),,2023-05-04,,no,6
 Eurus-2-7B-PRIME,Tsinghua University,,(independent),,2024-12-31,,no,1
@@ -457,12 +434,12 @@ claude-opus-5_low,Anthropic,opus,Opus 5,,2026-07-24,effort:low,yes,6
 claude-opus-5_medium,Anthropic,opus,Opus 5,,2026-07-24,effort:medium,yes,3
 claude-opus-5_xhigh,Anthropic,opus,Opus 5,,2026-07-24,effort:xhigh,yes,7
 claude-opus-5_none,Anthropic,opus,Opus 5,,2026-07-24,effort:none,yes,6
-claude-opus-5-5_max,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,effort:max,yes,28
-claude-opus-5-5_medium,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,effort:medium,yes,18
-claude-opus-5-5_high,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,effort:high,yes,7
-claude-opus-5-5_low,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,effort:low,yes,6
-claude-opus-5-5_xhigh,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,effort:xhigh,yes,6
-claude-opus-5-5,Anthropic,opus,Opus 5.5,Opus 5,2026-09-22,bare,yes,6
+claude-opus-5-5_max,Anthropic,opus,Opus 5.5,,2026-09-22,effort:max,yes,28
+claude-opus-5-5_medium,Anthropic,opus,Opus 5.5,,2026-09-22,effort:medium,yes,18
+claude-opus-5-5_high,Anthropic,opus,Opus 5.5,,2026-09-22,effort:high,yes,7
+claude-opus-5-5_low,Anthropic,opus,Opus 5.5,,2026-09-22,effort:low,yes,6
+claude-opus-5-5_xhigh,Anthropic,opus,Opus 5.5,,2026-09-22,effort:xhigh,yes,6
+claude-opus-5-5,Anthropic,opus,Opus 5.5,,2026-09-22,bare,yes,6
 claude-3-sonnet-20240229,Anthropic,sonnet,Sonnet 3,,2024-02-29,bare,yes,23
 claude-3-5-sonnet-20240620,Anthropic,sonnet,Sonnet 3.5-Jun,,2024-06-20,bare,yes,29
 claude-3-5-sonnet-20241022,Anthropic,sonnet,Sonnet 3.5-Oct,,2024-10-22,bare,yes,34
@@ -514,12 +491,12 @@ claude-sonnet-5_high,Anthropic,sonnet,Sonnet 5,,2026-06-30,effort:high,yes,6
 claude-sonnet-5_low,Anthropic,sonnet,Sonnet 5,,2026-06-30,effort:low,yes,7
 claude-sonnet-5_medium,Anthropic,sonnet,Sonnet 5,,2026-06-30,effort:medium,yes,9
 claude-sonnet-5_none,Anthropic,sonnet,Sonnet 5,,2026-06-30,effort:none,yes,12
-claude-sonnet-5-5_max,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,effort:max,yes,25
-claude-sonnet-5-5_medium,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,effort:medium,yes,6
-claude-sonnet-5-5_high,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,effort:high,yes,18
-claude-sonnet-5-5_low,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,effort:low,yes,9
-claude-sonnet-5-5_xhigh,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,effort:xhigh,yes,13
-claude-sonnet-5-5,Anthropic,sonnet,Sonnet 5.5,Sonnet 5,2026-09-28,bare,yes,4
+claude-sonnet-5-5_max,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,effort:max,yes,25
+claude-sonnet-5-5_medium,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,effort:medium,yes,6
+claude-sonnet-5-5_high,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,effort:high,yes,18
+claude-sonnet-5-5_low,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,effort:low,yes,9
+claude-sonnet-5-5_xhigh,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,effort:xhigh,yes,13
+claude-sonnet-5-5,Anthropic,sonnet,Sonnet 5.5,,2026-09-28,bare,yes,4
 deepseek-v4-flash_max,DeepSeek,deepseek-flash,V4-flash,,2026-04-24,effort:max,yes,3
 deepseek-v4-flash_none,DeepSeek,deepseek-flash,V4-flash,,2026-04-24,effort:none,yes,2
 deepseek-v4-flash,DeepSeek,deepseek-flash,V4-flash,,2026-04-24,bare,yes,1
@@ -675,8 +652,10 @@ gemini-3.1-pro-preview,Google,gemini-pro,pro 3.1,,2026-02-19,bare,yes,2
 gemma-2-27b,Google,gemma-27b,2-27B,,2024-06-27,base,yes,2
 gemma-2-27b-it,Google,gemma-27b,2-27B,,2024-06-27,instruct,yes,4
 gemma-3-27b-it,Google,gemma-27b,3-27B,,2025-03-12,instruct,yes,11
+gemma-4-26b-a4b_thinking,Google,gemma-4-26b-a4b,gemma-4-26b-a4b,,2026-04-02,thinking,yes,1
 gemma-4-26b-a4b,Google,gemma-4-26b-a4b,gemma-4-26b-a4b,,2026-04-02,bare,yes,4
 gemma-4-26b-a4b_minimal,Google,gemma-4-26b-a4b,gemma-4-26b-a4b,,2026-04-02,effort:minimal,yes,2
+gemma-4-31b-it_thinking,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,thinking,yes,6
 gemma-4-31b-it,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,bare,yes,6
 gemma-4-31b-it_minimal,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,effort:minimal,yes,2
 gemma-4-31b-it_none,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,effort:none,yes,1
@@ -698,6 +677,10 @@ Llama-2-7b,Meta,llama-7b,2-7B,,2023-07-18,base,yes,8
 Meta-Llama-3-8B-Instruct,Meta,llama-8b,3-8B,,2024-04-18,instruct,yes,14
 Meta-Llama-3-8B,Meta,llama-8b,3-8B,,2024-04-18,base,yes,1
 Llama-3.1-8B-Instruct,Meta,llama-8b,3.1-8B,,2024-07-23,instruct,yes,27
+muse-ember-1.0_max,Meta AI,muse-ember,ember 1.0,,2026-11-09,effort:max,yes,12
+muse-ember-1.0_xhigh,Meta AI,muse-ember,ember 1.0,,2026-11-09,effort:xhigh,yes,1
+muse-ember-1.0,Meta AI,muse-ember,ember 1.0,,2026-11-09,bare,yes,3
+muse-ember-1.1_max,Meta AI,muse-ember,ember 1.1,,2026-12-08,effort:max,yes,7
 muse-spark_thinking,Meta AI,muse-spark,spark 1,,2026-04-08,thinking,yes,3
 muse-spark,Meta AI,muse-spark,spark 1,,2026-04-08,bare,yes,7
 muse-spark_max,Meta AI,muse-spark,spark 1,,2026-04-08,effort:max,yes,1
@@ -730,20 +713,25 @@ MiniMax-M3,MiniMax,minimax,M3,,2026-06-01,bare,yes,8
 MiniMax-M3_none,MiniMax,minimax,M3,,2026-06-01,effort:none,yes,5
 MiniMax-M3_xhigh,MiniMax,minimax,M3,,2026-06-01,effort:xhigh,yes,1
 MiniMax-M3_thinking,MiniMax,minimax,M3,,2026-06-01,thinking,yes,3
-MiniMax-M3.1-Flash_xhigh,MiniMax,minimax,M3.1,,2026-10-19,effort:xhigh,yes,2
-MiniMax-M3.1-Flash,MiniMax,minimax,M3.1,,2026-10-19,bare,yes,1
+MiniMax-M3.1-Flash_xhigh,MiniMax,minimax-flash,flash M3.1,,2026-10-19,effort:xhigh,yes,2
+MiniMax-M3.1-Flash,MiniMax,minimax-flash,flash M3.1,,2026-10-19,bare,yes,1
 magistral-medium-2506,Mistral,magistral-medium,medium 2506,,2025-06-10,bare,yes,2
 magistral-medium-2506_thinking,Mistral,magistral-medium,medium 2506,,2025-06-10,thinking,yes,1
 magistral-small-2506,Mistral,magistral-small,small 2506,,2025-06-10,bare,yes,4
 magistral-small-2509,Mistral,magistral-small,small 2509,,2025-09-18,bare,yes,1
+ministral-3b-2410,Mistral,ministral-3b,3B 2410,,2024-10-16,bare,yes,5
+ministral-3b-2512,Mistral,ministral-3b,3B 2512,,2025-12-02,bare,yes,2
+ministral-3b-2512_thinking,Mistral,ministral-3b,3B 2512,,2025-12-02,thinking,yes,1
+ministral-8b-2410,Mistral,ministral-8b,8B 2410,,2024-10-16,bare,yes,6
+ministral-8b-2512_thinking,Mistral,ministral-8b,8B 2512,,2025-12-02,thinking,yes,1
 mistral-large-2402,Mistral,mistral-large,large-2402,,2024-02-26,bare,yes,20
 mistral-large-2407,Mistral,mistral-large,large-2407,,2024-07-24,bare,yes,23
 mistral-large-2411,Mistral,mistral-large,large-2411,,2024-11-18,bare,yes,7
 mistral-large-2512,Mistral,mistral-large,large-2512,,2025-12-02,bare,yes,3
 mistral-large-4-0_high,Mistral,mistral-large,large-4,,2026-10-06,effort:high,yes,14
 mistral-large-4-0,Mistral,mistral-large,large-4,,2026-10-06,bare,yes,5
-mistral-large-4-0-oss_high,Mistral,mistral-large,large-?,,2026-10-29,effort:high,yes,8
-mistral-large-4-0-oss_medium,Mistral,mistral-large,large-?,,2026-10-29,effort:medium,yes,1
+mistral-large-4-0-oss_high,Mistral,mistral-large,large-4-oss,,2026-10-29,effort:high,yes,8
+mistral-large-4-0-oss_medium,Mistral,mistral-large,large-4-oss,,2026-10-29,effort:medium,yes,1
 mistral-medium-2312,Mistral,mistral-medium,medium-2312,,2023-12-11,bare,yes,1
 mistral-medium-2505,Mistral,mistral-medium,medium-2505,,2025-05-07,bare,yes,6
 mistral-medium-2508,Mistral,mistral-medium,medium-2508,,2025-08-12,bare,yes,3
@@ -781,6 +769,9 @@ kimi-k3_none,Moonshot,kimi,K3,,2026-07-16,effort:none,yes,1
 kimi-k3.1-pro_max,Moonshot,kimi,K3.1,,2026-10-23,effort:max,yes,15
 kimi-k3.1-pro,Moonshot,kimi,K3.1,,2026-10-23,bare,yes,3
 kimi-k3.1-pro_xhigh,Moonshot,kimi,K3.1,,2026-10-23,effort:xhigh,yes,2
+nemotron-3-ultra_high,NVIDIA,nemotron-ultra,ultra 3,,2026-06-04,effort:high,yes,1
+nemotron-3-ultra_thinking,NVIDIA,nemotron-ultra,ultra 3,,2026-06-04,thinking,yes,2
+nemotron-3-ultra,NVIDIA,nemotron-ultra,ultra 3,,2026-06-04,bare,yes,9
 gpt-5-codex,OpenAI,codex,5-codex,,2025-09-15,bare,yes,1
 gpt-5-codex_high,OpenAI,codex,5-codex,,2025-09-15,effort:high,yes,1
 gpt-5.1-codex,OpenAI,codex,5.1-codex,,2025-11-12,bare,yes,1
@@ -964,6 +955,15 @@ o4-mini-2025-04-16_high,OpenAI,o-mini,o4-mini,,2025-04-16,effort:high,yes,21
 o4-mini-2025-04-16_low,OpenAI,o-mini,o4-mini,,2025-04-16,effort:low,yes,7
 o4-mini-2025-04-16_medium,OpenAI,o-mini,o4-mini,,2025-04-16,effort:medium,yes,29
 o4-mini-2025-04-16,OpenAI,o-mini,o4-mini,,2025-04-16,bare,yes,4
+beam-1.0_max,Reflection,beam,beam 1.0,,2026-10-05,effort:max,yes,1
+beam-1.0_high,Reflection,beam,beam 1.0,,2026-10-05,effort:high,yes,2
+beam-1.0_low,Reflection,beam,beam 1.0,,2026-10-05,effort:low,yes,2
+beam-1.0_medium,Reflection,beam,beam 1.0,,2026-10-05,effort:medium,yes,2
+beam-1.0_xhigh,Reflection,beam,beam 1.0,,2026-10-05,effort:xhigh,yes,3
+beam-1.0,Reflection,beam,beam 1.0,,2026-10-05,bare,yes,2
+hy4-preview_high,Tencent,hy,hy4 preview,,2026-08-28,effort:high,yes,1
+hy4-preview,Tencent,hy,hy4 preview,,2026-08-28,bare,yes,1
+hy4-fp8-modal_high,Tencent,hy,hy4,,2026-11-04,effort:high,yes,8
 Inkling_high,Thinking Machines,inkling,Inkling,,2026-07-15,effort:high,yes,3
 Inkling,Thinking Machines,inkling,Inkling,,2026-07-15,bare,yes,3
 Inkling_thinking,Thinking Machines,inkling,Inkling,,2026-07-15,thinking,yes,1

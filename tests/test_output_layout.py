@@ -69,7 +69,7 @@ def test_long_titles_and_captions_wrap_to_fit_the_figure():
     from multiaxis_eci.viz.core import fit_text
     long = ("g+specific2: General Capabilities + Visual Tasks & Grade-School Science"
             " · primary mode, 4 of 50 chains")
-    cap = "Predicted score: General Capabilities + Visual Tasks & Grade-School Science (logit scale)"
+    cap = "Predicted score: General Capabilities + Visual Tasks & Grade-School Science (model standard deviations)"
     fig = go.Figure(layout=dict(width=1200, height=640, margin=dict(l=85, t=92, b=68),
                                 title=dict(text=long, x=0, xref="paper", xanchor="left",
                                            y=0.975, yanchor="top", font=dict(size=24, weight=600)),

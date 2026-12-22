@@ -35,7 +35,7 @@ def _captions(kind: str) -> list[str]:
             f"Months behind the {nouns[leader][0]}<br>frontier (ECI-H)",
             f"Release date of the {nouns[follower][0]} frontier point",
             f"{titles[leader]} vs {titles[follower]} (ECI-H), by benchmark access",
-            f"first {nouns[leader][1]} above:"]
+            f"{nouns[leader][1]} that took the frontier to this level:"]
     for g in (leader, follower):
         out += [f"{titles[g]}: frontier point", f"{titles[g]}: trend (80% band)",
                 f"{titles[g]} trend", titles[g]]

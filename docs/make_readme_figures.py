@@ -15,8 +15,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import pandas as pd
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "2_model"))
 
@@ -30,7 +28,7 @@ from multiaxis_eci.analysis import (  # noqa: E402
     prepare_fit,
     reading_view,
 )
-from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
+from multiaxis_eci.data import read_view  # noqa: E402
 from multiaxis_eci.scripts import load as _load_script  # noqa: E402
 from multiaxis_eci.viz import figure_filename, loadings_grid_fig  # noqa: E402
 from multiaxis_eci.viz.core import fit_text  # noqa: E402
@@ -56,7 +54,7 @@ def main():
     titles = load_axis_titles(trace.parent, view, data)
     fitted = view
     view = reading_view(view, data)       # the reading the figures show (config.AXIS_READING)
-    raw = pd.read_csv(PROCESSED_FILE)
+    raw = read_view()
     bench = data.blookup.sort_values("benchmark_idx")["benchmark"].tolist()
 
     figs = {k: f for k, f in forecast_figures(view, data, raw, view.names, view.theta,

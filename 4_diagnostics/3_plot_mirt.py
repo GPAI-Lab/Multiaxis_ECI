@@ -68,7 +68,7 @@ from multiaxis_eci.analysis.human_ident import (  # noqa: E402
     view_human_contraction,
 )
 from multiaxis_eci.analysis.human_placement import SECONDARY_DIR  # noqa: E402
-from multiaxis_eci.data import PROCESSED_FILE, model_organization  # noqa: E402
+from multiaxis_eci.data import model_organization, read_view  # noqa: E402
 from multiaxis_eci.ppc import (  # noqa: E402
     compute_gof,
     pointwise_log_lik,
@@ -168,7 +168,7 @@ def plot_fit(trace_path, *, idata=None, axes=None, out=None, thin: int = 1,
         figures_dir = spec.figures_dir
     figures_dir.mkdir(parents=True, exist_ok=True)
 
-    raw = pd.read_csv(PROCESSED_FILE)
+    raw = read_view()
     data, floor_c, n_eff = spec.load_data(idata)
     binomial_n = spec.binomial_n(data)   # the item table the fit saw (frozen beside its trace)
     view_all = prepare_fit(idata, data)

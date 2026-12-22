@@ -46,6 +46,7 @@ from multiaxis_eci.config import (
     PRIOR_HUMAN_ROOT,
     PROJECT_ROOT,
 )
+from multiaxis_eci.data import by_version
 
 CONTENT_FILE = CURATED_DIR / "human_axis_content.csv"
 # A score at or above this only bounds a tier from below (the benchmark's own ceiling, 1 for
@@ -64,7 +65,7 @@ SECONDARY_SHARE_MIN = 0.2
 # ── inputs ───────────────────────────────────────────────────────────────────────────────────
 
 def _content_table(path: Path) -> pd.DataFrame:
-    df = pd.read_csv(path, keep_default_na=False)
+    df = by_version(pd.read_csv(path, keep_default_na=False))
     keep = df["keep"].str.strip().str.lower()
     df["keep"] = keep.isin(["yes", "force"])
     df["force"] = keep == "force"
@@ -385,14 +386,14 @@ def placement_axis(view, k):
 
 def placement_frame(view, k, hdi_prob: float = 0.8) -> pd.DataFrame:
     """The drawn tiers on axis k as the figures' human-tier frame (name, mean, hdi_low,
-    hdi_high, n_obs)."""
-    import arviz as az
+    hdi_high, n_obs): median and central interval, like every other row the figures draw
+    (`stats.post_stats`). `n_obs` is NaN: the placement file does not keep a tier's score count."""
+    from multiaxis_eci.analysis.stats import post_stats
     tiers, draws = placement_axis(view, k)
     rows = []
     for i, t in enumerate(tiers):
-        lo, hi = az.hdi(draws[:, i], hdi_prob=hdi_prob)
-        rows.append({"name": t, "mean": float(np.mean(draws[:, i])), "hdi_low": float(lo),
-                     "hdi_high": float(hi), "n_obs": 0})
+        med, lo, hi = post_stats(draws[:, i], hdi_prob)
+        rows.append({"name": t, "mean": med, "hdi_low": lo, "hdi_high": hi, "n_obs": np.nan})
     return pd.DataFrame(rows, columns=["name", "mean", "hdi_low", "hdi_high", "n_obs"]) \
         .sort_values("mean").reset_index(drop=True)
 

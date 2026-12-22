@@ -32,7 +32,7 @@ DeepSeek-V3.2-Exp,undetermined,default,bare run of a hybrid release
 DeepSeek-V3.2-Exp_none,non-reasoning,off,non-reasoning pattern
 DeepSeek-V3.2-Exp_thinking,reasoning,on,run mode on
 DeepSeek-V3.2-Speciale,reasoning,default,pattern 'DeepSeek-V3.2'
-Ergo,non-reasoning,default,no reasoning evidence
+Ergo,reasoning,default,pattern 'Ergo'
 Eurus-2-7B-PRIME,non-reasoning,default,no reasoning evidence
 GLM-4.5-Air,reasoning,default,pattern 'GLM-4.5'
 GLaM (MoE),non-reasoning,default,no reasoning evidence
@@ -415,8 +415,8 @@ falcon-180B,non-reasoning,default,no reasoning evidence
 falcon-40b,non-reasoning,default,no reasoning evidence
 falcon-40b-instruct,non-reasoning,default,no reasoning evidence
 falcon-7b,non-reasoning,default,no reasoning evidence
-flint,non-reasoning,default,no reasoning evidence
-flint-int4-gguf,non-reasoning,default,no reasoning evidence
+flint,reasoning,default,pattern 'flint'
+flint-int4-gguf,reasoning,default,pattern 'flint-'
 gdm-ai-co-mathematician,non-reasoning,default,no reasoning evidence
 gemini-1.0-pro-001,non-reasoning,default,no reasoning evidence
 gemini-1.5-flash-001,non-reasoning,default,no reasoning evidence
@@ -884,7 +884,7 @@ mistral-medium-2604_high,reasoning,on,run mode on
 mistral-medium-2604_none,non-reasoning,off,non-reasoning pattern
 mistral-small-2402,non-reasoning,default,no reasoning evidence
 mistral-small-2409,non-reasoning,default,no reasoning evidence
-mistral-small-2603,non-reasoning,default,no reasoning evidence
+mistral-small-2603,undetermined,default,config.REGIME_IGNORED
 mistral-small-3-2501,non-reasoning,default,no reasoning evidence
 mistral-small-3.1-2503,non-reasoning,default,no reasoning evidence
 mistral-small-3.2-2506,non-reasoning,default,no reasoning evidence

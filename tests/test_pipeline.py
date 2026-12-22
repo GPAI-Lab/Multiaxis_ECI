@@ -846,6 +846,10 @@ class TestPlots:
         fg = forest_grid_fig(dfs, [f"axis{k+1}" for k in range(4)])
         assert sum(len(t.x) for t in fg.data) == 20
         assert sum(t.showlegend for t in fg.data) == 3
+        assert fg.layout.title.text == "Top models, frontier releases and human tiers per axis"
+        # a fit without humans: the title does not announce tiers no panel draws
+        fg = forest_grid_fig([d[d["kind"] != "human"] for d in dfs], ["a", "b", "c", "d"])
+        assert fg.layout.title.text == "Top models and frontier releases per axis"
 
         rows = [{"axis": f"axis{k+1}", "benchmark": f"b{b}",
                  "loading_median": 0.1 * b, "hdi_low": 0.0, "hdi_high": 0.2 * b,
@@ -963,6 +967,19 @@ class TestPlots:
         })
         assert isinstance(residuals_per_benchmark_fig(df), go.Figure)
 
+    def test_print_lag_labels_keep_one_row_per_effort_base(self):
+        # The print figure names a few records by their effort base. `_web-app` is one of the
+        # effort suffixes, so two families can land on one base; on a repeated index the
+        # lookup (`df.at`) returns a Series instead of a number and the annotation raises.
+        from multiaxis_eci.viz.frontier_gap_print import _by_effort_base
+        lag = pd.DataFrame({"name": ["grok-4", "grok-4_web-app", "kimi-k3_high"],
+                            "release_date": pd.to_datetime(["2026-01-01", "2026-02-01",
+                                                            "2026-03-01"]),
+                            "lag_months_mean": [1.0, 2.0, 3.0]})
+        df = _by_effort_base(lag)
+        assert list(df.index) == ["grok-4", "kimi-k3"]
+        assert df.at["grok-4", "lag_months_mean"] == 1.0   # the first row, the earlier release
+
 
 # ───────────────────────── Persistence ─────────────────────────────────────
 class TestPersistence:
@@ -1024,10 +1041,26 @@ class TestCLI:
         (["--preset", "canonical", "--seed", "43"], False),
         (["--preset", "canonical", "--merge-chains", "x.nc"], False),
         (["--preset", "canonical", "--K", "3"], False),
+        (["--preset", "canonical", "--link", "semicomp"], False),
+        (["--K", "4", "--no-release-nodes"], False),
+        # an option without the one it acts through, and two that do not combine
+        (["--K", "4", "--axis-pin", "x.csv"], False),
+        (["--K", "4", "--share-conc", "2.5"], False),
+        (["--K", "4", "--simple-structure", "--pin-offset", "2"], False),
+        (["--K", "4", "--init-chain", "0"], False),
+        (["--K", "4", "--init-draw", "5"], False),
+        (["--K", "4", "--known-se"], False),
+        (["--K", "4", "--known-se", "--beta-likelihood"], True),
+        (["--K", "4", "--known-se", "--censor-bounds"], True),
+        (["--K", "4", "--simple-structure", "--share-conc", "2.5", "--axis-pin", "x.csv",
+          "--pin-offset", "2", "--init-from", "x.nc", "--init-chain", "0"], True),
+        (["--preset", "canonical", "--no-release-nodes"], True),
     ])
     def test_flags_of_the_other_mode_are_refused(self, argv, ok, monkeypatch):
         """A flag tagged [canonical] or [exploration] in its help is refused in the other
-        mode instead of being ignored (--skip-sampling alone used to resample the K=4 fit)."""
+        mode instead of being ignored (--skip-sampling alone used to resample the K=4 fit), and
+        so is an option missing the one it acts through (--axis-pin alone would write over the
+        flagship's trace)."""
         from multiaxis_eci.scripts import load
         fit = load("3_fit/fit.py")
         ran = []
@@ -1247,6 +1280,12 @@ class TestMIRT:
         want = float(np.sum(beta_dist.logpdf(y, 0.5 * phi_n, 0.5 * phi_n)
                             - beta_dist.logpdf(y, 0.5 * phi_b, 0.5 * phi_b)))
         np.testing.assert_allclose(_logp(m1) - _logp(m0), want, rtol=1e-9)
+
+    def test_known_se_refuses_the_beta_binomial(self, data):
+        """Both carry the sampling of the items: together they would count it twice."""
+        from multiaxis_eci.data import load_binomial_n
+        with pytest.raises(ValueError, match="binomial_n and known_se"):
+            build_mirt_model(data, K=3, known_se=True, binomial_n=load_binomial_n(data))
 
     def test_known_se_requires_n_eff(self, data):
         import dataclasses
@@ -3160,6 +3199,26 @@ class TestPipelineIdentity:
         rows = np.flatnonzero(data.bench_idx == i)
         assert np.allclose(eps[rows], np.clip(1.0 / (2.0 * float(n[bench[i]])), 1e-5, 0.05))
 
+    @pytest.mark.parametrize("mu, phi", [(0.9, 20.0), (0.5, 60.0), (0.1, 150.0), (0.02, 300.0)])
+    def test_censored_tails_mirror_each_other(self, mu, phi):
+        """A score at the upper bound is the mirror of one at the lower bound: same value, same
+        gradient. The last case underflows: the floor, with a zero gradient and not a NaN."""
+        import pytensor
+        import pytensor.tensor as pt
+        from scipy.stats import beta as beta_dist
+
+        from multiaxis_eci.models.mirt import CENSOR_LOG_FLOOR, _censored_beta_logp
+        eps, a, b = 0.01, pt.dscalar("a"), pt.dscalar("b")
+        lp = {end: _censored_beta_logp(pt.constant(v), a, b, eps, 1.0 - eps)
+              for end, v in (("low", eps), ("high", 1.0 - eps))}
+        f = {end: pytensor.function([a, b], [x, *pytensor.grad(x, [a, b])])
+             for end, x in lp.items()}
+        high, d_a, d_b = f["high"](mu * phi, (1.0 - mu) * phi)
+        low, d_b_low, d_a_low = f["low"]((1.0 - mu) * phi, mu * phi)
+        np.testing.assert_allclose([high, d_a, d_b], [low, d_a_low, d_b_low], rtol=1e-9)
+        want = beta_dist.logsf(1.0 - eps, mu * phi, (1.0 - mu) * phi)
+        np.testing.assert_allclose(high, max(want, CENSOR_LOG_FLOOR), rtol=1e-9)
+
     def test_censored_likelihood_is_finite_and_moves_only_boundary_terms(self, data):
         from multiaxis_eci.data import load_boundary_eps
         from multiaxis_eci.models.mirt import build_mirt_model
@@ -3364,8 +3423,8 @@ class TestPipelineIdentity:
                            / np.sqrt((post["effort_dir_z"] ** 2).sum("v")))
         assert align_effort_sign(xr.Dataset({"effort_m": before["effort_m"]})) is None
     def test_binomial_n_reads_the_scoring_column(self, data):
-        from multiaxis_eci.data import N_ITEMS_FILE, load_binomial_n
-        t = pd.read_csv(N_ITEMS_FILE).set_index("benchmark")
+        from multiaxis_eci.data import N_ITEMS_FILE, by_version, load_binomial_n
+        t = by_version(pd.read_csv(N_ITEMS_FILE)).set_index("benchmark")
         assert set(t["scoring"]) == {"items", "continuous"}
         n = load_binomial_n(data)
         bench = list(data.blookup.sort_values("benchmark_idx")["benchmark"])

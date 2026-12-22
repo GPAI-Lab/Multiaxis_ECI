@@ -3,6 +3,7 @@ between a mode's own chains, so chains of another solution sitting in between ca
 from __future__ import annotations
 
 import numpy as np
+import pytest
 import xarray as xr
 
 from multiaxis_eci.scripts import load
@@ -56,3 +57,18 @@ def test_without_logp_the_split_is_loadings_only():
     x, y, near = _solutions(np.random.default_rng(2))
     post = _post([near(x), near(y), near(x)])
     assert sorted(m["chains"] for m in dc.detect_modes(post, None)) == [[0, 2], [1]]
+
+
+def test_axes_are_matched_by_the_best_permutation():
+    """Axis 1 of the reference resembles both axes of the other chain; taking its best partner
+    first left axis 2 with the wrong one, and the score read as another solution."""
+    rng = np.random.default_rng(0)
+    a, b, e = rng.normal(size=(3, 400))
+    ref = np.column_stack([a + b, b])
+    other = np.column_stack([a + 0.8 * b, b + 0.02 * a + 0.02 * e])
+    corr = np.abs(np.corrcoef(ref.T, other.T)[:2, 2:])
+    best = max(min(corr[0, i], corr[1, 1 - i]) for i in (0, 1))
+    assert dc._match_corr(ref, other) == pytest.approx(best)
+    swapped = -other[:, ::-1]
+    assert dc._match_corr(ref, swapped) == pytest.approx(best)
+    assert dc._match_corr(ref[:, ::-1], other) == pytest.approx(best)

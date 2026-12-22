@@ -84,6 +84,30 @@ def test_merge_chains_appends_the_later_runs_chains():
     assert out.posterior.attrs["mirt_save_thin"] == 5
 
 
+def test_merge_chains_keeps_where_each_chain_started():
+    """Chains started inside a mode stay told apart from random starts, through two merges."""
+    import json
+    a, b, c = (thin_trace(_trace(), 5) for _ in range(3))
+    assert "mirt_chain_origins" not in merge_chains(a, b).posterior.attrs     # all random
+    b.posterior.attrs["mirt_init_from"] = "t.nc chain 3 draw -1"
+    ab = merge_chains(a, b)
+    started = ["t.nc chain 3 draw -1"] * 2
+    assert json.loads(ab.posterior.attrs["mirt_chain_origins"]) == [None, None, *started]
+    abc = merge_chains(ab, c)
+    assert json.loads(abc.posterior.attrs["mirt_chain_origins"]) == [None, None, *started, None, None]
+    # The earlier run's own start does not pass for the later chains'.
+    ba = merge_chains(b, a)
+    assert json.loads(ba.posterior.attrs["mirt_chain_origins"]) == [*started, None, None]
+    assert "mirt_init_from" not in ba.posterior.attrs
+
+
+def test_merge_chains_refuses_another_ceiling_prior():
+    a, b = thin_trace(_trace(), 5), thin_trace(_trace(), 5)
+    b.posterior.attrs["mirt_ceiling_prior"] = '{"alpha": 1.155, "beta": 22.07}'
+    with pytest.raises(ValueError, match="mirt_ceiling_prior"):
+        merge_chains(a, b)
+
+
 def test_merge_chains_refuses_two_different_fits():
     a = thin_trace(_trace(), 5)
     b = thin_trace(_trace(), 5)

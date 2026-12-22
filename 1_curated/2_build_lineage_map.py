@@ -227,10 +227,9 @@ def classify(mv, org):
                             node=f'{mo.group(1)}-{mo.group(2).upper()}',
                             variant='instruct' if mo.group(3) else 'base', in_chain='yes')
             # sizes are separate products, so each model id founds its own
-            # single-node chain: gemma-4-31b-it ties its bare/minimal/none
-            # rungs, lone releases drop at fit time as before
-            base = re.sub(r'_(?:low|medium|high|minimal|max|xhigh|none|unknown|\d+k)$',
-                          '', tl)
+            # single-node chain: gemma-4-31b-it ties its bare, minimal, none
+            # or thinking rungs, lone releases drop at fit time as before
+            base = re.sub(EFFORT_SUFFIX, '', tl)
             return dict(vendor='Google', chain=base, node=base, variant=variant(t), in_chain='yes')
         if any(x in tl for x in ['palm','bard','gopher','chinchilla','t5-','glam','mathematician']):
             return dict(vendor='Google', chain='', node='legacy', variant='', in_chain='no')
@@ -431,7 +430,7 @@ def classify(mv, org):
         return dict(vendor='Zhipu', chain='', node='UNROUTED', variant=v, in_chain='no')  # unknown GLM version → flag for review
 
     # ================= META LLAMA =================
-    if 'meta' in ol or 'llama' in tl or 'muse-spark' in tl or 'muse-wonder' in tl:
+    if 'meta' in ol or 'llama' in tl or 'muse-spark' in tl or 'muse-wonder' in tl or 'muse-ember' in tl:
         # muse-spark 1 (2026-04-08) -> 1.1 (2026-07-09) -> 1.2 -> 1.3 ...: one node per
         # version read off the name, each version's effort rungs tied to it
         if 'muse-wonder' in tl:
@@ -441,6 +440,13 @@ def classify(mv, org):
             mo = re.search(r'muse-wonder-(\d+(?:\.\d+)?)', tl)
             return dict(vendor='Meta AI', chain='muse-wonder',
                         node=f'wonder {mo.group(1)}' if mo else 'wonder 1.0',
+                        variant=variant(t), in_chain='yes')
+        if 'muse-ember' in tl:
+            # Muse Ember 1.0 (2026-11-09) -> 1.1 (2026-12-08): a tier of its own, filed as Muse
+            # Wonder is, one node per version read off the name.
+            mo = re.search(r'muse-ember-(\d+(?:\.\d+)?)', tl)
+            return dict(vendor='Meta AI', chain='muse-ember',
+                        node=f'ember {mo.group(1)}' if mo else 'ember 1.0',
                         variant=variant(t), in_chain='yes')
         if 'muse-spark-open' in tl:
             # The open-weights Muse Spark (816B-A42B, 2026-10-15): a release of its own, not a
@@ -478,7 +484,12 @@ def classify(mv, org):
         # Version off the name ('minimax-m2.5' -> M2.5); the former hand list put an
         # unlisted 'M3.1' on M3. Effort rungs are variants of their node, never one
         # 'bare' group: MiniMax-M3, M3_none and M3_xhigh are three test-takers.
+        # A Flash tier (M3.1 Flash, 2026-10-19) is a smaller model beside the main line: a line of
+        # its own, as GLM's (user, 2026-12-22); it stood as the release after M3.
         mo = re.search(r'(?:^|[-_ ])m(\d+(?:\.\d+)?)(?![\d.])', tl)
+        if mo and 'flash' in tl:
+            return dict(vendor='MiniMax', chain='minimax-flash', node=f'flash M{mo.group(1)}',
+                        variant=variant(t), in_chain='yes')
         if mo: return dict(vendor='MiniMax', chain='minimax', node='M'+mo.group(1), variant=variant(t), in_chain='yes')
         return dict(vendor='MiniMax', chain='', node='UNROUTED', variant='bare', in_chain='no')  # unknown MiniMax version → flag
 
@@ -495,6 +506,12 @@ def classify(mv, org):
                         node=f'{mo.group(1)} {mo.group(2)}', variant=v, in_chain='yes')
         if 'magistral' in tl: return dict(vendor='Mistral', chain='', node='magistral', variant='', in_chain='no')
         if 'devstral' in tl: return dict(vendor='Mistral', chain='', node='devstral', variant='', in_chain='no')
+        # Ministral: a line per size, one node per YYMM snapshot, its reasoning model a variant of
+        # the release (user, 2026-12-22: the instruct and reasoning 3B of 2512 were unrelated).
+        mo = re.search(r'ministral-(\d+)b-(\d{4})', tl)
+        if mo:
+            return dict(vendor='Mistral', chain=f'ministral-{mo.group(1)}b',
+                        node=f'{mo.group(1)}B {mo.group(2)}', variant=v, in_chain='yes')
         if 'ministral' in tl: return dict(vendor='Mistral', chain='', node='ministral', variant='', in_chain='no')
         bi = 'instruct' if 'instruct' in tl else 'base'
         mo = re.search(r'mixtral-(8x\d+b)', tl)
@@ -511,9 +528,12 @@ def classify(mv, org):
                 # Any YYMM snapshot (the former list ended at 2508, so 2506, 2603 and
                 # 2604 fell onto the undated 'small-?' / 'medium-?' nodes of 2023-24).
                 mo = re.search(r'(?<!\d)(2[3-9][01]\d)(?!\d)', tl)
-                # A major version named instead of a YYMM snapshot (mistral-large-4-0, 2026-10-06)
-                mv = re.search(rf'{line}-(\d+)-\d+(?:_|$)', tl)
-                node = (f'{line}-{mo.group(1)}' if mo else f'{line}-{mv.group(1)}' if mv
+                # A major version named instead of a YYMM snapshot (mistral-large-4-0, the API
+                # preview of 2026-10-06), and the open-weights release that follows it
+                # (mistral-large-4-0-oss, 2026-10-29): the next node of the line, not its rerun.
+                mv = re.search(rf'{line}-(\d+)-\d+(-oss)?(?:_|$)', tl)
+                node = (f'{line}-{mo.group(1)}' if mo
+                        else f"{line}-{mv.group(1)}{mv.group(2) or ''}" if mv
                         else (f'{line}-2505' if 'medium 3' in tl else f'{line}-?'))
                 return dict(vendor='Mistral', chain=f'mistral-{line}', node=node, variant=v, in_chain='yes')
         if 'mistral-7b' in tl or re.search(r'mistral.*7b|7b.*mistral', tl):
@@ -563,6 +583,25 @@ def classify(mv, org):
                     chain=f'inkling-{size}' if size else 'inkling',
                     node=f'Inkling{gen} {size.capitalize()}' if size else f'Inkling{gen}',
                     variant=v, in_chain='yes')
+
+    # ================= NVIDIA, REFLECTION, TENCENT =================
+    # Lines of one or two releases kept for the variant offsets, as Nova: without a node, each
+    # effort of a release is a test-taker unrelated to the others (user, 2026-12-22). The other
+    # Nemotrons (Super, Nano, Bolt) are other sizes with one run each, left independent.
+    mo = re.match(r'nemotron-(\d+(?:\.\d+)?)-ultra', tl)
+    if mo:
+        return dict(vendor='NVIDIA', chain='nemotron-ultra', node=f'ultra {mo.group(1)}',
+                    variant=variant(t), in_chain='yes')
+    mo = re.match(r'beam-(\d+(?:\.\d+)?)', tl)
+    if mo:
+        return dict(vendor='Reflection', chain='beam', node=f'beam {mo.group(1)}',
+                    variant=variant(t), in_chain='yes')
+    # Hy4: the preview (2026-08-28), then the release (2026-11-04, Epoch's 'hy4-fp8-modal').
+    mo = re.match(r'hy(\d+(?:\.\d+)?)(?![\d.])', tl)
+    if mo:
+        return dict(vendor='Tencent', chain='hy',
+                    node=f'hy{mo.group(1)}' + (' preview' if 'preview' in tl else ''),
+                    variant=variant(t), in_chain='yes')
 
     # long tail of minor vendors not among the chained majors → independent
     v0 = org.split(',')[0] if isinstance(org, str) else 'other'

@@ -103,7 +103,9 @@ def main(trace: Path = TRACE, tag: str = "", out_dir: Path = HERE) -> None:
     rank = np.empty((K, len(AGENTIC_MARKERS)), int)
     for k in range(K):
         order_b = [bench[i] for i in np.argsort(-med_A[:, k])]
-        rank[k] = [order_b.index(m) for m in AGENTIC_MARKERS]
+        # A benchmark split by version (config.SPLIT_BY_VERSION) counts at its best-ranked version.
+        rank[k] = [next(i for i, b in enumerate(order_b) if b == m or b.startswith(f"{m} v"))
+                   for m in AGENTIC_MARKERS]
         print(f"  aligned axis{k + 1} top loadings: {', '.join(order_b[:6])}"
               f" | marker ranks {[int(r) for r in rank[k]]}")
     agentic = int(rank.sum(axis=1).argmin())

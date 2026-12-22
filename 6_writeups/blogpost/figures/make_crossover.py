@@ -88,9 +88,10 @@ def crossovers(trace: Path, cached: bool = False,
     from make_all import END
     from make_trend import forecast
 
-    from multiaxis_eci.analysis import axis_forecast_inputs, crossover_table
-    from multiaxis_eci.data import PROCESSED_FILE
+    from multiaxis_eci.analysis import axis_forecast_inputs, crossover_table, require_one_mode
+    from multiaxis_eci.data import read_view
 
+    require_one_mode(trace, chains)
     idata = FLAGSHIP.open_posterior(keep=["A", "theta", "tau_A"],
                                     thin=FLAGSHIP_THIN, chains=chains, path=trace)
     data, *_ = FLAGSHIP.load_data(idata)
@@ -103,7 +104,7 @@ def crossovers(trace: Path, cached: bool = False,
     if chains is None:
         per_axis = forecast(trace)
     else:
-        raw = pd.read_csv(PROCESSED_FILE)
+        raw = read_view()
         per_axis = {n: axis_forecast_inputs(view.theta, view.names.index(n), data, raw, n,
                                              A_draws=view.A, horizon_date=END)
                     for n in AXES}

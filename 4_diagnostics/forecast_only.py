@@ -31,7 +31,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pandas as pd
 import xarray as xr
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,8 +99,8 @@ def main():
                  f"frame needs the loadings, so use 4_build_dashboard.py --force")
 
     data = fit["spec"].load_data()[0]
-    from multiaxis_eci.data import PROCESSED_FILE, SCORE_COLUMNS
-    raw = pd.read_csv(PROCESSED_FILE)[SCORE_COLUMNS]
+    from multiaxis_eci.data import SCORE_COLUMNS, read_view
+    raw = read_view()[SCORE_COLUMNS]
     view, titles = card_view(fit, data)
     view = reading_view(view, data)       # the reading the card's figures show (config.AXIS_READING)
     figs = forecast_figures(view, data, raw, view.names, view.theta, axis_titles=titles)

@@ -39,10 +39,14 @@ sys.path.insert(0, str(ROOT / "2_model"))
 
 from multiaxis_eci import config  # noqa: E402
 from multiaxis_eci.config import HUMAN_ORDER_MERGED  # noqa: E402
-from multiaxis_eci.data import model_family  # noqa: E402
+from multiaxis_eci.data import (  # noqa: E402
+    by_version,
+    load_excluded_benchmarks,
+    model_family,
+    read_view,
+)
 
 INPUT = Path("0_input")
-CURATED = ROOT / "1_curated"
 LEVELS = ("BLOCK", "DECIDE", "CHECK", "INFO")
 EFFORT_ORDER = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 EFFORT_RE = re.compile(r"_(" + "|".join(EFFORT_ORDER) + r")$")
@@ -92,24 +96,17 @@ def resolve_ref(ref: str | None) -> str:
     return f"{last}~1"
 
 
-def read_at(ref: str, path: Path) -> pd.DataFrame:
+def read_at(ref: str, path: Path, read=pd.read_csv) -> pd.DataFrame:
     out = subprocess.run(["git", "show", f"{ref}:{path.as_posix()}"], cwd=ROOT,
                          capture_output=True, text=True)
     if out.returncode:
         return pd.DataFrame()
-    return pd.read_csv(io.StringIO(out.stdout))
+    return read(io.StringIO(out.stdout))
 
 
-def read_now(path: Path) -> pd.DataFrame:
+def read_now(path: Path, read=pd.read_csv) -> pd.DataFrame:
     p = ROOT / path
-    return pd.read_csv(p) if p.exists() else pd.DataFrame()
-
-
-def curated_names(filename: str) -> set[str]:
-    p = CURATED / filename
-    if not p.exists():
-        return set()
-    return {ln.split("#", 1)[0].strip() for ln in p.read_text().splitlines()} - {""}
+    return read(p) if p.exists() else pd.DataFrame()
 
 
 def norm(name: str) -> str:
@@ -152,8 +149,8 @@ def check_benchmarks(a: Audit, ref: str, scores, scores_ref, bench, bench_ref, h
     for b in gone:
         a.add("CHECK", "benchmark removed", b, "in the previous generation, not in this one: a "
               "retirement or a rename upstream? (a rename needs every curated table renamed too)")
-    excluded = curated_names("excluded_benchmarks.txt")
-    n_items = read_now(Path("1_curated/benchmark_n_items.csv"))
+    excluded = load_excluded_benchmarks()
+    n_items = by_version(read_now(Path("1_curated/benchmark_n_items.csv")))
     have_n = set(n_items.get("benchmark", []))
     old_names = sorted(set(bench_ref.get("name", pd.Series(dtype=str))))
     meta = bench.set_index("name")
@@ -218,7 +215,7 @@ def check_clips(a: Audit, scores, bench, humans):
                    humans.rename(columns={"group": "model_version"})[["benchmark", "model_version", "score"]]])
     s = s.assign(floor=s["benchmark"].map(floors))
     below = s[s["score"] < s["floor"] - 1e-12]
-    clips = read_now(Path("1_curated/benchmark_score_clips.csv"))
+    clips = by_version(read_now(Path("1_curated/benchmark_score_clips.csv")))
     keys = set(zip(clips.get("benchmark", []), clips.get("model_version", [])))
     missing = [(r.benchmark, r.model_version, r.score, r.floor) for r in below.itertuples()
                if (r.benchmark, r.model_version) not in keys]
@@ -387,7 +384,7 @@ def check_placement_judgements(a: Audit, humans):
     titles = {k: ax.get("title") or ax.get("title_en") for k, ax in axes.items()}
     load = pd.read_csv(folder / "mirt_loadings.csv")
     dominant = load.loc[load.groupby("benchmark")["axis_share"].idxmax()].set_index("benchmark")["axis"]
-    judged = read_now(Path("1_curated/human_axis_content.csv"))
+    judged = by_version(read_now(Path("1_curated/human_axis_content.csv")))
     pairs = set(zip(judged.get("axis_title", []), judged.get("benchmark", [])))
     todo = sorted({f"{b} ({titles[dominant[b]]})" for b in humans["benchmark"]
                    if b in dominant.index and titles.get(dominant[b])
@@ -426,10 +423,14 @@ def main():
     args = ap.parse_args()
     REF = resolve_ref(args.ref)
     a = Audit()
-    scores, scores_ref = read_now(INPUT / "all_scores_flat.csv"), read_at(REF, INPUT / "all_scores_flat.csv")
-    bench, bench_ref = read_now(INPUT / "benchmarks.csv"), read_at(REF, INPUT / "benchmarks.csv")
+    # Under the loader's names, each generation split by the versions of its own view.
+    scores = read_now(INPUT / "all_scores_flat.csv", read_view)
+    scores_ref = read_at(REF, INPUT / "all_scores_flat.csv", read_view)
+    bench = by_version(read_now(INPUT / "benchmarks.csv"), "name", scores)
+    bench_ref = by_version(read_at(REF, INPUT / "benchmarks.csv"), "name", scores_ref)
     models, models_ref = read_now(INPUT / "models.csv"), read_at(REF, INPUT / "models.csv")
-    humans, humans_ref = read_now(INPUT / "human_baselines.csv"), read_at(REF, INPUT / "human_baselines.csv")
+    humans = by_version(read_now(INPUT / "human_baselines.csv"), view=scores)
+    humans_ref = by_version(read_at(REF, INPUT / "human_baselines.csv"), view=scores_ref)
     check_provenance(a, args.pipeline)
     new_b = check_benchmarks(a, REF, scores, scores_ref, bench, bench_ref, humans)
     check_clips(a, scores, bench, humans)

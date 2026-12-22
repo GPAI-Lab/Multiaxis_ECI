@@ -573,6 +573,27 @@ def best_mode_chains(trace_path) -> list[int] | None:
     return sorted(best["chains"])
 
 
+def require_one_mode(trace_path, chains) -> None:
+    """Refuse a hand-written chain subset that mixes modes of this trace: chain numbers belong to
+    one fit (the post's "majority" chains 2,4,5,6,7,9 span at least three modes of the 2026-12-02
+    flagship). The modes file's own `selected_chains` and `secondary_chains` pass, as does a trace
+    without a modes file, where nothing is known."""
+    p = Path(trace_path)
+    f = p.parent / f"mirt_modes_{p.stem}.json"
+    if chains is None or not f.exists():
+        return
+    doc = json.loads(f.read_text())
+    if doc.get("trace") != p.name:
+        return
+    asked = set(chains)
+    named = [set(doc[k]["chains"]) for k in ("selected_chains", "secondary_chains") if doc.get(k)]
+    modes = [set(m["chains"]) for m in doc.get("modes", [])]
+    if modes and asked not in named and not any(asked <= m for m in modes):
+        raise SystemExit(f"chains {sorted(asked)} mix several modes of {p.name}: "
+                         f"{[sorted(m) for m in modes]}. Chain numbers do not carry from one fit "
+                         "to another; name the chains of one mode.")
+
+
 def secondary_mode_chains(trace_path) -> list[int] | None:
     """The chains of the secondary mode the figures render beside the primary one: the modes
     file's `secondary_chains` (a mode the user kept for comparison, e.g. one integrated LOO
@@ -897,15 +918,30 @@ def _check_round_trip(spec: FitSpec, trace_path: Path) -> None:
 
 
 def _check_dims(idata, data) -> None:
-    """Trace dims against the loaded scope, on models AND benchmarks."""
-    sizes = idata.posterior.sizes
-    for dim, n, what in (("model", data.n_models, "models"),
-                         ("bench", data.n_benchmarks, "benchmarks")):
-        if dim in sizes and int(sizes[dim]) != n:
+    """Trace dims against the loaded scope, on models AND benchmarks: their sizes, then their
+    names where the trace carries them (a rename or a swap keeps the size and would give a row's
+    draws to another model). A trace without named coordinates is checked on sizes only."""
+    post = idata.posterior
+    for dim, lookup, idx, col, what in (
+            ("model", data.mlookup, "model_idx", "model", "models"),
+            ("bench", data.blookup, "benchmark_idx", "benchmark", "benchmarks")):
+        if dim not in post.sizes:
+            continue
+        names = lookup.sort_values(idx)[col].astype(str).tolist()
+        if int(post.sizes[dim]) != len(names):
             raise RuntimeError(
-                f"trace has {int(sizes[dim])} {what} but this scope has {n} — the "
+                f"trace has {int(post.sizes[dim])} {what} but this scope has {len(names)}: the "
                 "trace was fit on a different data generation and cannot be "
                 "indexed against it.")
+        if dim not in post.coords or post[dim].dtype.kind not in "UOS":
+            continue
+        moved = [(t, n) for t, n in zip(post[dim].values.astype(str).tolist(), names)
+                 if t != n]
+        if moved:
+            raise RuntimeError(
+                f"trace and scope both have {len(names)} {what} but {len(moved)} positions "
+                f"differ (first: {moved[0][0]!r} in the trace, {moved[0][1]!r} in the data): the "
+                "trace was fit on a different data generation and cannot be indexed against it.")
 
 
 def _trace_human_prior(post, field: str, legacy: float) -> float:

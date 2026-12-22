@@ -22,6 +22,7 @@ import pandas as pd  # noqa: E402
 from matplotlib.patheffects import withStroke  # noqa: E402
 
 from multiaxis_eci.analysis.frontier_gap import GROUP_NOUNS, GROUP_PAIRS  # noqa: E402
+from multiaxis_eci.data import _effort_base  # noqa: E402
 from multiaxis_eci.viz.frontier_gap import GAP_START, LAG_Y_MAX, _lag_curve, _today  # noqa: E402
 from multiaxis_eci.viz.i18n import FR_GROUPS  # noqa: E402
 
@@ -76,14 +77,17 @@ TEXTS = {"fr": {"y": Y_LABEL, "scopes": SCOPES_FR, "today": AUJOURDHUI},
                            "private": "Private benchmarks"},
                 "today": "today"}}
 # A few records everyone knows, named beside their dot on all benchmarks, per group: name -> (text,
-# offset in points from the dot, horizontal and vertical alignment). Positions chosen by eye; a
-# group without an entry names none.
+# offset in points from the dot, horizontal and vertical alignment). The key is the record's name
+# stripped of a trailing suffix of `data._EFFORT_SUFFIX_RE`'s vocabulary (`_high`, `_xhigh`,
+# `_16k`, `_web-app`, ...), the record being whichever effort leads its family; a suffix outside
+# that vocabulary stays, so a `_thinking` run is keyed with it (`qwen3-235b-a22b_thinking`).
+# Positions chosen by eye; a group without an entry names none.
 MODELES = {"openness": {"LLaMA-65B": ("LLaMA 65B", (0, 7), "center", "bottom"),
                         "Llama-3.1-405B": ("Llama 3.1 405B", (-6, 0), "right", "center"),
                         "DeepSeek-R1": ("DeepSeek R1", (0, -7), "center", "top"),
                         "kimi-k3": ("Kimi K3", (0, -8), "center", "top")},
            "country": {"DeepSeek-R1": ("DeepSeek R1", (6, 0), "left", "center"),
-                       "kimi-k3": ("Kimi K3", (-6, 0), "right", "center")}}
+                       "kimi-k3": ("Kimi K3", (0, -8), "center", "top")}}
 MARQUE_LOGO = ("GPAI", "Policy Lab")  # top right, after a bracket
 MARQUE_SITE = "gpaipolicylab.org"     # bottom left
 MARQUE_COPYRIGHT = "©"                # bottom right
@@ -156,6 +160,17 @@ def _draw_dots(ax, dots: list[tuple], fig) -> None:
                     ls="none", color=col, mec="white", mew=POINT_MEW * 0.6, zorder=4)
 
 
+def _by_effort_base(lag_df: pd.DataFrame) -> pd.DataFrame:
+    """`lag_df` indexed by `data._effort_base` of its names, one row per base, the first kept.
+
+    Two records can share a base: `_web-app` is one of the effort suffixes, so `grok-4` and
+    `grok-4_web-app` are two families on one key, and `.at` on a repeated index returns a Series
+    the annotation could not read. No published records file holds such a pair today; the first
+    row wins, the earlier release of the two."""
+    df = lag_df.set_index(lag_df["name"].map(_effort_base))
+    return df[~df.index.duplicated(keep="first")]
+
+
 def lag_fig_print(results: dict, scopes: list[str], *, today=None, counts: dict | None = None,
                   smooth_months: float = 6.0, label_scope: str = "all", brand: bool = True,
                   group: str = "openness", lang: str = "fr"):
@@ -222,7 +237,7 @@ def lag_fig_print(results: dict, scopes: list[str], *, today=None, counts: dict 
                         color=col, path_effects=HALO, zorder=6, annotation_clip=False))
 
         # A few well-known records named beside their dot
-        df = results[label_scope].lag_df.set_index("name")
+        df = _by_effort_base(results[label_scope].lag_df)
         for key, (text, (dx, dy), ha, va) in MODELES.get(group, {}).items():
             if key in df.index and np.isfinite(df.at[key, "lag_months_mean"]):
                 ax.annotate(text, (df.at[key, "release_date"], df.at[key, "lag_months_mean"]),

@@ -278,7 +278,7 @@ def forecast_figures(view, data, raw, names, th_fc,
         kind = titles.get(names[k], "").partition(": ")[2]
         predicted = view.reading == "predicted"
         what = "Predicted score" if predicted else "Ability"
-        fitted = " (logit scale)" if predicted else " (fitted scale)"
+        fitted = " (model standard deviations)" if predicted else " (fitted scale)"
         y_label = f"{what}: {kind}" if kind else what
         if placed:
             y_label += fitted

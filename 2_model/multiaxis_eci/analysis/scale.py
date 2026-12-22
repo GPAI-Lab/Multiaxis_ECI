@@ -80,9 +80,10 @@ def rescale_forecast(fc, k: int, affine):
     changes = {"lo": f(fc.lo), "median": f(fc.median), "hi": f(fc.hi),
                "slope": np.asarray(fc.slope) / unit[k],
                "intercept": f(fc.intercept)}
-    for extra in ("slope_early",):
-        if getattr(fc, extra, None) is not None:
-            changes[extra] = np.asarray(getattr(fc, extra)) / unit[k]
+    if getattr(fc, "slope_early", None) is not None:
+        changes["slope_early"] = np.asarray(fc.slope_early) / unit[k]
+    if getattr(fc, "env_E", None) is not None:   # the per-draw envelope, an ability level
+        changes["env_E"] = f(fc.env_E)
     if getattr(fc, "other", None) is not None:
         changes["other"] = rescale_forecast(fc.other, k, affine)
     return dataclasses.replace(fc, **changes)

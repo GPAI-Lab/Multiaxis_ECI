@@ -10,7 +10,7 @@ o3-mini-2025-01-31_medium,0.134,2025-01-31,OpenAI,SimpleQA,,https://github.com/o
 o3-mini-2025-01-31_low,0.130,2025-01-31,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
 o1-2024-12-17_medium,0.426,2024-12-17,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
 o1-preview-2024-09-12,0.424,2024-09-12,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
-o1-mini-2024-09-12_unknown,0.076,2024-09-12,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
+o1-mini-2024-09-12_medium,0.076,2024-09-12,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
 gpt-4.1-2025-04-14,0.416,2025-04-14,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
 gpt-4.1-mini-2025-04-14,0.168,2025-04-14,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions
 gpt-4.1-nano-2025-04-14,0.076,2025-04-14,OpenAI,SimpleQA,,https://github.com/openai/simple-evals/blob/main/README.md,Domain Specific Questions

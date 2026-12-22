@@ -56,7 +56,8 @@ def _frontier_gap_entries() -> tuple[list[tuple[str, str]], list[tuple[str, str]
             (f"Lag today (gap / {ln} slope)", f"Retard aujourd'hui (écart / pente des {lp})"),
             (f"{ft} frontier slope", f"Pente de la frontière des {fp}"),
             (f"{lt} frontier slope", f"Pente de la frontière des {lp}"),
-            (f"first {ln1} above:", f"premier {ls} au-dessus :"),
+            (f"{ln1} that took the frontier to this level:",
+             f"{ls} qui a porté la frontière à ce niveau :"),
         ]
         for g in (fol, lead):
             cap, plural, _ = FR_GROUPS[g]
@@ -79,6 +80,9 @@ FR_TABLE: list[tuple[str, str]] = [
     (" · forecast crossing dates", " · dates de croisement prévues"),
     (" · measured models", " · modèles mesurés"),
     (" · all models", " · tous les modèles"),
+    ("Top releases (best effort) and frontier releases per axis",
+     "Meilleures sorties (meilleur effort) et sorties frontière par axe"),
+    ("Top models and frontier releases per axis", "Meilleurs modèles et sorties frontière par axe"),
     ("Top releases (best effort), frontier releases and human tiers per axis",
      "Meilleures sorties (meilleur effort), sorties frontière et niveaux humains par axe"),
     ("Top models, frontier releases and human tiers per axis",
@@ -204,7 +208,7 @@ FR_TABLE: list[tuple[str, str]] = [
     ("Predicted score: ", "Score prédit : "),
     ("predicted score on the axis's benchmarks", "score prédit sur les benchmarks de l'axe"),
     ("Predicted score", "Score prédit"),
-    ("(logit scale)", "(échelle logit)"),
+    ("(model standard deviations)", "(écarts types des modèles)"),
     ("(fitted scale)", "(échelle ajustée)"),
     # Axis captions, legend entries, small words — last
     ("Release date", "Date de sortie"),

@@ -623,14 +623,20 @@ def _censored_beta_logp(value, a, b, lo, hi):
 
     Elementwise: a value at ``lo`` contributes log F(lo), one at ``hi`` log(1 - F(hi)), the
     rest the density; every term is floored at CENSOR_LOG_FLOOR so an underflowing tail
-    cannot return -inf. Used by build_mirt_model(censor_eps=...).
+    cannot return -inf. The upper tail is read as the lower tail of the mirrored variable,
+    P(Y >= hi) = P(1 - Y <= 1 - hi) with 1 - Y ~ Beta(b, a): 1 - F(hi) loses every digit once
+    F(hi) rounds to 1. Used by build_mirt_model(censor_eps=...).
     """
     import pytensor.tensor as pt
-    dist = pm.Beta.dist(alpha=a, beta=b)
-    log_cdf_lo = pm.logcdf(dist, lo)
-    log_sf_hi = pt.log1mexp(pt.minimum(pm.logcdf(dist, hi), -1e-12))
-    term = pt.switch(pt.le(value, lo), log_cdf_lo,
-                     pt.switch(pt.ge(value, hi), log_sf_hi, pm.logp(dist, value)))
+
+    def log_cdf(p, q, x):
+        cdf = pt.betainc(p, q, x)
+        ok = pt.gt(cdf, 0.0)       # an underflowed 0 would send a NaN gradient back
+        return pt.switch(ok, pt.log(pt.switch(ok, cdf, 1.0)), CENSOR_LOG_FLOOR)
+
+    term = pt.switch(pt.le(value, lo), log_cdf(a, b, lo),
+                     pt.switch(pt.ge(value, hi), log_cdf(b, a, 1.0 - hi),
+                               pm.logp(pm.Beta.dist(alpha=a, beta=b), value)))
     return pt.maximum(term, CENSOR_LOG_FLOOR)
 
 
@@ -1577,6 +1583,10 @@ def build_mirt_model(data: ECIData, K: int,
             # their exact zeros clipped to config.CONTINUOUS_EPS.
             if censor_eps is not None:
                 raise ValueError("binomial_n and censor_eps are not combined")
+            if known_se:
+                raise ValueError("binomial_n and known_se are not combined: the Beta-binomial "
+                                 "carries the sampling of the items, the reported standard errors "
+                                 "would count it twice")
             n_items = np.asarray(binomial_n, dtype=np.float64)
             if n_items.shape != (data.n_obs,):
                 raise ValueError("binomial_n must have one value per observation (NaN = Beta)")

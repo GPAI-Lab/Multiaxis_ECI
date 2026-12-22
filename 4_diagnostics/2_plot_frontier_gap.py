@@ -88,8 +88,13 @@ def fmt(s: dict, signed: bool, digits: int = 1) -> str:
 def benchmarks_by_class() -> dict[str, list[str]]:
     """The benchmarks of the canonical scope per access class, as the fits saw them; `all` is
     the whole scope, the two `open_problems` benchmarks included (they join no class)."""
-    from multiaxis_eci.data import BENCHMARKS_FILE, load_excluded_benchmarks, read_scores
-    table = pd.read_csv(BENCHMARKS_FILE)
+    from multiaxis_eci.data import (
+        BENCHMARKS_FILE,
+        by_version,
+        load_excluded_benchmarks,
+        read_scores,
+    )
+    table = by_version(pd.read_csv(BENCHMARKS_FILE), "name")
     in_scope = set(read_scores()["benchmark"]) - load_excluded_benchmarks()
     out = {"all": sorted(in_scope)}
     for cls in ("public", "semi_private", "private", "open_problems"):

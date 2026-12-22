@@ -46,7 +46,7 @@ from multiaxis_eci.analysis import (  # noqa: E402
     prepare_fit,
     require_axis_titles,
 )
-from multiaxis_eci.data import PROCESSED_FILE  # noqa: E402
+from multiaxis_eci.data import read_view  # noqa: E402
 
 AXES = ["axis1", "axis2", "axis3"]      # Legacy QA is out of the forecast scope
 HDI = 0.8                               # every interval on both forecast figures
@@ -75,7 +75,7 @@ def load_flagship():
     missing = [a for a in AXES if a not in view.names]
     if missing:
         raise SystemExit(f"axes {missing} not in the fit: {view.names}")
-    return view, data, pd.read_csv(PROCESSED_FILE)
+    return view, data, read_view()
 
 
 def compute(view, data, raw) -> dict:

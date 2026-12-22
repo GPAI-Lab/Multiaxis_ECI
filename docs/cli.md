@@ -31,7 +31,7 @@ unmarked to both.
 |---|---|
 | `--K N` | `[expl]` latent dimension. Default 4 |
 | `--loading-prior {normal,signed,pt1,bifactor}` | `[expl]` default `normal`, non-negative. `signed` allows a contrast axis and is rotation-invariant; `pt1` is `normal` under product-to-one loadings per axis (Epoch's identification); `bifactor` is a dense general column plus horseshoe specifics, `--K >= 2` |
-| `--link {linear,loglog}` | `[expl]` `linear` is the 2PL; `loglog` is a disjunctive best-axis family |
+| `--link {linear,loglog,semicomp,noncomp,semicomp0}` | `[expl]` default `linear`, the 2PL; `loglog` is a disjunctive best-axis family; the softmin links are the conjunctive family (`docs/model_math.md`): `semicomp` learns beta with a per-axis offset on theta, `semicomp0` the same without the offset, `noncomp` fixes beta at `config.NONCOMP_BETA` |
 | `--human-prior` | order human tiers by `multiaxis_eci.config.HUMAN_ORDER`, a tree partial order leaving the High School branch incomparable with the adult spine. A sensitivity variant of `--human-merge`, not an alternative to it. Also accepted by `--preset canonical`, which then writes to `canonical_humanprior/` under the data generation's folder |
 | `--human-merge` | instead use `multiaxis_eci.config.HUMAN_ORDER_MERGED`, which merges the High School branch into the adult spine via a max over parents. **The order every analysis passes** (decision 2026-09-14); left out of the defaults so that a fit never imposes a human order without saying so in its folder name. Also accepted by `--preset canonical` (`canonical_humanmerge/`) |
 | `--lineage-prior` | `[expl]` soft vendor release-chain prior: each release's mean step over its predecessor is positive, but a node can regress |
@@ -55,7 +55,7 @@ unmarked to both.
 |---|---|
 | `--apply-exclusions` | `[expl]` apply `excluded_benchmarks.txt`, i.e. fit the canonical scope |
 | `--include-all-benchmarks` | `[canon]` the mirror: keep the curated-excluded benchmarks |
-| `--drop-benchmarks A,B` | `[expl]` drop the named benchmarks (comma-separated, exact names) for a sensitivity run |
+| `--drop-benchmarks A,B` | `[expl]` drop the named benchmarks (comma-separated, exact names) for a sensitivity run; `ProofBench` names both versions once the data splits it (`config.SPLIT_BY_VERSION`) |
 | `--access CLASS` | `[canon]` keep one access class of benchmarks only (the `access` column of `0_input/benchmarks.csv`): `public`, `semi_private`, `private`, or `nonpublic` for everything but public; results go to `canonical_<CLASS>/`. The ECI anchors must keep observations in the class (checked before sampling) |
 | `--open-only` / `--closed-only` | `[canon]` aliases of `--access public` / `--access nonpublic` |
 | `--simpleqa-original` | `[expl]` append OpenAI's original SimpleQA (`1_curated/simpleqa_original/`) as a column separate from SimpleQA Verified (different set and grader); adds 2023-2024 era rows |
@@ -63,7 +63,7 @@ unmarked to both.
 | `--humans` | `[expl]` fit the human tiers with the models; emits `_humans`. The K-axis fits leave them out by default since 2026-10-21 and place them afterwards, axis by axis (`5_place_humans.py`); `--human-merge` / `--human-prior` put them in under an order, and their token says so. Folders of 2026-10-07 to 2026-10-21 marked the models-only fits `_nohumans`, which still parses |
 | `--no-sg` | `[expl]` drop the Skilled Generalist tier's observations. The tier keeps its slot in the human-order prior, so its theta becomes prior-only |
 | `--drop-zero-scores` | `[canon]` drop `score == 0` observations. Diagnostic: tells whether the zero rows drive bad NUTS geometry |
-| `--eci-data-only` | `[canon]` fit `1_curated/eci_data.csv`, the original reference ECI dataset, instead of the pipeline's score view |
+| `--eci-data-only` | `[canon]` fit `1_curated/eci_data.csv`, the original reference ECI dataset, instead of the pipeline's score view, with the Beta density (its normalised scores are not shares of N items) |
 
 **Likelihood**
 
@@ -74,9 +74,9 @@ unmarked to both.
 | `--no-ceiling` | fix every ceiling at 1 instead of the default (K-axis fits since 2026-10-21, the canonical index since 2026-12-15), which estimates a per-benchmark upper asymptote d_b = 1 - e_b, the absolute gap e_b (share of items a perfect model fails: wrong keys, ambiguous items) drawn from benchmark-forecasting's population, Beta(1.155, 22.07) since 2026-12-18 (0.25 * Beta(1.43, 4.67), capped at 0.25, until 2026-12-15, then Beta(1.99, 31.9)); every fit warns when that prior is no longer benchmark-forecasting's latest main fit (`python -m multiaxis_eci.mbf_prior` prints the values to paste into config); benchmarks with a ceiling in the pipeline keep it, and no ceiling sits below the best performance observed on its benchmark, a model score or a human baseline (fitted or not): the gap's Beta is truncated to e_b <= 1 - best, and d_b = 1 where someone scored 1.0 (benchmark-forecasting's `L_floor_observed`, under which the prior was estimated; `data.load_observed_best`). Grading noise, not walls. Emits `_noceiling`; legacy folders tagged `_ceilnoise` read back as the default |
 | `--keep-isolated-families` | keep the model families (base model + snapshot, all efforts and variants together) seen on a single benchmark in the fit's scope; dropped by default since 2026-09-08 because they carry no cross-benchmark information and the 2020-2022 tail of them fed a second posterior mode. Both modes; emits `_keepiso` |
 | `--censor-bounds` | censored Beta likelihood at the score bounds: a reported 0 (or 1) is the event y ≤ eps_b (y ≥ 1 − eps_b), eps_b = 1 / (2 N_b) from `1_curated/benchmark_n_items.csv` (half an item), instead of a density at a clipped 0.001. Both modes; emits `_censor` |
-| `--no-release-nodes` | canonical only: every run a free test-taker. By default a release's effort variants share one level, as in the K-axis fit's lineage prior but without the links between releases (the lineage map's nodes, one base per node in the ZeroSumNormal, variant offsets with `lin_offset_sd`); a variant scored on one benchmark only (a CritPt score per effort) then sits near its release. Emits `_noreleases` |
+| `--no-release-nodes` | `[canon]` every run a free test-taker. By default a release's effort variants share one level, as in the K-axis fit's lineage prior but without the links between releases (the lineage map's nodes, one base per node in the ZeroSumNormal, variant offsets with `lin_offset_sd`); a variant scored on one benchmark only (a CritPt score per effort) then sits near its release. Emits `_noreleases` |
 | `--beta-likelihood` | the Beta density on every benchmark, the likelihood before 2026-10-01, instead of the default Beta-binomial on the benchmarks whose score is a share of N items (`1_curated/benchmark_n_items.csv`, `scoring` = `items`). Both modes; emits `_betalik`. `--censor-bounds` implies it |
-| `--known-se` | `[expl]` split the Beta noise: fixed per-cell instrument precision from the reported harness stderr (`n_eff = p(1-p)/se^2`), so `sigma_b` becomes excess-only. Cells without stderr are unchanged |
+| `--known-se` | `[expl]` split the Beta noise: fixed per-cell instrument precision from the reported harness stderr (`n_eff = p(1-p)/se^2`), so `sigma_b` becomes excess-only. Cells without stderr are unchanged. Needs `--beta-likelihood` (or `--censor-bounds`): the default Beta-binomial already carries the sampling of the items |
 
 **Run control and output**
 
@@ -86,7 +86,7 @@ unmarked to both.
 | `--skip-sampling` | `[canon]` reuse that folder's `trace.nc`. Must match the current data shape |
 | `--raw-c` | `[canon]` report raw C instead of anchored ECI-H |
 | `--anchors LOW,HIGH` | `[canon]` the two anchor models (130 and 150) instead of `config.ANCHOR_LOW` / `ANCHOR_HIGH`, for an `--access` fit in which an anchor has no score left (private: Claude 3.5 Sonnet, whose two private scores were visual benchmarks). The folder name does not change; the frontier-gap analysis links class fits onto the all-benchmarks scale and does not read them |
-| `--skip-baseline` / `--refit-baseline` | `[expl]` skip or force the K=1 baseline fit |
+| `--skip-baseline` / `--refit-baseline` | `[expl]` skip or force the K=1 baseline fit (a `--K 1` fit has none) |
 | `--plots` | `[expl]` render the fit's figures in-process |
 
 ## Where a fit's output goes
@@ -138,13 +138,14 @@ python 4_diagnostics/2_plot_frontier_gap.py
 --preset canonical --access CLASS`), and compares the two groups' frontiers in
 ECI-H. The all-benchmarks scope reads ECI-H off the anchors; a class scope is linked
 onto the all-benchmarks fit through its closed OpenAI, Anthropic and Google models
-(`--link-reference DIR`, by default the class folder without its class). Per open record,
-the months since the first closed model at or above it, per posterior draw; a level the
+(`--link-reference DIR`, by default the class folder without its class; refused when its chance
+floors or estimated ceilings are not the class fit's). Per open record,
+the months since the first date the closed second-best stood at or above it, per posterior draw; a level the
 class's closed field already exceeded when first measured is read off the all-benchmarks
 closed frontier, and in the all-benchmarks scope, where nothing precedes it, dated back
 (a record that needs this in more than two thirds of the draws is left out:
 `analysis.frontier_gap.MAX_DATED_BACK_FRAC`). In a class, an open record counts only
-within `RECORD_FRONTIER_TOL` (5) ECI-H of the open record of its date on all benchmarks.
+within `RECORD_FRONTIER_TOL` (4) ECI-H of the open record of its date on all benchmarks.
 `--frontier-k` (default `FRONTIER_K`, 2) reads the running top-k of both groups against each
 other: the open points are the records and their runners-up, each read against the first date
 the closed second-best stood at or above it, and the trend lines run through those points
@@ -153,11 +154,13 @@ points and narrows every interval by a quarter, user decision 2026-10-20). A rec
 `--record-min-obs` scores (default `RECORD_MIN_OBS`, 2, the candidate rule;
 3 drops the two-score lucky medians but empties the private scope, and the same rule has to
 hold on every scope for them to compare).
-Closed candidates whose posterior SD exceeds `LEADER_SD_CAP` (6 ECI-H: two-score releases
+Both frontiers count one effort per release and one release per organization and day, per draw as in
+the records, so a release is never its own runner-up (2026-12-22).
+Closed candidates whose posterior SD exceeds `LEADER_SD_CAP` (4.8 ECI-H: two-score releases
 of 2019-2023) date no crossing; each record's lag is reported as its posterior mean (the
 dot) and median. The same lag is also read as a function of calendar time, every month,
-from the two per-draw frontiers (`lag_function`: the open frontier of the month against
-the first closed model at or above it; a sawtooth whose minima are the record lags), and
+from the two per-draw frontiers (`lag_function`: the open second-best of the month against
+the first date the closed second-best stood at or above it; a sawtooth whose minima are the record lags), and
 its twelve-month trailing mean is a row of the table (`lag_12m_mean`, the lag on an average
 day of the past year: larger than the mean of the record lags when records are sparse).
 The curve of the months-behind figures is the 6-month Gaussian kernel through the per-draw

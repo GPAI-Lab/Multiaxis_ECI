@@ -49,6 +49,7 @@ from multiaxis_eci.analysis.fitspec import (
     FitSpec,
     best_mode_chains,
     open_flagship,
+    require_one_mode,
     secondary_frame_dir,
     secondary_mode_chains,
     spec_json,
@@ -171,5 +172,5 @@ __all__ = [
     "FitView", "prepare_fit",
     "axis_scores", "has_predicted_reading", "predicted_view", "reading_view", "value_label",
     "FitSpec", "spec_json", "FLAGSHIP", "FLAGSHIP_CHAINS", "JOINT_FIT",
-    "FLAGSHIP_THIN", "FLAGSHIP_TRACE", "open_flagship", "best_mode_chains", "secondary_frame_dir", "secondary_mode_chains",
+    "FLAGSHIP_THIN", "FLAGSHIP_TRACE", "open_flagship", "best_mode_chains", "require_one_mode", "secondary_frame_dir", "secondary_mode_chains",
 ]

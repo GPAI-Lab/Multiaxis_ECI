@@ -101,16 +101,26 @@ def _same_spec(a, b) -> bool:
         return False
 
 
+def _chain_origins(posterior) -> list:
+    """Where each chain of a trace was started: `mirt_chain_origins` on a merged trace, else the
+    run's own `mirt_init_from` for all of them, None for a random start."""
+    if "mirt_chain_origins" in posterior.attrs:
+        return json.loads(posterior.attrs["mirt_chain_origins"])
+    return [posterior.attrs.get("mirt_init_from")] * posterior.sizes["chain"]
+
+
 def merge_chains(earlier, later):
     """`earlier`'s chains followed by `later`'s, as one trace: how chains are added to a fit.
 
     Both must be the same fit (the same `mirt_spec` as parsed, `_same_spec`, the same data fingerprint, same draws per chain and the same save
     thinning, every other dimension equal); `later`'s chains are renumbered after `earlier`'s.
-    Only the groups both traces carry are kept, with `earlier`'s attributes. Raises ValueError
-    when the two cannot be one fit.
+    Only the groups both traces carry are kept, with `earlier`'s attributes, except the start of
+    the chains: `mirt_init_from` holds for one run, so it gives way to `mirt_chain_origins`, one
+    entry per chain (None: a random start). Chains started inside a mode say nothing of how often
+    random starts reach it. Raises ValueError when the two cannot be one fit.
     """
     pa, pb = earlier.posterior.attrs, later.posterior.attrs
-    for key in ("mirt_spec", "mirt_save_thin", "mirt_data_fingerprint"):
+    for key in ("mirt_spec", "mirt_save_thin", "mirt_data_fingerprint", "mirt_ceiling_prior"):
         if pa.get(key) != pb.get(key) and not (key == "mirt_spec" and _same_spec(pa.get(key), pb.get(key))):
             raise ValueError(f"merge_chains: {key} differs ({pa.get(key)!r} vs {pb.get(key)!r})")
     if earlier.posterior.sizes["draw"] != later.posterior.sizes["draw"]:
@@ -131,6 +141,11 @@ def merge_chains(earlier, later):
         common = [v for v in a.data_vars if v in b.data_vars]
         merged = xr.concat([a[common], b[common]], dim="chain", join="exact")
         merged.attrs = dict(a.attrs)
+        if name == "posterior":
+            origins = _chain_origins(earlier.posterior) + _chain_origins(later.posterior)
+            merged.attrs.pop("mirt_init_from", None)
+            if any(origins):
+                merged.attrs["mirt_chain_origins"] = json.dumps(origins)
         groups[name] = merged
     return az.InferenceData(**groups)
 

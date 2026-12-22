@@ -8,10 +8,16 @@ catalogue counts as top-line are read off the recent records only. The file list
 release: base model plus snapshot, a pro mode or access tier apart, `data.model_product`), so every reasoning effort of a SOTA
 release is shown; the canonical fit's SOTA table keeps the best effort of each.
 Read off the canonical K=1 fit of the current data generation (`all_models_eci.csv`,
-`timeline.csv`): no separate sampling. The list drives the timelines, the frontier gap's
-record candidates and the SOTA table; it decides nothing about what a fit sees, so reading it
-off the canonical fit is not circular. Candidates need MIN_OBS observations, Epoch's rule for a
-record-setter and the repository's low-observation threshold (user decisions 2026-09-09).
+`timeline.csv`): no separate sampling. The list drives the canonical fit's SOTA table
+(`analysis.stats.sota_stats_df`), which `3_fit/fit.py --eci-data-only` overrides with the
+reference dataset's own family names; it no longer drives the timelines or the frontier gap's
+record candidates (`analysis.timelines.candidate_mask` has had no SOTA exemption since
+2026-09-11, and `analysis.frontier_gap` never reads the list). Elsewhere `data.is_sota` is read
+only by the legacy forecast bases (`fit_basis="frontier"` / `"informed"`, which the canonical
+`FORECAST_KW` does not use) and by `4_diagnostics/audit_lower_bounds.py`. It decides nothing
+about what a fit sees, so reading it off the canonical fit is not circular. Candidates need
+MIN_OBS observations, Epoch's rule for a record-setter and the repository's low-observation
+threshold (user decisions 2026-09-09).
 
   python 1_curated/1_compute_sota.py [--results-dir DIR]
 """
@@ -37,9 +43,20 @@ OUT = ROOT / "1_curated" / "sota_families.txt"
 
 
 def frontier_records(d: pd.DataFrame, since: pd.Timestamp) -> list[str]:
-    """Running-max record-setters of median ECI by release date, kept when released after `since`."""
+    """Running-max record-setters of median ECI by release date, kept when released after `since`.
+
+    A running maximum only ever moves to the best model of a day, so the rule to compare it with
+    is the `frontier_k == 1` branch of `analysis.frontier_gap.build_group_frontier` (`pool =
+    per_day`, the best release of the day whatever the organisation): a weaker model released the
+    same day was never ahead. At the project default FRONTIER_K = 2 that branch is not live and
+    the frontier keeps one release per organisation and day instead (`pool = best`), a same-day
+    runner-up being exactly what a running second-best tracks. Hence the one disagreement,
+    `gpt-5.3-codex`: on 2026-02-05 `claude-opus-4-6_high` (median ECI-H 158.7) stands above
+    `gpt-5.3-codex_xhigh` (157.4) across organisations, so the top-2 frontier keeps the latter as
+    the day's runner-up and a running maximum never does."""
     run, out = -np.inf, []
-    for _, r in d.sort_values(["release_date", "mean"]).iterrows():
+    best_of_day = d.sort_values("mean", ascending=False, kind="stable").drop_duplicates("release_date")
+    for _, r in best_of_day.sort_values("release_date").iterrows():
         if r["mean"] > run + 1e-9:
             run = r["mean"]
             if r["release_date"] >= since:

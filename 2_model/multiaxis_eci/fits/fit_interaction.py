@@ -2,7 +2,7 @@
 and write its artefacts. Driver for models/mirt_interaction.py.
 
 Default loadings are signed and free, identified by three PLT founders (one per
-axis): ARC-AGI-2 -> reasoning, MMLU -> knowledge, OS World (Screenshot) -> agentic.
+axis): ARC-AGI-2 -> reasoning, MMLU -> knowledge, MirrorCode -> agentic.
 --loading-prior normal switches to non-negative HalfNormal loadings with no
 founders (non-negativity pins the frame). --floors applies the fixed-c 3PL link
 (chance floors from the view's lower_bound column, scores clipped up to
@@ -77,7 +77,11 @@ RESULTS_DIR = _RESULTS_ROOT / "mirt_interaction"
 FIGURES_DIR = RESULTS_DIR / FIGURES_DIRNAME
 
 AXES = ["Reasoning", "Knowledge", "Agentic"]
-PLT_FOUNDERS = ["ARC-AGI-2", "MMLU", "OS World (Screenshot)"]   # one per axis, in order
+# One per axis, in order. The agentic founder was "OS World (Screenshot)", a pre-pipeline name
+# the synced data never carried, and OSWorld left the data on 2026-12-15: MirrorCode takes its
+# place for the reason given in fits/fit_sparse.py (the purest agentic benchmark left on the
+# flagship's loadings, 0.90 of its loading variance on the agentic axis against OSWorld's 0.94).
+PLT_FOUNDERS = ["ARC-AGI-2", "MMLU", "MirrorCode"]
 
 
 

@@ -459,7 +459,8 @@ def lag_fig(results: dict, scopes: list[str], *, style: FigureStyle = DASHBOARD,
                 customdata=np.column_stack([(sub[f"frac_{key}"] * 100).round() if key else np.zeros(len(sub)),
                                             sub["first_leader_above"] if "first_leader_above" in sub else [""] * len(sub)]),
                 hovertemplate="%{text}<br>%{x|%Y-%m-%d}: " + hover
-                              + f"<br>first {leader_one} above: %{{customdata[1]}}<extra>" + name + "</extra>"))
+                              + f"<br>{leader_one} that took the frontier to this level: "
+                              + "%{customdata[1]}<extra>" + name + "</extra>"))
 
         points(df[~cens & ~back], "circle", "%{y:.1f} months behind", "")
         # Backcast records: the closed frontier already exceeded them on its first measured day;

@@ -57,7 +57,7 @@ from multiaxis_eci.analysis.stats import (  # noqa: E402
     eci_transform,
 )
 from multiaxis_eci.analysis.timelines import candidate_mask  # noqa: E402
-from multiaxis_eci.data import PROCESSED_FILE, access_scope_drop_list, load_eci_data  # noqa: E402
+from multiaxis_eci.data import access_scope_drop_list, load_eci_data, read_view  # noqa: E402
 from multiaxis_eci.persistence import load_trace  # noqa: E402
 from multiaxis_eci.viz.core import save_fig  # noqa: E402
 from multiaxis_eci.viz.frontier_gap import SCOPE_TITLES, frontier_panels_fig, lag_fig  # noqa: E402
@@ -107,6 +107,37 @@ def load_matched(trace_path: Path, scope: str, allow_stale: bool, *, fit_humans:
         is_sota=(data.is_sota[rows] if data.is_sota is not None else np.zeros(len(common), bool)),
         is_low_obs=data.is_low_obs[rows], n_obs_per_model=data.n_obs_per_model[rows])
     return mini, theta0
+
+
+def trace_bounds(trace_path: Path) -> tuple[bool, bool]:
+    """(chance floors, estimated ceilings) a canonical trace was sampled with, read off its
+    posterior: the `mirt_floor_c` attr and the `ceiling_d` draws, both absent before 2026-12-15
+    and under --no-floors / --no-ceiling."""
+    import xarray as xr
+    with xr.open_dataset(trace_path, group="posterior") as post:
+        return "mirt_floor_c" in post.attrs, "ceiling_d" in post
+
+
+def check_reference(trace_path: Path, ref_dir: Path) -> None:
+    """Stop when the all-benchmarks fit a class is linked onto is missing a file the link reads,
+    or was sampled with other bounds than the class fit: a floor or a ceiling moves the abilities
+    near it, so the linked lags would mix the model change with the benchmark class."""
+    refit = "python 3_fit/fit.py --preset canonical --human-merge [--access CLASS]"
+    for name in ("trace.nc", "all_models_eci.csv"):
+        if not (ref_dir / name).exists():
+            raise SystemExit(f"--link-reference: {ref_dir} has no {name}. {refit} writes both "
+                             "(--skip-sampling rebuilds the tables from a trace already there); "
+                             "or name another all-benchmarks fit with --link-reference")
+    mine, ref = trace_bounds(trace_path), trace_bounds(ref_dir / "trace.nc")
+    if mine != ref:
+        def said(b):
+            return (f"{'with' if b[0] else 'without'} chance floors, "
+                    f"{'with' if b[1] else 'without'} estimated ceilings")
+        raise SystemExit(f"{trace_path.parent.name} was fitted {said(mine)}, and {ref_dir.name}, "
+                         f"the fit it is linked onto, {said(ref)}: their ECI-H do not compare. "
+                         "Name an all-benchmarks fit with the class's bounds with "
+                         f"--link-reference, or refit the class ({refit}, with --no-floors "
+                         "--no-ceiling for a fit without bounds)")
 
 
 def reference_frontiers(ref_dir: Path, args, model_dates: pd.Series, n_draws: int = 4000):
@@ -174,7 +205,8 @@ def main():
                     help="class scopes: folder of the all-benchmarks fit whose ECI-H the class is "
                          "linked onto through its closed OpenAI, Anthropic and Google models (default: the class folder with "
                          "'_<class>' removed from its name, e.g. canonical_private_humanmerge -> "
-                         "canonical_humanmerge)")
+                         "canonical_humanmerge). Refused when its chance floors or estimated "
+                         "ceilings are not the class fit's")
     ap.add_argument("--today", default=None, help="pin the 'today' of the gap and the figures")
     ap.add_argument("--out-dir", default=None,
                     help="where the tables, draws and figures land (default: the data "
@@ -185,6 +217,10 @@ def main():
     folder, caption = SCOPES[args.access]
     results_dir = Path(args.results_dir) if args.results_dir else config.RESULTS_DIR / folder
     trace_path = results_dir / "trace.nc"
+    if args.access != "all":
+        ref_dir = (Path(args.link_reference) if args.link_reference
+                   else results_dir.with_name(results_dir.name.replace(f"_{args.access}", "", 1)))
+        check_reference(trace_path, ref_dir)
     print(f"Loading {trace_path} ...", flush=True)
     mini, theta0 = load_matched(trace_path, args.access, args.allow_stale,
                                 fit_humans=not args.no_humans,
@@ -192,7 +228,7 @@ def main():
     print(f"  {mini.n_models} models ({int(mini.is_human.sum())} human tiers, "
           f"{int(mini.is_sota.sum())} SOTA members), {theta0.shape[0]} draws")
 
-    model_dates, _ = _release_dates(pd.read_csv(PROCESSED_FILE))
+    model_dates, _ = _release_dates(read_view())
     # The repository's candidate rule (dated, not a human tier, evaluated on the axis), plus the
     # K=1 reading of "one full unit of evidence": at least --min-obs scores in the scope.
     keep = candidate_mask(theta0[:, :, None], 0, mini, model_dates)
@@ -202,8 +238,6 @@ def main():
         transform = eci_transform(theta0, mini)
         a, b = transform.a, transform.b
     else:
-        ref_dir = (Path(args.link_reference) if args.link_reference
-                   else results_dir.with_name(results_dir.name.replace(f"_{args.access}", "", 1)))
         reference = pd.read_csv(ref_dir / "all_models_eci.csv").set_index("name")["mean"]
         names = mini.mlookup.sort_values("model_idx")["model"].tolist()
         members = linking_members(names, keep, mini.n_obs_per_model, args.group)

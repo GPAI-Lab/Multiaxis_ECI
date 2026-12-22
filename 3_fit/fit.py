@@ -63,7 +63,6 @@ from multiaxis_eci.analysis import (
 from multiaxis_eci.config import DEFAULT_PIN_OFFSET, SAMPLE_KW
 from multiaxis_eci.data import (
     ACCESS_SCOPES,
-    PROCESSED_FILE,
     REFERENCE_ECI_FILE,
     access_scope_drop_list,
     clip_scores_to_floors,
@@ -74,6 +73,7 @@ from multiaxis_eci.data import (
     load_boundary_eps,
     load_eci_data,
     load_observed_best,
+    read_view,
     release_time_covariate,
 )
 from multiaxis_eci.lineage import build_lineage_structure
@@ -387,6 +387,9 @@ def run_canonical(args) -> None:
     # the pipeline records one. Epoch's reference table is already normalised: no bounds on it.
     use_floors = args.floors and not args.eci_data_only
     use_ceiling = args.ceiling_noise and not args.eci_data_only
+    # Nor are its normalised scores shares of N items: k = score * N would count successes that
+    # never happened, so that table keeps the Beta density.
+    args.beta_binomial = args.beta_binomial and not args.eci_data_only
     # The ordered-human prior is a MODEL choice on top of the scope, so it gets
     # its own folder suffix: canonical/ stays the plain index.
     human_order = (config.HUMAN_ORDER_MERGED if args.human_merge
@@ -411,7 +414,7 @@ def run_canonical(args) -> None:
         scope_tag += "_noceiling"
     if args.censor_bounds:
         scope_tag += "_censor"
-    elif not args.beta_binomial:
+    elif not args.beta_binomial and not args.eci_data_only:
         scope_tag += "_betalik"
     if not args.release_nodes:
         scope_tag += "_noreleases"
@@ -487,8 +490,8 @@ def run_canonical(args) -> None:
         print("   ceilings (default; --no-ceiling opts out): estimated per benchmark, "
               "pinned where the pipeline records one", flush=True)
     if args.eci_data_only:
-        print("   --eci-data-only: no floors or ceilings, the reference table being "
-              "normalised already", flush=True)
+        print("   --eci-data-only: no floors or ceilings and a Beta likelihood, the reference "
+              "table being normalised already", flush=True)
 
     if access:
         # Sampling costs hours; catch a missing anchor here rather than in
@@ -561,6 +564,8 @@ def run_canonical(args) -> None:
         trace.posterior.attrs["mirt_release_nodes"] = json.dumps(releases is not None)
         trace.posterior.attrs["mirt_effort_means"] = json.dumps(bool(args.effort_means))
         trace.posterior.attrs["mirt_ceiling_noise"] = json.dumps(bool(use_ceiling))
+        if use_ceiling:
+            trace.posterior.attrs["mirt_ceiling_prior"] = json.dumps(config.PRIOR_CEILING_GAP)
         if floor_c is not None:
             trace.posterior.attrs["mirt_floor_c"] = json.dumps(floor_c.tolist())
         if args.censor_bounds:
@@ -597,7 +602,7 @@ def run_canonical(args) -> None:
                     .rename(columns={"model": "model_version"}))
         raw_df["release_date"] = raw_df["model_version"].map(config.REFERENCE_ECI_DATES)
     else:
-        raw_df = pd.read_csv(PROCESSED_FILE)
+        raw_df = read_view()
     sota = sota_stats_df(trace, data, raw_df)
     save_df(sota, results_dir / "sota.csv")
     print(sota[["model", "release_date", "C_mean", "ECI_mean"]].to_string(index=False))
@@ -816,6 +821,37 @@ def nutpie_starts_at(point: dict[str, np.ndarray]):
         nutpie.compile_pymc_model = original
 
 
+def refuse_ignored_flags(args, parser) -> None:
+    """Stop on an option that only acts with another one when that one is missing, and on two
+    options that do not combine. `FitSpec` drops the first kind from the tag (an old trace's
+    attrs may carry them), so the fit would run without the option and write into the folder of
+    the fit without it: `--axis-pin` alone would write over the flagship's trace."""
+    for flag, given, needs, present in (
+            ("--share-conc", args.share_conc is not None, "--simple-structure", args.simple_structure),
+            ("--axis-pin", args.axis_pin is not None, "--simple-structure", args.simple_structure),
+            ("--pin-offset", args.pin_offset is not None, "--axis-pin", args.axis_pin is not None),
+            ("--init-chain", args.init_chain is not None, "--init-from", args.init_from is not None),
+            ("--init-draw", args.init_draw != parser.get_default("init_draw"), "--init-from",
+             args.init_from is not None)):
+        if given and not present:
+            parser.error(f"{flag} does nothing without {needs}: add {needs} or drop {flag}")
+    if args.known_se and args.beta_binomial and not args.censor_bounds:
+        parser.error("--known-se needs --beta-likelihood (or --censor-bounds): the default "
+                     "Beta-binomial already carries the sampling of the items, which the "
+                     "reported standard errors would count a second time")
+
+
+def freeze_fit_tables(results_dir: Path, *, lineage: bool) -> None:
+    """Copy the curated tables a fit is sampled with beside its trace: the item counts
+    (`data.FITTED_N_ITEMS_NAME`) and, with a lineage prior, the reviewed map
+    (`lineage.FITTED_MAP_NAME`)."""
+    from multiaxis_eci.data import FITTED_N_ITEMS_NAME, N_ITEMS_FILE
+    from multiaxis_eci.lineage import FITTED_MAP_NAME, LINEAGE_MAP
+    shutil.copyfile(N_ITEMS_FILE, results_dir / FITTED_N_ITEMS_NAME)
+    if lineage:
+        shutil.copyfile(LINEAGE_MAP, results_dir / FITTED_MAP_NAME)
+
+
 def run_exploration(args, parser) -> None:
     # The spec owns the fit's identity: its tag, its folders, its trace name and
     # the data scope it is fit on. Nothing here re-derives any of those.
@@ -825,13 +861,6 @@ def run_exploration(args, parser) -> None:
     results_dir.mkdir(parents=True, exist_ok=True)
     if spec.tag:
         print(f"  per-config folder: {results_dir}", flush=True)
-    # the item table this fit is sampled with, frozen beside its trace (data.FITTED_N_ITEMS_NAME)
-    # before anything reads it: a later edit of the curated table must not change the likelihood
-    # a rebuild scores this trace with (FitSpec.binomial_n)
-    import shutil
-
-    from multiaxis_eci.data import FITTED_N_ITEMS_NAME, N_ITEMS_FILE
-    shutil.copyfile(N_ITEMS_FILE, results_dir / FITTED_N_ITEMS_NAME)
 
     sample_kw = {
         **SAMPLE_KW,
@@ -876,12 +905,6 @@ def run_exploration(args, parser) -> None:
         print(f"  --lineage-prior ({kind}): {lineage.n_chains} chains / "
               f"{lineage.n_nodes} nodes / {len(lineage.row_idx)} chained models",
               flush=True)
-        # the map this fit is sampled with, frozen beside its trace (lineage.FITTED_MAP_NAME):
-        # a later edit of the reviewed map must not re-index the lineage draws of a rebuild
-        import shutil
-
-        from multiaxis_eci.lineage import FITTED_MAP_NAME, LINEAGE_MAP
-        shutil.copyfile(LINEAGE_MAP, results_dir / FITTED_MAP_NAME)
 
     # Time covariate needs the lineage structure (chained rows take their chain
     # founder's date), so it is built after it and works with lineage=None too.
@@ -956,22 +979,29 @@ def run_exploration(args, parser) -> None:
         attrs["mirt_keep_isolated"] = json.dumps(True)
     attrs["mirt_beta_binomial"] = json.dumps(spec.beta_binomial)
     censor_eps = load_boundary_eps(data) if args.censor_bounds else None
-    binomial_n = spec.binomial_n(data)
+    # From the current table: `spec.binomial_n` would read the copy frozen beside the trace this
+    # run is about to replace.
+    binomial_n = load_binomial_n(data) if spec.beta_binomial else None
     ceilings = ((load_benchmark_ceilings(data), load_observed_best(data)) if spec.ceiling_noise
                 else None)
     fingerprint = data_fingerprint(data, floor_c, binomial_n, ceilings)
     attrs["mirt_data_fingerprint"] = fingerprint
+    ceiling_prior = json.dumps(config.PRIOR_CEILING_GAP) if spec.ceiling_noise else None
+    if ceiling_prior:
+        attrs["mirt_ceiling_prior"] = ceiling_prior
     if args.merge_chains:
         # Checked before sampling: a mismatch found after the run costs the whole run.
         import xarray as xr
         with xr.open_dataset(args.merge_chains, group="posterior") as post:
             earlier, saved = dict(post.attrs), int(post.sizes["draw"])
         thin = int(earlier.get("mirt_save_thin", 1))
-        # The tier order is config's, not the spec's: a change to it leaves mirt_spec equal.
+        # The tier order and the ceiling prior are config's, not the spec's: a change to either
+        # leaves mirt_spec equal. A trace saved before 2026-12-22 does not name its ceiling prior,
+        # and is refused for it: those on disk were sampled under earlier ones.
         # The specs compare as parsed, so an option added since the earlier run (absent from
         # its mirt_spec, off) does not set the two apart.
         wrong = [f"{key} ({earlier.get(key)!r} there, {attrs.get(key)!r} here)"
-                 for key in ("mirt_data_fingerprint", "mirt_human_order")
+                 for key in ("mirt_data_fingerprint", "mirt_human_order", "mirt_ceiling_prior")
                  if earlier.get(key) != attrs.get(key)]
         # An earlier spec that no longer parses (a retired option set) is a different fit too,
         # reported as one instead of a traceback: persistence._same_spec reads specs the same way.
@@ -995,8 +1025,12 @@ def run_exploration(args, parser) -> None:
                                    f"draw {args.init_draw}")
         print(f"  chains start at {attrs['mirt_init_from']} (no jitter)", flush=True)
     # From here the trace path is written over (the crash checkpoint first), so the chain
-    # selection made on the trace being replaced goes now.
+    # selection made on the trace being replaced goes now, and the tables this fit is sampled with
+    # are frozen beside its trace: a later edit of the item table must not change the likelihood a
+    # rebuild scores it with (FitSpec.binomial_n), nor one of the reviewed map re-index its lineage
+    # draws. Not earlier: a run refused above would leave the old trace beside new tables.
     retire_chain_selection(spec.trace_path)
+    freeze_fit_tables(results_dir, lineage=lineage is not None)
 
     # Streaming is nutpie's zarr storage; the other backends keep their own traces.
     stream = args.stream_draws and args.sampler == "nutpie"
@@ -1104,7 +1138,9 @@ def run_exploration(args, parser) -> None:
     })
     save_df(resid_df, results_dir / "mirt_residuals.csv")
 
-    if not args.skip_baseline:
+    # The K=1 fit a K-axis one is compared with. A --K 1 fit has no such baseline: both would write
+    # mirt_gof_k1.json and, without a tag, the same trace_mirt_k1.nc.
+    if args.K > 1 and not args.skip_baseline:
         baseline_path = spec.baseline_trace_path
         cached = False
         if baseline_path.exists() and not args.refit_baseline:
@@ -1125,7 +1161,8 @@ def run_exploration(args, parser) -> None:
                       and sizes.get("bench") == data.n_benchmarks
                       and json.loads(attrs.get("mirt_beta_binomial", "false"))
                       == spec.beta_binomial
-                      and attrs.get("mirt_data_fingerprint") == fingerprint)
+                      and attrs.get("mirt_data_fingerprint") == fingerprint
+                      and attrs.get("mirt_ceiling_prior") == ceiling_prior)
             if cached:
                 print(f"\nReusing cached K=1 baseline → {baseline_path}", flush=True)
                 gof_path = results_dir / "mirt_gof_k1.json"
@@ -1134,9 +1171,11 @@ def run_exploration(args, parser) -> None:
                     print(f"  1D (K=1, cached): R²={m['bayesian_r2']:.3f}  "
                           f"RMSE={m['rmse']:.3f}  MAE={m['mae']:.3f}", flush=True)
             else:
-                print(f"\nCached K=1 baseline was fit on other data or another likelihood "
-                      f"(data fingerprint {attrs.get('mirt_data_fingerprint')}, now "
-                      f"{fingerprint}) — refitting.", flush=True)
+                print(f"\nCached K=1 baseline was fit on other data, another likelihood or "
+                      f"another ceiling prior (data fingerprint "
+                      f"{attrs.get('mirt_data_fingerprint')}, now {fingerprint}; ceiling prior "
+                      f"{attrs.get('mirt_ceiling_prior')}, now {ceiling_prior}): refitting.",
+                      flush=True)
         if not cached:
             # The baseline is self-describing too: without the spec attr,
             # from_trace reads the folder tokens and gets floors wrong.
@@ -1152,7 +1191,8 @@ def run_exploration(args, parser) -> None:
                             "mirt_loading_prior": "normal",
                             "mirt_link": "linear",
                             "mirt_beta_binomial": json.dumps(spec.beta_binomial),
-                            "mirt_data_fingerprint": fingerprint})
+                            "mirt_data_fingerprint": fingerprint,
+                            **({"mirt_ceiling_prior": ceiling_prior} if ceiling_prior else {})})
             save_trace(thin_trace(idata_1d, args.save_thin), baseline_path)
             gof_report(idata_1d, "1D (K=1)", "k1")
 
@@ -1264,11 +1304,11 @@ def main():
                              "axis. Needs --K >= 2.")
     parser.add_argument("--link", choices=["linear", "loglog", "semicomp", "noncomp", "semicomp0"],
                         default="linear",
-                        help="IRF link: linear 2PL (default), the log-logistic "
+                        help="[exploration] IRF link: linear 2PL (default), the log-logistic "
                              "mu = 1/(1+(theta.A)^-alpha), or the softmin links: semicomp "
                              "(learned beta), semicomp0 (the same without the per-axis offset) "
                              "and noncomp (beta = config.NONCOMP_BETA), "
-                             "eta = s_b softmin_beta(theta + o; w_b) - D_b (exploration)")
+                             "eta = s_b softmin_beta(theta + o; w_b) - D_b")
     parser.add_argument("--human-prior", action="store_true",
                         help="order human tiers by the FLAT config.HUMAN_ORDER: the High School "
                              "branch stays incomparable with the adult spine (exploration, or "
@@ -1286,9 +1326,11 @@ def main():
                              "inside that chain's mode, which random starts seldom reach; "
                              "nutpie only. Pairs with --merge-chains on the same trace")
     parser.add_argument("--init-chain", type=int, default=None,
-                        help="with --init-from: the chain of TRACE to start at (0-based)")
+                        help="[exploration] with --init-from: the chain of TRACE to start at "
+                             "(0-based)")
     parser.add_argument("--init-draw", type=int, default=-1,
-                        help="with --init-from: its saved draw to start at (default the last)")
+                        help="[exploration] with --init-from: its saved draw to start at "
+                             "(default the last)")
     parser.add_argument("--save-thin", type=int, default=config.SAVE_THIN,
                         help="write every n-th draw to the trace file (default "
                              f"config.SAVE_THIN = {config.SAVE_THIN}); convergence and the "
@@ -1464,7 +1506,7 @@ def main():
                              "instead of a density at a clipped 0.001. Both modes; "
                              "emits the `_censor` tag token"),
     parser.add_argument("--no-release-nodes", dest="release_nodes", action="store_false",
-                        help="canonical only: every run a free test-taker, instead of the default "
+                        help="[canonical] every run a free test-taker, instead of the default "
                              "grouping of a release's effort variants around one level (the "
                              "lineage map's nodes and variant offsets, without the links between "
                              "releases). Emits the `_noreleases` scope token")
@@ -1490,7 +1532,7 @@ def main():
                              "free scale rather than shrinking to the shared "
                              "median")
     parser.add_argument("--skip-baseline", action="store_true",
-                        help="[exploration] skip the K=1 baseline fit")
+                        help="[exploration] skip the K=1 baseline fit (a --K 1 fit has none)")
     parser.add_argument("--refit-baseline", action="store_true",
                         help="[exploration] re-fit the K=1 baseline even if cached")
     parser.add_argument("--plots", action="store_true",
@@ -1507,6 +1549,8 @@ def main():
         parser.error(f"{', '.join(stray)}: {other[1:-1]} only, "
                      + ("not with --preset canonical" if args.preset == "canonical"
                         else "needs --preset canonical"))
+
+    refuse_ignored_flags(args, parser)
 
     # The ceiling-gap prior is benchmark-forecasting's main fit, which moves with its refreshes:
     # say when config's copy is no longer the latest (user, 2026-12-18). A warning, not a stop.

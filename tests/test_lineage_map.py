@@ -172,6 +172,16 @@ def test_a_product_sits_on_one_node(chained):
     ("mistral-small-3.1-2503", "Mistral AI", "mistral-small", "small-2503"),
     ("MiniMax-M3.1_xhigh", "MiniMax", "minimax", "M3.1"),
     ("MiniMax-M1-80k", "MiniMax", "minimax", "M1"),
+    ("MiniMax-M3.1-Flash_xhigh", "MiniMax", "minimax-flash", "flash M3.1"),   # the smaller tier
+    ("mistral-large-4-0_high", "Mistral AI", "mistral-large", "large-4"),
+    ("mistral-large-4-0-oss_high", "Mistral AI", "mistral-large", "large-4-oss"),
+    ("ministral-3b-2512_thinking", "Mistral AI", "ministral-3b", "3B 2512"),
+    ("ministral-8b-2410", "Mistral AI", "ministral-8b", "8B 2410"),
+    ("nemotron-3-ultra_high", "NVIDIA", "nemotron-ultra", "ultra 3"),
+    ("nemotron-3.5-ultra", "NVIDIA", "nemotron-ultra", "ultra 3.5"),
+    ("beam-1.0_xhigh", "Reflection", "beam", "beam 1.0"),
+    ("hy4-preview_high", "Tencent", "hy", "hy4 preview"),
+    ("hy4-fp8-modal_high", "Tencent", "hy", "hy4"),
     ("gpt-5.6-sol_promax", "OpenAI", "pro", "pro 5.6"),       # pro mode: the pro chain
     ("gpt-5.6-sol_high", "OpenAI", "gpt-sol", "sol 5.6"),      # codenames: a line each
     ("qwen3-1.7b", "Alibaba", "qwen-open-1.7b", "3-1.7B"),   # every Qwen open size a line
@@ -192,6 +202,10 @@ def test_a_product_sits_on_one_node(chained):
     ("gpt-5.1-codex-max", "OpenAI", "codex", "5.1-codex-max"),   # a model, not an effort
     ("gpt-5.1-codex", "OpenAI", "codex", "5.1-codex"),
     ("deepseek-chat", "DeepSeek", "deepseek-v", "V3.2"),
+    ("muse-ember-1.0_max", "Meta AI", "muse-ember", "ember 1.0"),   # a line of its own, as Wonder
+    ("muse-ember-1.1", "Meta AI", "muse-ember", "ember 1.1"),
+    ("gemma-4-31b-it_thinking", "Google DeepMind", "gemma-4-31b-it", "gemma-4-31b-it"),
+    ("gemma-4-26b-a4b_thinking", "Google DeepMind", "gemma-4-26b-a4b", "gemma-4-26b-a4b"),
 ])
 def test_builder_reads_versions_off_names(builder, name, org, chain, node):
     got = builder.classify(name, org)
@@ -238,9 +252,21 @@ def test_run_variants_get_their_own_group(builder, name, org, variant):
     ("computer-use-preview-2025-03-11", "OpenAI"),   # the computer-use agent model
     ("kimi-k2.7-code", "Moonshot"),                  # a code model, off the general spine
     ("kimi-k2.7-code_xhigh", "Moonshot"),
+    ("nemotron-3-super", "NVIDIA"),                  # another size, one run
+    ("nemotron-3.5-super-vl", "NVIDIA"),
 ])
 def test_other_models_stay_out_of_the_chain(builder, name, org):
     assert builder.classify(name, org)["in_chain"] == "no"
+
+
+def test_the_next_opus_and_sonnet_follow_the_latest(chained):
+    """A node with an explicit `parent` is off its chain's spine, so the next release skips it: an
+    explicit parent that is the previous release anyway changes nothing but that (Opus 5.5 and
+    Sonnet 5.5 until 2026-12-22, which would have left Opus 5.6 following Opus 5)."""
+    nodes = chained.drop_duplicates(["chain", "node"])
+    for chain in ("opus", "sonnet"):
+        line = nodes[nodes["chain"] == chain].sort_values("node_date")
+        assert line["parent"].iloc[-1] == "", line.tail(2)
 
 
 def test_no_unreviewed_regression(exceptions):
@@ -281,3 +307,15 @@ def test_line_tips_follow_the_map():
     assert tip_runs == {"claude-mythos-5", "claude-fable-5-1", "claude-fable-5-1_max",
                         "claude-opus-5-5"}
     assert len(set(chain_of.values())) == 2
+
+
+def test_effort_runs_of_a_chained_release_are_chained_with_it(lineage_map):
+    """A run whose bare name is a chained release sits on that release's node: a suffix a rule
+    does not strip ("gemma-4-31b-it_thinking", 2026-12-22) makes it a test-taker apart."""
+    effort = _builder().EFFORT_SUFFIX
+    rows = lineage_map.set_index("raw_string")
+    chained = rows[rows["in_chain"] == "yes"]
+    base = rows.index.to_series().str.replace(effort, "", regex=True)
+    apart = [(run, rel) for run, rel in base.items() if run != rel and rel in chained.index
+             and (rows.at[run, "in_chain"] != "yes" or rows.at[run, "chain"] != rows.at[rel, "chain"])]
+    assert not apart, f"effort runs filed away from their release: {apart}"

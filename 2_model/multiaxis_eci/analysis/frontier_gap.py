@@ -12,19 +12,25 @@ all-benchmarks level onto every class, the difference the scopes are compared fo
 closed labs' non-frontier models may be tuned to some benchmarks and not others, so they would
 bend the scale of the class they do well in.
 
-Frontier of a group: the running maximum of posterior-median ECI-H over the group's candidates
-by release date (`regimes.frontier_topk` with k = 1), one effort per family, the best on the
-axis (`regimes.family_best`), one release per organization and day (`regimes.one_per_org_day`)
-and one record at most per day, the candidates being those of the timelines
-(`timelines.candidate_mask`: dated, not a human tier, evaluated on the axis), with at least two
-scores in the scope, the K=1 reading of the K-axis coverage rule (the CLI's `--min-obs`). Three
-readings of the gap:
+Frontier of a group: the running top-`FRONTIER_K` of posterior-median ECI-H over the group's
+candidates by release date (`regimes.frontier_topk`), so with the default k = 2 a group's
+frontier points are its records and their runners-up; one effort per family, the best on the
+axis (`regimes.family_best`), and one release per organization and day
+(`regimes.one_per_org_day`). The per-draw frontier the lags are read off (`GroupFrontier.env_E`)
+follows the same rule, for both groups. Only with `frontier_k == 1` is the pool of the records
+narrowed again to the best release of each day whatever the organization, one record at most per
+day. The candidates are
+those of the timelines (`timelines.candidate_mask`: dated, not a human tier, evaluated on the
+axis), with at least two scores in the scope, the K=1 reading of the K-axis coverage rule (the
+CLI's `--min-obs`). Three readings of the gap:
 
-1. `frontier_lag`: for every record of the follower group (open), the months between its
-   release and the release of the first leader (closed) model to have beaten it: per posterior
-   draw, the earliest leader candidate whose ECI-H draw is at or above the record's, records
-   or not, so the lag carries the abilities' uncertainty and the first model above is named
-   with its share of draws. This
+1. `frontier_lag`: for every frontier point of the follower group (open), the months between its
+   release and the first date the leader (closed) group's running k-th best stood at or above it
+   (its second-best at the default FRONTIER_K = 2, the first closed model to have beaten the
+   point at k = 1): per posterior draw, the earliest leader release (one effort each, on the
+   median frontier or not) from whose date that running k-th max is at or above the point's
+   draw, so the lag carries the abilities' uncertainty and the model that took the leader's
+   frontier to that level is named with its share of draws. This
    is the "backward-looking" lag of Ihle (2026,
    https://www.lesswrong.com/posts/rJcCrXyEsJKmmDpWG/how-far-behind-are-open-models), with
    ECI-H in place of per-benchmark score thresholds. A record the leader has never matched
@@ -46,9 +52,10 @@ readings of the gap:
    jumps between two of them when their shares cross one half, the mean moves with the shares.
    The study of 2026-10-20 behind these choices is in 5_outputs/us_cn_frontier/investigation_2026-10-20/.
    `lag_function`: the same lag as a function of calendar time, per draw: at every month of a
-   grid, the follower's frontier of that month (its running max over the candidates released
-   so far, per draw) against the first leader candidate at or above it, so it is defined every
-   month and reads every follower model through the running max, not only the median records.
+   grid, the follower's frontier of that month (its envelope: the running k-th max of the draws
+   over the releases so far, one effort each) against the first date the leader's own running
+   k-th max stood at or above it, so it is defined every month and reads every follower release
+   through that envelope, not only the median frontier points.
    It is a sawtooth whose minima are the record lags: between two records the follower's level
    does not move and the lag grows a month a month. Its trailing mean over `LAG_MEAN_MONTHS`
    months (`lag_12m_mean`) is the lag on an average day of the past year, which the mean of the
@@ -109,14 +116,18 @@ LINE_TOP_K = 1
 # A class scope's follower record counts (lag and line) only when the model stands within this many
 # ECI-H of the follower's record of its date on all benchmarks (user, 2026-09-29): in 2024 the open
 # "records" on private benchmarks were Llama 3.1 8B and Pixtral 12B, the open models the class
-# scored, not the open frontier (Llama 3.1 405B, 15 points higher on all benchmarks).
-RECORD_FRONTIER_TOL = 5.0
+# scored, not the open frontier (Llama 3.1 405B, 15 points higher on all benchmarks). Set at 5, then
+# at 4 when the scale had tightened by about a fifth (2026-11-19): the same tolerance (user,
+# 2026-12-22).
+RECORD_FRONTIER_TOL = 4.0
 # A leader candidate dates crossings (the envelope the lags are read off) only when its posterior
 # SD in ECI-H is at most this (2026-10-20): on the 2026-10-01 data the models above it are two-score
 # releases of 2019-2023 (PaLM 2, GPT-2 XL, Dolly), none a record, and PaLM 2-L alone (SD 10.6) put
 # a 19-month tail on DeepSeek-V3's lag. The 2026 frontier (Claude Mythos, Fable 5, GPT-6, SD 4 to
-# 5) stays. davinci (SD 6.1) goes, so the all-benchmarks field opens with text-davinci-001 (2022).
-LEADER_SD_CAP = 6.0
+# 5) stays. davinci was above it then (SD 6.1); on the 2026-12-02 and 2026-12-15 data its SD is 3.4
+# to 3.7, so the all-benchmarks field opens with it (2020). The SDs above are on the scale of their
+# day; the cap, 6 then, is 4.8 on the one tightened on 2026-11-19 (user, 2026-12-22).
+LEADER_SD_CAP = 4.8
 # The months-behind curve: trailing mean of `lag_function` over this many months.
 LAG_MEAN_MONTHS = 12
 # Scores a release needs in the scope to be a record, the same as a candidate (the CLI's
@@ -159,8 +170,9 @@ GROUP_PAIRS = {"openness": ("closed", "open"), "country": ("US", "CN")}
 GROUP_TITLES = {"openness": {"closed": "Closed models", "open": "Open-weights models"},
                 "country": {"US": "US models", "CN": "Chinese models"}}
 # The same groups inside a sentence, plural and singular: "Release date of the open-weights models
-# record", "first closed model above". Their French forms are viz.i18n.FR_GROUPS, from which the
-# French of every frontier-gap caption is written, so a new group needs its line there too.
+# record", "closed model that took the frontier to this level". Their French forms are
+# viz.i18n.FR_GROUPS, from which the French of every frontier-gap caption is written, so a new
+# group needs its line there too.
 GROUP_NOUNS = {"openness": {"closed": ("closed models", "closed model"),
                             "open": ("open-weights models", "open-weights model")},
                "country": {"US": ("US models", "US model"), "CN": ("Chinese models", "Chinese model")}}
@@ -241,10 +253,10 @@ def link_to_reference(theta: np.ndarray, names: list[str], members: np.ndarray,
 class GroupFrontier:
     label: str
     tl: pd.DataFrame            # candidates: name, release_date, mean, hdi_low, hdi_high, sd, is_record, in_fit
-    records: list[str]          # the frontier: running max of posterior-median ECI-H
+    records: list[str]          # the frontier: running top-k of posterior-median ECI-H
     fit: LineFit | None         # the trend line through the frontier (ECI-H per year)
     env_years: np.ndarray       # (F,) release years of the envelope's candidates, ascending
-    env_E: np.ndarray           # (S, F) running max of per-draw ECI-H over those candidates so far
+    env_E: np.ndarray           # (S, F) running k-th max of per-draw ECI-H over those candidates so far
     # (F,) their names, aligned with env_E's columns: the candidates minus the ones kept out of
     # the envelope (`env_sd_cap`, `env_exclude` of build_group_frontier).
     env_names: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=object))
@@ -278,7 +290,10 @@ def build_group_frontier(E: np.ndarray, names: list[str], model_dates: pd.Series
     records (`off_frontier_records`). The envelope (the per-draw frontier the lags are read
     off) leaves out the candidates whose posterior SD exceeds `env_sd_cap` (the leader's
     LEADER_SD_CAP) and the names in `env_exclude` (a class scope's follower candidates that are
-    not frontier models overall); the candidates, records and line keep them. With `n_obs`
+    not frontier models overall), then keeps one effort per release and one release per
+    organization and day, as the records do: two efforts of one release would otherwise be its
+    best and second-best, and the running k-th max would read a single release; the candidates,
+    records and line keep the models it leaves out. With `n_obs`
     (scores per model, (n,)), a record needs at least `record_min_obs` of them: the thinner
     candidates stay in the cloud and the envelope. `frontier_k` > 1 makes the "records" the
     running top-k (`frontier_topk`) and the envelope the running k-th max of the draws, its
@@ -293,12 +308,13 @@ def build_group_frontier(E: np.ndarray, names: list[str], model_dates: pd.Series
     tl = pd.DataFrame(rows, columns=["name", "release_date", "mean", "hdi_low", "hdi_high",
                                      "sd", "n_obs", "idx"])
     tl = tl.sort_values("release_date", kind="stable").reset_index(drop=True)
-    # Records and fit points are read on one effort per family, the best on the axis, and one
-    # release per organization and day (`regimes.family_best`, `one_per_org_day`: the trend
-    # panels' rule), so a record is never its own runner-up and a thinly-run effort never
-    # stands in for its release. A record must also be the best release of its day, whatever
-    # the organization: two records on one day would be one record and an instant runner-up.
-    # The cloud keeps every effort.
+    # Frontier points and fit points are read on one effort per family, the best on the axis, and
+    # one release per organization and day (`regimes.family_best`, `one_per_org_day`: the trend
+    # panels' rule), so a release is never its own runner-up and a thinly-run effort never
+    # stands in for its release. Only at `frontier_k == 1` is the pool narrowed again to the best
+    # release of each day whatever the organization (`per_day`): two records on one day would be
+    # one record and an instant runner-up, which a running maximum does not track. At k > 1 the
+    # runner-up is the point, so the day's other releases stay in. The cloud keeps every effort.
     best = one_per_org_day(family_best(tl)) if len(tl) else tl
     if n_obs is not None and len(best):
         best = best[best["n_obs"] >= record_min_obs]
@@ -325,6 +341,10 @@ def build_group_frontier(E: np.ndarray, names: list[str], model_dates: pd.Series
     env = tl[~tl["name"].isin(env_exclude)] if len(tl) else tl
     if env_sd_cap is not None and len(env):
         env = env[env["sd"] <= env_sd_cap]
+    if len(env):
+        # The records' pool rule, after the two filters so that a wide or excluded effort does not
+        # stand for its release (user, 2026-12-22).
+        env = one_per_org_day(family_best(env)).sort_values("release_date", kind="stable")
     if len(env) >= frontier_k:
         order = env["idx"].to_numpy()
         env_E = running_kth_max(E[:, order], frontier_k)[:, frontier_k - 1:]
@@ -351,15 +371,18 @@ MAX_DATED_BACK_FRAC = 2.0 / 3.0
 def frontier_lag(follower: GroupFrontier, leader: GroupFrontier, E: np.ndarray,
                  probs: tuple[float, float] = (0.5, 0.8),
                  reference: GroupFrontier | None = None) -> tuple[pd.DataFrame, np.ndarray]:
-    """Per follower record, the months since the leader's frontier reached its level, per draw.
+    """Per follower frontier point, the months since the leader's frontier reached it, per draw.
 
     In each draw, the crossing is the release date of the FIRST leader candidate (by release
-    date, records or not) whose ECI-H draw is at or above the record's draw: the first closed
-    model to have beaten it, Ihle's reading. Lag = record release minus that date, negative when
-    the record led. Which candidate that is varies with the draw; `first_leader_above` names the
-    most frequent ones with their share of draws, so a wide interval can be read (DeepSeek V3
-    0324 on private benchmarks is GPT-4 0613's equal: in half the draws GPT-4 0613 beat it in
-    June 2023, in the other half the first closed model above it came a year later).
+    date, records or not) from which the leader's envelope, its running `frontier_k`-th max of
+    the draws (the closed second-best at the default FRONTIER_K = 2), is at or above the point's
+    draw. At k = 1 that envelope is the running maximum and the candidate is the first closed
+    model to have beaten the record, Ihle's reading. Lag = the point's release minus that date,
+    negative when the follower led. Which candidate that is varies with the draw;
+    `first_leader_above` names the most frequent ones with their share of draws, so a wide
+    interval can be read (DeepSeek V3 0324 on private benchmarks is GPT-4 0613's equal: in half
+    the draws GPT-4 0613's release took the closed frontier to that level in June 2023, in the
+    other half the crossing came a year later).
 
     `borrowed` (class scopes, `reference` given): the frontier already exceeded the level on its
     first measured day, and the crossing is read off `reference`, the all-benchmarks fit's leader
@@ -385,7 +408,7 @@ def frontier_lag(follower: GroupFrontier, leader: GroupFrontier, E: np.ndarray,
     has_leader = leader.env_E.shape[1] > 0
     if has_leader:
         years = leader.env_years.astype(float)                             # (F,) ascending
-        M = leader.env_E                                                     # (S, F) running max
+        M = leader.env_E                                                 # (S, F) running k-th max
         d0 = float(years[0])
         i0 = int(np.flatnonzero(years <= d0 + 1e-9)[-1])                   # last first-day row
         iw = int(np.flatnonzero(years <= d0 + BACKCAST_WINDOW_YEARS + 1e-9)[-1])
@@ -478,8 +501,9 @@ def lag_grid(follower: GroupFrontier, today) -> pd.DatetimeIndex:
 def lag_function(follower: GroupFrontier, leader: GroupFrontier, grid: pd.DatetimeIndex,
                  reference: GroupFrontier | None = None) -> np.ndarray:
     """(S, G) months behind at every date of `grid`, per draw: the follower's frontier of that
-    date (its envelope: the running max of the draws over its candidates released so far) against
-    the release of the first leader candidate, by date, whose draw is at or above it, every
+    date (its envelope: the running `frontier_k`-th max of the draws over its candidates released
+    so far, the second-best at the default FRONTIER_K = 2) against the release of the first
+    leader candidate, by date, from which the leader's own envelope is at or above it, every
     leader candidate counting (records or not, released after the date or not: the lag is
     negative while the follower leads and the leader catches up later, NaN when it never does).
     The same reading as `frontier_lag` at a record's date, between records it grows a month a

@@ -30,24 +30,22 @@ sys.path.insert(0, str(ROOT / "2_model"))
 from multiaxis_eci.data import (  # noqa: E402
     BENCHMARK_CLIPS_FILE,
     HUMAN_FILE,
-    PROCESSED_FILE,
     benchmark_floors_table,
+    by_version,
     is_sota_model,
     load_eci_data,
+    read_view,
 )
-
-PROCESSED = PROCESSED_FILE
 
 # a model dated on/after this counts as recent for the below-floor who-split
 FRONTIER_DATE = "2025-06-01"
 
 
-
 def score_table():
     """All (benchmark, model, score) rows: machine + human, with era + sota."""
-    m = pd.read_csv(PROCESSED)[["model_version", "benchmark", "score", "release_date"]].copy()
+    m = read_view()[["model_version", "benchmark", "score", "release_date"]].copy()
     m["is_human"] = False
-    h = pd.read_csv(HUMAN_FILE).rename(columns={"group": "model_version"})[["model_version", "benchmark", "score"]].copy()
+    h = by_version(pd.read_csv(HUMAN_FILE)).rename(columns={"group": "model_version"})[["model_version", "benchmark", "score"]].copy()
     h["release_date"] = np.nan
     h["is_human"] = True
     df = pd.concat([m, h], ignore_index=True)

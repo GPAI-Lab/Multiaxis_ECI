@@ -81,8 +81,10 @@ is $4\sigma_b^2\,\mu(1-\mu)$.
 
 **Validity constraint:** $\phi_b>0$ requires $\sigma_b < \tfrac12$; the prior
 (Section 5) keeps $\sigma_b$ well below that, and the model enforces it (a `noise_domain`
-term at $-\infty$ outside it, 2026-10-09). **Floor:** every fit since 2026-10-13 adds
-$\sigma_{\min} = 0.005$ to $\sigma_b$ (§5.2), so $\phi_b \le 9999$.
+term at $-\infty$ outside it, 2026-10-09). **Floor:** every K-axis fit since 2026-10-13 adds
+$\sigma_{\min} = 0.005$ to $\sigma_b$ (§5.2), so $\phi_b \le 9999$. The canonical index adds
+none: its independent LogNormal prior keeps $\sigma_b$ away from 0 by itself (smallest draw
+0.0048 on the 2026-12-02 data).
 
 ### 2.2 Boundary clipping (Beta-scored observations)
 
@@ -236,7 +238,8 @@ $$
   (`mbf_prior.check_ceiling_gap_prior`); `python -m multiaxis_eci.mbf_prior` prints the
   values to paste into config.
 - A benchmark whose ceiling the pipeline records (`ceiling` column, 1 for verified answers)
-  keeps it fixed.
+  keeps it fixed. Exception: a version listed in `config.ESTIMATED_CEILING_VERSIONS`
+  (ProofBench v1.0, some of whose statements and gradings were faulty) has its own estimated.
 - No ceiling sits below the best performance observed on its benchmark, a model score or a
   human baseline: the prior is truncated to $e_b \le 1 - \text{best}_b$, and $d_b = 1$ where
   someone scored 1.0 (`data.load_observed_best`, benchmark-forecasting's `L_floor_observed`).

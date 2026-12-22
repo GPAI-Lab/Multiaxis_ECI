@@ -37,8 +37,10 @@ Reasoning-effort mapping for the plain "o3" / "o3-mini" / "o1" README rows
 (no `-high`/`-low` suffix) follows the same "generic name -> default effort
 = medium" convention already used in `canonical/model_aliases.csv` for these
 model families, so they map to the `_medium` canonical IDs. The
-effort-less "o1-mini" row maps to `_unknown`, matching the existing
-"effort-less -> `_unknown`" convention for SEAL rows.
+effort-less "o1-mini" row maps to `_medium` too, where the pipeline now files
+every bare o1-mini score (no effort parameter, the setting ARC Prize and Epoch
+file as medium; its `docs/decisions.md`). It was `_unknown` until 2026-12-22, a
+name no longer in the data, so the score matched no model.
 
 **Source 2 — [SimpleQA paper, Table 3](https://arxiv.org/abs/2411.04368)**
 (page 7). Used for two models the current README table does not carry at

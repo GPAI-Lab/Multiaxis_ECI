@@ -1,6 +1,8 @@
 """The pure pieces of the human placement on a fit without humans (analysis.human_placement)."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pandas as pd
 
@@ -120,3 +122,22 @@ def test_flagship_is_fitted_without_humans_and_says_so_only_when_they_are_in():
     assert _parse_tag("_humanmerge_lineageprior_lineagebm")["human_merge"] is True       # legacy
     assert _parse_tag("_lineageprior_lineagebm_nohumans")["no_humans"] is True
     assert _parse_tag("_lineageprior_humans")["no_humans"] is False
+
+
+def test_placed_tiers_are_drawn_at_their_median_with_a_central_interval():
+    """Like every other row of the figures; no score count is known, so the legend gives none."""
+    from multiaxis_eci.viz.core import capability_timeline_fig
+    draws = np.random.default_rng(0).lognormal(0.0, 1.0, (4000, 1))      # skewed: mean 1.65
+    view = SimpleNamespace(human_placement={
+        "axes": [{"draws": draws, "drawn": ["Average Human"], "order": ["Average Human"]}]})
+    frame = hp.placement_frame(view, 0, hdi_prob=0.5)
+    np.testing.assert_allclose(frame.loc[0, ["mean", "hdi_low", "hdi_high"]].astype(float),
+                               np.quantile(draws, [0.5, 0.25, 0.75]))
+    tl = pd.DataFrame({"name": ["a", "b"], "kind": "model", "mean": [0.0, 1.0],
+                       "release_date": ["2024-01-01", "2025-01-01"], "hdi_low": [-1.0, 0.0],
+                       "hdi_high": [1.0, 2.0], "n_obs": [3, 3]})
+    names = [t.name for t in capability_timeline_fig(tl, human_stats=frame).data if t.name]
+    assert any("Average Human" in n for n in names) and not any("n=" in n for n in names)
+    names = [t.name for t in capability_timeline_fig(
+        tl, human_stats=frame.assign(n_obs=4)).data if t.name]
+    assert any("Average Human (n=4)" in n for n in names)

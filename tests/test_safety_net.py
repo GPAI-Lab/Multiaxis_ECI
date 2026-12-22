@@ -456,7 +456,14 @@ class TestGoldenLogp:
     Last re-pinned on the 2026-11-18 data (pipeline 3a654fe, run 20261118). 2026-11-23: the
     two goldens that read 1_curated/benchmark_n_items.csv (censored, beta_binomial) re-pinned
     after five rate-scored benchmarks moved to items (fcea240); same scope (5,975 obs, 1,022
-    models, 103 benchmarks before the fit's drops), every other golden unchanged. A legitimate
+    models, 103 benchmarks before the fit's drops), every other golden unchanged. 2026-12-22, same data:
+    the nine goldens with a lineage structure re-pinned on the map that chains the Muse Ember runs
+    and the Gemma 4 thinking runs with their release (HEAD's code on the new map gives the same
+    nine values); the same nine once more when the map linked the efforts of Nemotron 3 Ultra, Beam
+    1.0, Hy4 and Ministral and gave Mistral Large 4's open weights and MiniMax M3.1 Flash nodes of
+    their own (each returns to its former value on the former map; Opus 5.5 and Sonnet 5.5 losing
+    their explicit parent moves none); and `censored` on its upper tail, floored at log 1e-12 until then: the 54 scores
+    at the upper bound move it by -5068.7, the sum scipy gives. A legitimate
     data refresh moves every value here:
     recompute all of them in one pass and re-pin together, never one at a time.
     """
@@ -481,7 +488,7 @@ class TestGoldenLogp:
         np.testing.assert_allclose(
             total_logp(build_mirt_model(data, K=1, loading_prior="pt1",
                                         censor_eps=load_boundary_eps(data))),
-            -84804.797492, rtol=self.RTOL)
+            -89873.508408, rtol=self.RTOL)
 
     def test_mirt_k1_pt1_beta_binomial(self, data):
         """The default likelihood since 2026-10-01: Beta-binomial on the item-scored
@@ -515,7 +522,7 @@ class TestGoldenLogp:
             lineage=build_lineage_structure(data.mlookup),
             plt_founders=[bench[5], bench[10], bench[20]])
         np.testing.assert_allclose(
-            total_logp(model), -98817.891325, rtol=self.RTOL)
+            total_logp(model), -98839.94585, rtol=self.RTOL)
 
     def test_mirt_k3_normal_human_merged(self, data):
         model = build_mirt_model(data, K=3, loading_prior="normal",
@@ -528,7 +535,7 @@ class TestGoldenLogp:
             data, K=3, loading_prior="signed",
             lineage=build_lineage_structure(data.mlookup), lineage_bm=True)
         np.testing.assert_allclose(
-            total_logp(model), -98814.196859, rtol=self.RTOL)
+            total_logp(model), -98836.251384, rtol=self.RTOL)
 
     def test_mirt_k3_normal_lineage_bm(self, data):
         # The signed BM goldens are blind to the delta formula (signed A is 0
@@ -539,7 +546,7 @@ class TestGoldenLogp:
             data, K=3, loading_prior="normal",
             lineage=build_lineage_structure(data.mlookup), lineage_bm=True)
         np.testing.assert_allclose(
-            total_logp(model), -162102.975543, rtol=self.RTOL)
+            total_logp(model), -162208.153869, rtol=self.RTOL)
 
     def test_mirt_k3_signed_bm_full_options(self, data):
         # Pinned at the PERTURBED point (2026-08-31): at the default initial
@@ -553,7 +560,7 @@ class TestGoldenLogp:
             lineage=build_lineage_structure(data.mlookup), lineage_bm=True,
             plt_founders=[bench[5], bench[10], bench[20]])
         np.testing.assert_allclose(
-            perturbed_logp(model), -87394.013929, rtol=self.RTOL)
+            perturbed_logp(model), -87380.916184, rtol=self.RTOL)
 
     def test_mirt_k3_normal_time_prior(self, data):
         # Config lock only: at the initial point time_beta = 0, so the trend
@@ -567,7 +574,7 @@ class TestGoldenLogp:
             data, K=3, loading_prior="normal", human_order=HUMAN_ORDER,
             lineage=lin, time_t=release_time_covariate(data.mlookup, lin))
         np.testing.assert_allclose(
-            total_logp(model), -153285.476072, rtol=self.RTOL)
+            total_logp(model), -153179.892128, rtol=self.RTOL)
 
     def test_mirt_k3_signed_theta_t(self, data):
         # Config lock: at the initial point every t cell is 0 and re-centering
@@ -588,7 +595,7 @@ class TestGoldenLogp:
             data, K=3, loading_prior="normal", human_order=HUMAN_ORDER,
             lineage=build_lineage_structure(data.mlookup), theta_t_cells=True)
         np.testing.assert_allclose(
-            total_logp(model), -153329.703094, rtol=self.RTOL)
+            total_logp(model), -153221.891084, rtol=self.RTOL)
 
     def test_mirt_k3_normal_theta_pos(self, data):
         # Formula lock: at the initial point theta = 0 but softplus(0) = log 2,
@@ -631,7 +638,7 @@ class TestGoldenLogp:
             data, K=3, loading_prior="normal", human_order=HUMAN_ORDER,
             lineage=build_lineage_structure(data.mlookup), known_se=True)
         np.testing.assert_allclose(
-            total_logp(model), -130635.484432, rtol=self.RTOL)
+            total_logp(model), -130529.515278, rtol=self.RTOL)
 
     def test_mirt_k3_normal_pooled_knownse(self, data):
         # The production combo: pooled noise on top of the known-SE split. At the
@@ -644,7 +651,7 @@ class TestGoldenLogp:
             lineage=build_lineage_structure(data.mlookup), known_se=True,
             pooled_noise=True)
         np.testing.assert_allclose(
-            total_logp(model), -165766.854624, rtol=self.RTOL)
+            total_logp(model), -165624.120477, rtol=self.RTOL)
 
     def test_mirt_k3_signed_floors(self, data_all):
         from multiaxis_eci.data import clip_scores_to_floors, load_benchmark_floors
@@ -685,7 +692,7 @@ class TestGoldenLogp:
             floor_c=floors, ceiling_noise=True,
             known_ceiling=load_benchmark_ceilings(clipped))
         np.testing.assert_allclose(
-            total_logp(model), -205317.422313, rtol=self.RTOL)
+            total_logp(model), -205426.178471, rtol=self.RTOL)
 
     def test_mirt_k3_anchored(self, data):
         # Pinned at the PERTURBED point (2026-08-31): at the default initial
@@ -1500,3 +1507,18 @@ def test_obs_loglik_is_finite_at_a_saturated_mean():
     ll = il.obs_loglik(np.array([100.0, 100.0]), 0.0, 50.0, np.array([21.0, 0.0]),
                        np.array([21.0, 0.0]), np.array([1.0, 0.99]))
     assert np.isfinite(ll).all() and abs(ll[0]) < 1e-6
+
+
+def test_the_exploration_drivers_anchor_on_benchmarks_the_data_still_has(data_all):
+    """fits/fit_sparse.py and fits/fit_interaction.py pin their axes on named benchmarks, and a
+    name the data no longer carries stops the driver at model build (2026-12-22: both still named
+    "OS World (Screenshot)", a pre-pipeline spelling, and OSWorld left the data on 2026-12-15).
+    Nothing else reads those constants, so the names need their own guard."""
+    from multiaxis_eci.fits.fit_interaction import PLT_FOUNDERS
+    from multiaxis_eci.fits.fit_sparse import ANCHORS, AXES
+
+    bench = set(data_all.blookup["benchmark"])
+    assert len(ANCHORS) == len(AXES) and sorted(ANCHORS.values()) == list(range(len(AXES)))
+    assert len(PLT_FOUNDERS) == len(AXES) and len(set(PLT_FOUNDERS)) == len(AXES)
+    missing = sorted({*ANCHORS} - bench) + sorted(set(PLT_FOUNDERS) - bench)
+    assert not missing, f"anchor benchmarks no longer in the data: {missing}"
