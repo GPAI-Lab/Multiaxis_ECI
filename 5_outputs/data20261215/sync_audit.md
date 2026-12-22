@@ -6,48 +6,39 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 |---|---|
 | BLOCK | 0 |
 | DECIDE | 2 |
-| CHECK | 23 |
+| CHECK | 20 |
 | INFO | 5 |
 
 ## DECIDE
 
 **new benchmark**
-- `Chess Puzzles`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
-- `CritPt v2`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
+- `ProofBench v1.0`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
+- `ProofBench v1.1`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
 
 
 ## CHECK
 
 **provenance**
-- `c01893537`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
+- `ca2da719d`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
 
 **benchmark removed**
-- `CritPt`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
-- `OSWorld`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
-- `OSWorld 2.0`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
+- `CL-bench`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
+- `ProofBench`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
 
 **new benchmark**
-- `CritPt v2`: floor 0 but the weakest tenth scores above 0.17: is there a chance level (multiple choice)?
-- `CritPt v2`: close to existing ['CritPt']: a duplicate series, a split or a new version of one of them? (pooling, versions and retirements are decisions)
+- `ProofBench v1.0`: close to existing ['ProofBench']: a duplicate series, a split or a new version of one of them? (pooling, versions and retirements are decisions)
+- `ProofBench v1.1`: floor 0 but the weakest tenth scores above 0.15: is there a chance level (multiple choice)?
+- `ProofBench v1.1`: close to existing ['ProofBench']: a duplicate series, a split or a new version of one of them? (pooling, versions and retirements are decisions)
 
-**frontier jump**
-- `FrontierMath Erdos`: best score 0.103 -> 0.309 (gpt-6.3-astra_max 0.309, gpt-6.2-sol_max 0.118, gpt-6.2-astra_max 0.103): same metric and harness as before? genuine new frontier models?
-
-**lineage**
-- `Ergo`: left out of every chain (9 scores): right?
-- `flint`: left out of every chain (4 scores): right?
-- `flint-int4-gguf`: left out of every chain (4 scores): right?
-- `hy4-fp8-modal_high`: left out of every chain (8 scores): right?
-- `muse-ember-1.1_max`: left out of every chain (7 scores): right?
-
-**alias**
-- `claude-opus-4-5@2025-11-01`: same name as existing ['claude-opus-4-5-20251101'] up to case and punctuation: one release under two spellings? (an alias in the pipeline)
+**score revised**
+- `METR Time Horizons / gpt-4-turbo-2024-04-09`: 0.367 -> 0.272: an upstream revision (source page, METR/AISI update) or an identity change?
+- `METR Time Horizons / gpt-4-0314`: 0.361 -> 0.293: an upstream revision (source page, METR/AISI update) or an identity change?
+- `METR Time Horizons / gpt-4o-2024-05-13`: 0.408 -> 0.338: an upstream revision (source page, METR/AISI update) or an identity change?
+- `SimpleQA Verified / Qwen3-235B-A22B-Thinking-2507`: 0.537 -> 0.404: an upstream revision (source page, METR/AISI update) or an identity change?
+- `GPQA Diamond / grok-3`: 0.676 -> 0.758: an upstream revision (source page, METR/AISI update) or an identity change?
 
 **scores dropped**
-- `271`: scores of models still present are gone: CritPt (241), OSWorld 2.0 (14), OSWorld (12), EBR-bench (2), SimpleQA Verified (1), Furniture Assembly (1)
-
-**human baseline**
-- `OSWorld / Skilled Generalist`: baseline 0.724 removed upstream
+- `179`: scores of models still present are gone: ProofBench (85), SimpleQA Verified (53), CL-bench (21), METR Time Horizons (9), FrontierCode (8), CL-bench Life (1), Remote Labor Index (1), The Agent Company (1)
 
 **openness to re-check**
 - `mistral-large-4-0`: API public preview on 2026-10-06; the weights (mistralai/Mistral-Large-4-1T-A52B, private on 2026-10-20) are public on Hugging Face on 2026-11-18 and Epoch dates the open release 2026-10-29, inside the 30-day window that closed on 2026-11-05. Re-checked 2026-11-18: open
@@ -63,14 +54,14 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 ## INFO
 
 **provenance**
-- `20261215`: pipeline commit c01893537, run 20261215
+- `20261215`: pipeline commit ca2da719d, run 20261215
 
 **new benchmark**
-- `Chess Puzzles`: 175 test-takers, category General Reasoning, floor 0.0496, ceiling nan, access private, scores 0.000-0.850
-- `CritPt v2`: 144 test-takers, category Domain Specific Questions, floor 0.0, ceiling nan, access semi_private, scores 0.026-0.863
+- `ProofBench v1.0`: 35 test-takers, category Mathematics, floor 0.0, ceiling 1.0, access semi_private, scores 0.000-0.690
+- `ProofBench v1.1`: 50 test-takers, category Mathematics, floor 0.0, ceiling 1.0, access semi_private, scores 0.000-1.000
 
 **new models**
-- `23`: Ergo, Qwen4-35B-A3B_high, Qwen4-35B-A3B_low, Qwen4-35B-A3B_none, Qwen4-35B-A3B_xhigh, claude-haiku-4-5-20251001_59K, claude-opus-4-5-20251101_59K, claude-opus-4-5-20251101_60K, flint, flint-int4-gguf, glm-5.4_high, glm-5.4_low, glm-5.4_max, gpt-6.3-astra, gpt-6.3-astra_high, gpt-6.3-astra_low, gpt-6.3-astra_max, gpt-6.3-astra_medium, gpt-6.3-astra_xhigh, hy4-fp8-modal_high, muse-ember-1.0_xhigh, muse-ember-1.1_max, muse-wonder-1.0_high
+- `2`: gemini-3.1-flash-live-preview_minimal, gemini-3.1-flash-live-preview_thinking
 
 **scores**
-- `6294`: +91 (model, benchmark) cells; 5906 carried over, 0 revised by more than 0.05
+- `6212`: -82 (model, benchmark) cells; 6110 carried over, 5 revised by more than 0.05

@@ -394,7 +394,7 @@ deepseek-v4-pro_max,open,epoch:Open weights (unrestricted)
 deepseek-v4-pro_none,open,epoch:Open weights (unrestricted)
 deepseek-v4-pro_xhigh,open,family:deepseek-v4-pro_high
 deepseek-v4.1-flash,open,epoch:Open weights (unrestricted)
-deepseek-v4.1-flash-1017,open,family:deepseek-v4.1-flash-1017_high
+deepseek-v4.1-flash-1017,open,epoch:Open weights (unrestricted)
 deepseek-v4.1-flash-1017_high,open,epoch:Open weights (unrestricted)
 deepseek-v4.1-flash-1017_low,open,epoch:Open weights (unrestricted)
 deepseek-v4.1-flash-1017_max,open,epoch:Open weights (unrestricted)
@@ -433,8 +433,6 @@ gemini-2.0-flash-thinking-exp-01-21,closed,epoch:API access
 gemini-2.0-flash-thinking-exp-1219,closed,epoch:API access
 gemini-2.0-pro-exp-02-05,closed,epoch:Hosted access (no API)
 gemini-2.5-flash,closed,epoch:API access
-gemini-2.5-flash-2025-04,closed,override
-gemini-2.5-flash-2025-05,closed,override
 gemini-2.5-flash-lite-preview-06-17_16K,closed,epoch:API access
 gemini-2.5-flash-lite-preview-06-17_thinking,closed,epoch:API access
 gemini-2.5-flash-lite-preview-09-2025,closed,epoch:API access
@@ -482,7 +480,8 @@ gemini-3.1-flash-lite,closed,epoch:API access
 gemini-3.1-flash-lite_high,closed,epoch:API access
 gemini-3.1-flash-lite_low,closed,epoch:API access
 gemini-3.1-flash-lite_minimal,closed,epoch:API access
-gemini-3.1-flash-live-preview,closed,override
+gemini-3.1-flash-live-preview_minimal,closed,family:gemini-3.1-flash-live-preview
+gemini-3.1-flash-live-preview_thinking,closed,family:gemini-3.1-flash-live-preview
 gemini-3.1-pro-preview,closed,epoch:API access
 gemini-3.1-pro-preview_high,closed,epoch:API access
 gemini-3.1-pro-preview_low,closed,epoch:API access
@@ -627,7 +626,6 @@ gpt-5-nano-2025-08-07_medium,closed,epoch:API access
 gpt-5-nano-2025-08-07_minimal,closed,epoch:API access
 gpt-5-pro-2025-10-06,closed,epoch:API access
 gpt-5-pro-2025-10-06_high,closed,epoch:API access
-gpt-5.1-2025-11-13,closed,family:gpt-5.1-2025-11-13_high
 gpt-5.1-2025-11-13_high,closed,epoch:API access
 gpt-5.1-2025-11-13_low,closed,epoch:API access
 gpt-5.1-2025-11-13_medium,closed,epoch:API access
@@ -857,7 +855,6 @@ magistral-small-2506,open,epoch:Open weights (unrestricted)
 magistral-small-2509,open,epoch:Open weights (unrestricted)
 mercury-2,closed,epoch:API access
 mercury-2.5,closed,epoch:API access
-mimo-v2-pro,closed,epoch:API access
 mimo-v2-pro_high,closed,epoch:API access
 mimo-v2.5,open,epoch:Open weights (unrestricted)
 mimo-v2.5-pro,open,epoch:Open weights (unrestricted)

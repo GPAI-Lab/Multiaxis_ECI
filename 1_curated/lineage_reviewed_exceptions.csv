@@ -1,7 +1,6 @@
 check,chain,node,variant,raw_strings,reason
 pool,gemini-flash,flash 1.5,bare,gemini-1.5-flash-001|gemini-1.5-flash-0514,announced 2024-05-14 and shipped as -001 on 2024-05-23: one release
-pool,gemini-flash,flash 2.5,bare,gemini-2.5-flash-2025-04|gemini-2.5-flash-preview-04-17,the pipeline's 2025-04 snapshot of the 04-17 preview
-pool,gemini-flash,flash 2.5 2025-05-20,bare,gemini-2.5-flash|gemini-2.5-flash-2025-05|gemini-2.5-flash-preview-05-20,the pipeline's 2025-05 snapshot of the 05-20 preview; the 05-20 preview became GA unchanged on 06-17
+pool,gemini-flash,flash 2.5 2025-05-20,bare,gemini-2.5-flash|gemini-2.5-flash-preview-05-20,the 05-20 preview became GA unchanged on 06-17
 pool,gemini-flash,flash 2.5 2025-05-20,effort:none,gemini-2.5-flash-preview-05-20_none|gemini-2.5-flash_none,the 05-20 preview became GA unchanged on 06-17
 pool,gemini-flash,flash 2.5 2025-05-20,thinking,gemini-2.5-flash-preview-05-20_thinking|gemini-2.5-flash_thinking,the 05-20 preview became GA unchanged on 06-17
 pool,gemini-flash,flash 2.5 2025-05-20,token:16k,gemini-2.5-flash-preview-05-20_16K|gemini-2.5-flash_16K,the 05-20 preview became GA unchanged on 06-17 (the stable 16K identity is WeirdML's row since the pipeline's fix of 2026-11-18)

@@ -433,8 +433,6 @@ gemini-2.0-flash-thinking-exp-01-21,reasoning,default,pattern '-thinking-'
 gemini-2.0-flash-thinking-exp-1219,reasoning,default,pattern '-thinking-'
 gemini-2.0-pro-exp-02-05,non-reasoning,default,no reasoning evidence
 gemini-2.5-flash,undetermined,default,bare run of a hybrid release
-gemini-2.5-flash-2025-04,reasoning,default,pattern 'gemini-2.5-'
-gemini-2.5-flash-2025-05,reasoning,default,pattern 'gemini-2.5-'
 gemini-2.5-flash-lite-preview-06-17_16K,reasoning,on,run mode on
 gemini-2.5-flash-lite-preview-06-17_thinking,reasoning,on,run mode on
 gemini-2.5-flash-lite-preview-09-2025,non-reasoning,default,no reasoning evidence
@@ -482,7 +480,8 @@ gemini-3.1-flash-lite,undetermined,default,bare run of a hybrid release
 gemini-3.1-flash-lite_high,reasoning,on,run mode on
 gemini-3.1-flash-lite_low,reasoning,on,run mode on
 gemini-3.1-flash-lite_minimal,non-reasoning,off,run mode off
-gemini-3.1-flash-live-preview,reasoning,default,pattern 'gemini-3'
+gemini-3.1-flash-live-preview_minimal,non-reasoning,off,run mode off
+gemini-3.1-flash-live-preview_thinking,reasoning,on,run mode on
 gemini-3.1-pro-preview,reasoning,default,a run of the release thinks
 gemini-3.1-pro-preview_high,reasoning,on,run mode on
 gemini-3.1-pro-preview_low,reasoning,on,run mode on
@@ -627,7 +626,6 @@ gpt-5-nano-2025-08-07_medium,reasoning,on,run mode on
 gpt-5-nano-2025-08-07_minimal,non-reasoning,off,run mode off
 gpt-5-pro-2025-10-06,reasoning,default,a run of the release thinks
 gpt-5-pro-2025-10-06_high,reasoning,on,run mode on
-gpt-5.1-2025-11-13,undetermined,default,bare run of a hybrid release
 gpt-5.1-2025-11-13_high,reasoning,on,run mode on
 gpt-5.1-2025-11-13_low,reasoning,on,run mode on
 gpt-5.1-2025-11-13_medium,reasoning,on,run mode on
@@ -857,7 +855,6 @@ magistral-small-2506,reasoning,default,pattern 'magistral'
 magistral-small-2509,reasoning,default,pattern 'magistral'
 mercury-2,reasoning,default,pattern 'mercury-2'
 mercury-2.5,reasoning,default,pattern 'mercury-2'
-mimo-v2-pro,reasoning,default,a run of the release thinks
 mimo-v2-pro_high,reasoning,on,run mode on
 mimo-v2.5,reasoning,default,pattern 'mimo-v2'
 mimo-v2.5-pro,undetermined,default,config.REGIME_IGNORED
