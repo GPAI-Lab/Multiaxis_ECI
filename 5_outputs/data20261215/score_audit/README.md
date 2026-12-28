@@ -2,7 +2,7 @@
 
 Trois agents ont exploré les 6 197 scores de l'ajustement : un depuis les moins probables, un par groupes de scores, un sur les résultats eux-mêmes. **Validé par Jérémy le 27 décembre au soir et corrigé pour la prochaine version des données : nᵒˢ 1 à 6** (les dix erreurs confirmées, les nombres de questions, HELM Lite). L'ajustement actuel n'est pas touché. **Tranchés le 28 décembre : nᵒˢ 7 à 10** (section D). Reste le n° 11.
 
-Les corrections sont sur deux branches `score-audit-20261227`, non commitées : `../benchmark-data-pipeline-audit1227` (scores) et `../Multiaxis_ECI-audit1227` (nombres de questions, `MMLU (HELM Lite)` à part ; MBF garde une seule série MMLU).
+Les corrections sont sur deux branches `score-audit-20261227`, commitées le 28 décembre, pas encore réunies avec le nouveau bruit : `../benchmark-data-pipeline-audit1227` (scores) et `../Multiaxis_ECI-audit1227` (nombres de questions, `MMLU (HELM Lite)` à part ; MBF garde une seule série MMLU).
 
 - `scores_checked.csv` : 112 scores contrôlés un par un (verdict, preuve, source, action). Verdicts : 10 erreurs confirmées, 15 probables, 17 incertains, 15 déjà traités, 55 authentiques.
 - `patterns_checked.csv` : 12 motifs contrôlés par groupes.
