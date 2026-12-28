@@ -4,7 +4,7 @@ Trois agents ont exploré les 6 197 scores de l'ajustement : un depuis les moins
 
 Les corrections sont sur deux branches `score-audit-20261227`, commitées le 28 décembre, pas encore réunies avec le nouveau bruit : `../benchmark-data-pipeline-audit1227` (scores) et `../Multiaxis_ECI-audit1227` (nombres de questions, `MMLU (HELM Lite)` à part ; MBF garde une seule série MMLU).
 
-- `scores_checked.csv` : 112 scores contrôlés un par un (verdict, preuve, source, action). Verdicts : 10 erreurs confirmées, 14 probables, 17 incertains, 15 déjà traités, 56 authentiques.
+- `scores_checked.csv` : 112 scores contrôlés un par un (verdict, preuve, source, action). Verdicts : 11 erreurs confirmées, 13 probables, 16 incertains, 15 déjà traités, 57 authentiques.
 - `patterns_checked.csv` : 12 motifs contrôlés par groupes.
 - `scripts/scores_with_probability.py` : la probabilité de chaque score, le score lui-même mis de côté.
 - `findings/` : scripts et tables des constats sur les capacités.
@@ -36,7 +36,7 @@ Les corrections sont sur deux branches `score-audit-20261227`, commitées le 28 
 
 **Lu par Jérémy le 27 décembre au soir**
 
-- [claude-fable-5, effort faible, GPQA Diamond (0,788)](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FU5PsUdX2ak4kJ2hgnQkWnX.eval) : **7 réponses vides** sur 198 questions, comptées fausses. Leur motif d'arrêt n'a pas été relevé. Sans elles, 156 sur 191, soit 0,817. Même valeur par un autre chemin : à l'effort maximal, 21 questions refusées par le filtre, dont 16 réussies par le modèle de repli (0,859 devient 0,939) ; à ce taux, 7 questions en rapportent 5,3, soit 0,815. L'écart au score attendu (0,93) se réduit d'un cinquième environ.
+- [claude-fable-5, effort faible, GPQA Diamond (0,788)](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FU5PsUdX2ak4kJ2hgnQkWnX.eval) : **7 réponses vides** sur 198 questions, comptées fausses. Leur motif d'arrêt est `content_filter` (relevé par Jérémy le 28 décembre) : ce sont bien des refus. Sans elles, 156 sur 191, soit 0,817. Même valeur par un autre chemin : à l'effort maximal, 21 questions refusées par le filtre, dont 16 réussies par le modèle de repli (0,859 devient 0,939) ; à ce taux, 7 questions en rapportent 5,3, soit 0,815. L'écart au score attendu (0,93) se réduit d'un cinquième environ.
 
 **Impossibles à ouvrir : les quatre journaux FrontierMath de Qwen.** Les fichiers d'Epoch les rangent dans un stockage privé (`epoch-benchmarks-staging-private`), comme les 91 exécutions de FrontierMath Tiers 1-3 v2 ; ceux de GPQA Diamond et d'OTIS sont dans un stockage public. Restent les scores publiés, sur 285 questions :
 
@@ -51,13 +51,17 @@ Seul le premier dépasse le bruit. La règle `qwen-thinking` du pipeline (répon
 
 **Tranché par Jérémy le 27 décembre au soir**
 
-- claude-fable-5 à effort faible : corrigé à 0,817 pour la prochaine version des données (branches `score-audit-20261227`). Si le journal montrait `max_tokens` et non un refus, il faudrait retirer le score.
+- claude-fable-5 à effort faible : corrigé à 0,817 pour la prochaine version des données (branches `score-audit-20261227`). Le journal montre `content_filter`, donc des refus : la correction tient.
 - Les quatre exécutions de Qwen restent. Pas de retrait sans une règle générale qui ne s'appuie pas sur l'écart constaté, et aucune n'est possible aujourd'hui : la limite de 30 000 jetons n'est vérifiée que sur OTIS, les journaux FrontierMath sont privés et les fichiers d'Epoch ne donnent pas le nombre de jetons de ces exécutions.
 
-**Encore à lire** (journaux publics)
+**Lus par Jérémy le 28 décembre** (journaux publics)
 
-- [deepseek-r1-0528-qwen3-8b, GPQA Diamond](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FdszRh7ELyCEukWnwYnUxMp.eval) (score déjà retiré)
-- [gemini-2.5-pro-preview-05-06, GPQA Diamond (0,667 contre 0,84 pour ses voisins)](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FTT66gGiVoeYLGQMCESPrEG.eval)
+- [deepseek-r1-0528-qwen3-8b, GPQA Diamond](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FdszRh7ELyCEukWnwYnUxMp.eval) : le texte sort avec les symboles bruts du découpage en jetons (`ANSWER:ĠA`). La réponse est bonne, mais probablement mal lue. Le score reste retiré, et la cause est trouvée.
+- [gemini-2.5-pro-preview-05-06, GPQA Diamond (0,667 contre 0,84 pour ses voisins)](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FTT66gGiVoeYLGQMCESPrEG.eval) : les réponses fausses le sont vraiment. Le score reste.
+
+**Encore à lire**
+
+- [deepseek-r1-0528-qwen3-8b, OTIS Mock AIME (0,439)](https://logs.epoch.ai/inspect-viewer/36231d6d/viewer.html?log_file=https%3A%2F%2Flogs.epoch.ai%2Finspect_ai_logs%2FLWbCXNGMXtjQYxyM2uoFMV.eval) : lancé 15 secondes après l'exécution fautive de GPQA, donc peut-être le même défaut. Score gardé en attendant.
 
 ## D. Tranché par Jérémy le 28 décembre
 
