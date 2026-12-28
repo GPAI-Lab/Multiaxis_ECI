@@ -142,7 +142,8 @@ def axis_benchmarks(k, A_med, bench, judged, forced, scored) -> dict[str, list[s
 
 def human_scores(spec) -> pd.DataFrame:
     """The human baselines of the fit's data scope, read with the humans in: tier, benchmark,
-    score, n_items (0 for a Beta-scored benchmark)."""
+    score, n_items (0 for a Beta-scored benchmark), raised (read as "at or below chance", as the
+    fit reads its own raised scores)."""
     spec_h = dataclasses.replace(spec, no_humans=False)
     data_h = spec_h.load_data()[0]
     names = data_h.mlookup.sort_values("model_idx")["model"].tolist()
@@ -153,7 +154,9 @@ def human_scores(spec) -> pd.DataFrame:
          else np.zeros(len(i)))
     return pd.DataFrame({"tier": [names[data_h.model_idx[j]] for j in i],
                          "benchmark": [bench[data_h.bench_idx[j]] for j in i],
-                         "score": data_h.scores[i], "n_items": n})
+                         "score": data_h.scores[i], "n_items": n,
+                         "raised": (data_h.raised[i] & (n > 0) if spec.floor_censor
+                                    else np.zeros(len(i), bool))})
 
 
 def _ancestors(tier: str, order=HUMAN_ORDER_MERGED) -> set[str]:
@@ -193,20 +196,24 @@ def _tier_theta(th, k, K, profile, xp):
 
 
 def place_axis(k, scores, bench, A, D, phi, floor_c, theta_models, tiers, seed=81, beta=None,
-               ceiling_d=None):
+               ceiling_d=None, noise_tau=0.0):
     """Posterior draws (S, n_tiers) of the tiers on axis k from `scores` (rows of
     `human_scores` restricted to the axis's benchmarks), and the sampler's convergence. `beta`
     (the softmin links' sharpness, fixed at the fit's median) swaps the compensatory eta for the
     softmin one (`models.mirt.softmin_eta`, no offset: semicomp0). `ceiling_d` (per benchmark, the
-    fit's median d_b under --ceiling-noise) caps the curve as the fit does: mu = c + (d - c) sigmoid."""
+    fit's median d_b under --ceiling-noise) caps the curve as the fit does: mu = c + (d - c) sigmoid.
+    `noise_tau`: the fit's spread of the noise's size (effort_noise), a tier's score on a benchmark
+    having a size of its own as a model's has."""
     import arviz as az
     import pymc as pm
     import pytensor.tensor as pt
 
     from multiaxis_eci.models.mirt import (
-        _beta_binomial_logp,
+        NOISE_SIZE_NODES,
         _human_block,
         _human_structure,
+        floor_censored_logp,
+        noise_size_factors,
         softmin_eta,
     )
 
@@ -234,7 +241,15 @@ def place_axis(k, scores, bench, A, D, phi, floor_c, theta_models, tiers, seed=8
             eta = softmin_eta(A[b], _tier_theta(th[t], k, A.shape[1], (others, coef), pt), D[b],
                               beta, lse=pt.logsumexp, log=pt.log)
         mu = c + (d - c) * pm.math.sigmoid(eta)
-        pm.Potential("lik", _beta_binomial_logp(yc, mu * phi[b], (1 - mu) * phi[b], n, kk).sum())
+        rows = np.flatnonzero(scores["raised"]) if "raised" in scores else np.array([], int)
+        logp = floor_censored_logp(rows, c[rows], n[rows])
+        sizes = ([(w, f) for (_, w), f in zip(NOISE_SIZE_NODES, noise_size_factors(noise_tau))]
+                 if noise_tau else [(1.0, 1.0)])
+        lps = []
+        for w, f in sizes:
+            prec = np.maximum((1 + phi[b]) / f ** 2, 1.02) - 1
+            lps.append(np.log(w) + logp(yc, mu * prec, (1 - mu) * prec, n, kk))
+        pm.Potential("lik", pt.logsumexp(pt.stack(lps), axis=0).sum())
         tr = pm.sample(1000, tune=1000, chains=4, nuts_sampler="nutpie", random_seed=seed,
                        progressbar=False, target_accept=0.95)
     s = az.summary(tr, var_names=["th"])
@@ -321,7 +336,8 @@ def run_placement(trace: Path, view, data, spec, titles: dict, floor_c,
               "drawn": [], "tiers": {}, "convergence": None, "consistency": []}
         if title and len(sc):
             order, draws, conv, prof = place_axis(k, sc, bench, A, D, phi, floor_c, theta_models,
-                                                  tiers, beta=beta, ceiling_d=ceiling_d)
+                                                  tiers, beta=beta, ceiling_d=ceiling_d,
+                                                  noise_tau=view.noise_tau)
             ax["drawn"] = drawn_tiers(sc, order)
             ax["tiers"] = {t: [round(float(q), 3) for q in np.quantile(draws[:, i], [0.1, 0.5, 0.9])]
                            for i, t in enumerate(order)}

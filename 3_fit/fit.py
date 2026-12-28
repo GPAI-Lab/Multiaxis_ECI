@@ -40,6 +40,7 @@ import pymc as pm
 
 from multiaxis_eci import (
     config,  # attribute access so --eci-data-only / --raw-c overrides propagate
+    integrated_pit,
 )
 from multiaxis_eci.analysis import (
     FitSpec,
@@ -60,7 +61,7 @@ from multiaxis_eci.analysis import (
     timeline_stats_df,
     trace_loading_prior,
 )
-from multiaxis_eci.config import DEFAULT_PIN_OFFSET, SAMPLE_KW
+from multiaxis_eci.config import DEFAULT_PIN_OFFSET, EXPLORATION_TUNE, SAMPLE_KW
 from multiaxis_eci.data import (
     ACCESS_SCOPES,
     PROCESSED_FILE,
@@ -90,6 +91,7 @@ from multiaxis_eci.persistence import (
     thin_trace,
 )
 from multiaxis_eci.ppc import compute_gof, pointwise_log_lik, posterior_predictive_mirt
+from multiaxis_eci.scripts import load as load_script
 from multiaxis_eci.viz import (
     DEFAULT_HUMAN_BANDS,
     all_models_forest_fig,
@@ -180,7 +182,10 @@ def sample_mirt(data, K: int, sample_kw: dict, human_order=None,
                 lineage_bm=False, lineage_links=True, variant_offsets=True,
                 effort_means=False, loading_prior="signed", floor_c=None,
                 ceiling_noise=False, known_se=False, censor_eps=None,
-                binomial_n=None, pooled_noise=False, sigma_b_floor=0.0, shared_base_zsn=True,
+                binomial_n=None, floor_censor=False, effort_noise=False,
+                noise_min_4v=config.NOISE_MIN_4V, pooled_noise=False,
+                sigma_b_floor=0.0,
+                shared_base_zsn=True,
                 time_t=None,
                 theta_t_cells=False, theta_skew=False, theta_general=False, general_sums=False,
                 orthogonal=False, simple_structure=False, share_conc=None, axis_pin=None, pin_offset=None,
@@ -209,6 +214,10 @@ def sample_mirt(data, K: int, sample_kw: dict, human_order=None,
         tag += ", censored bounds"
     if binomial_n is not None:
         tag += f", Beta-binomial on {int(np.isfinite(binomial_n).sum())} item-scored obs"
+    if floor_censor:
+        tag += f", {int(data.raised.sum())} scores read as at or below chance"
+    if effort_noise:
+        tag += ", noise shared between effort variants"
     if pooled_noise:
         tag += ", pooled noise"
     if not shared_base_zsn:
@@ -248,6 +257,8 @@ def sample_mirt(data, K: int, sample_kw: dict, human_order=None,
                                             else None),
                              ceiling_lower=load_observed_best(data) if ceiling_noise else None,
                              censor_eps=censor_eps, binomial_n=binomial_n,
+                             floor_censor=floor_censor, effort_noise=effort_noise,
+                             noise_min_4v=noise_min_4v,
                              pooled_noise=pooled_noise, sigma_b_floor=sigma_b_floor,
                              shared_base_zsn=shared_base_zsn,
                              time_t=time_t, theta_t_cells=theta_t_cells, theta_skew=theta_skew,
@@ -407,6 +418,9 @@ def run_canonical(args) -> None:
         scope_tag += "_keepiso"
     if not args.floors and not args.eci_data_only:
         scope_tag += "_nofloors"
+    elif (not args.floor_censor and args.beta_binomial and not args.censor_bounds
+          and not args.eci_data_only):
+        scope_tag += "_nofloorcens"
     if not args.ceiling_noise and not args.eci_data_only:
         scope_tag += "_noceiling"
     if args.censor_bounds:
@@ -417,6 +431,10 @@ def run_canonical(args) -> None:
         scope_tag += "_noreleases"
     elif not args.effort_means:
         scope_tag += "_noeffortmeans"
+    # The noise shared between a release's effort variants needs the same nodes.
+    effort_noise = args.effort_noise and args.release_nodes and not args.censor_bounds
+    if args.release_nodes and not args.effort_noise and not args.censor_bounds:
+        scope_tag += "_noeffortnoise"
     if args.human_merge:
         scope_tag += "_humanmerge"
     elif args.human_prior:
@@ -518,6 +536,8 @@ def run_canonical(args) -> None:
         sample_kw["cores"] = args.chains
 
     trace_path = results_dir / "trace.nc"
+    floor_censor = bool(args.floor_censor and floor_c is not None and args.beta_binomial
+                        and not args.censor_bounds)
     if args.skip_sampling:
         print(f"   reusing trace from {trace_path}")
         trace = load_trace(trace_path)
@@ -534,7 +554,22 @@ def run_canonical(args) -> None:
                 f"but this run asks floors={floor_c is not None}, ceilings={use_ceiling}. Refit, "
                 "or move the trace to the folder that --no-floors / --no-ceiling name "
                 "(_nofloors, _noceiling tokens) and rerun with those flags")
+        # A trace from before 2026-12-22 read its raised scores as exactly chance: it is scored
+        # with the likelihood it was sampled with.
+        sampled_censor = json.loads(attrs.get("mirt_floor_censor", "false"))
+        if sampled_censor != floor_censor:
+            print(f"   note: the trace was sampled with floor_censor={sampled_censor}; its "
+                  "diagnostics follow it, a refit would follow the flags", flush=True)
+            floor_censor = sampled_censor
+        sampled_effort = json.loads(attrs.get("mirt_effort_noise", "false"))
+        if sampled_effort != effort_noise:       # a trace from before 2026-12-23
+            print(f"   note: the trace was sampled with effort_noise={sampled_effort}; its "
+                  "diagnostics follow it, a refit would follow the flags", flush=True)
+            effort_noise = sampled_effort
+        # the bound it was sampled with; a trace from before 2026-12-28 does not record it
+        noise_min_4v = json.loads(attrs.get("mirt_noise_min_4v", json.dumps(config.LEGACY_NOISE_MIN_4V)))
     else:
+        noise_min_4v = config.NOISE_MIN_4V
         # pt1 is the canonical loading prior: product-1 identification (Epoch's
         # sum-to-zero log-alpha gauge), fewer divergences than `normal` on this
         # scope at unchanged abilities (rank corr 0.9988).
@@ -547,17 +582,23 @@ def run_canonical(args) -> None:
         if releases is not None:
             print(f"   release nodes: {releases.n_nodes} releases / {len(releases.row_idx)} runs / "
                   f"{releases.n_groups} (release, variant) offsets", flush=True)
-        trace, _ = sample_mirt(data, 1, sample_kw, loading_prior="pt1",
-                               human_order=human_order, censor_eps=censor_eps,
-                               floor_c=floor_c, ceiling_noise=use_ceiling,
-                               lineage=releases, lineage_links=False,
-                               effort_means=args.effort_means,
-                               binomial_n=load_binomial_n(data) if beta_binomial else None,
-                               save_thin=args.save_thin,
-                               stream_path=(trace_path.parent / "live_draws.zarr"
-                                            if stream else None))
+        with nutpie_starts_wide() if args.sampler == "nutpie" else contextlib.nullcontext():
+            trace, _ = sample_mirt(data, 1, sample_kw, loading_prior="pt1",
+                                   human_order=human_order, censor_eps=censor_eps,
+                                   floor_c=floor_c, ceiling_noise=use_ceiling,
+                                   lineage=releases, lineage_links=False,
+                                   effort_means=args.effort_means,
+                                   binomial_n=load_binomial_n(data) if beta_binomial else None,
+                                   floor_censor=floor_censor, effort_noise=effort_noise,
+                                   noise_min_4v=noise_min_4v,
+                                   save_thin=args.save_thin,
+                                   stream_path=(trace_path.parent / "live_draws.zarr"
+                                                if stream else None))
         trace.posterior.attrs["mirt_loading_prior"] = "pt1"
         trace.posterior.attrs["mirt_beta_binomial"] = json.dumps(beta_binomial)
+        trace.posterior.attrs["mirt_floor_censor"] = json.dumps(floor_censor)
+        trace.posterior.attrs["mirt_effort_noise"] = json.dumps(bool(effort_noise))
+        trace.posterior.attrs["mirt_noise_min_4v"] = json.dumps(noise_min_4v)
         trace.posterior.attrs["mirt_release_nodes"] = json.dumps(releases is not None)
         trace.posterior.attrs["mirt_effort_means"] = json.dumps(bool(args.effort_means))
         trace.posterior.attrs["mirt_ceiling_noise"] = json.dumps(bool(use_ceiling))
@@ -615,7 +656,12 @@ def run_canonical(args) -> None:
     print("\n── Posterior predictive + GoF ───────────────────────────────────")
     y_rep_flat = posterior_predictive_mirt(trace, data, floor_c=floor_c)
     mu_flat = posterior_predictive_mirt(trace, data, floor_c=floor_c, return_mean=True)
-    gof = compute_gof(y_rep_flat, data, mu_flat, pointwise_log_lik(trace))
+    ctx = load_script("4_diagnostics/integrated_loo.py").canonical_context(
+        data, floor_c, load_binomial_n(data) if args.beta_binomial and not args.censor_bounds else None,
+        build_lineage_structure(data.mlookup) if args.release_nodes else None, human_order,
+        floor_censor=floor_censor, noise_min_4v=noise_min_4v)
+    gof = compute_gof(y_rep_flat, data, mu_flat, pointwise_log_lik(trace),
+                      integrated=integrated_pit.for_idata(trace_path, trace, data, ctx))
     save_json(gof.metrics, results_dir / "gof.json")
     save_pit(gof.pit_all, data, results_dir / "pit.csv", pareto_k=gof.pareto_k)
     for k, v in gof.metrics.items():
@@ -695,10 +741,10 @@ def run_canonical(args) -> None:
                     label_positions={**TIMELINE_BENCH_LABELS, **TIMELINE_MODEL_LABELS}),
                  "capability_timeline", sub)
 
-    loo = gof.metrics["pit_kind"] == "loo"
-    save_fig(pit_hist_fig(gof.pit, loo=loo, n_pareto_high=gof.metrics["pit_n_pareto_k_high"]),
+    kind = gof.metrics["pit_kind"]
+    save_fig(pit_hist_fig(gof.pit, kind=kind, n_pareto_high=gof.metrics["pit_n_pareto_k_high"]),
              "calibration_pit_histogram", figures_dir)
-    save_fig(pit_ecdf_fig(gof.pit, loo=loo), "calibration_pit_ecdf", figures_dir)
+    save_fig(pit_ecdf_fig(gof.pit, kind=kind), "calibration_pit_ecdf", figures_dir)
     save_fig(density_overlay_fig(y_rep_flat, data.scores), "ppc_score_density", figures_dir)
 
     hover = [
@@ -716,11 +762,12 @@ def run_canonical(args) -> None:
 
 # ── Exploration: the K-axis MIRT campaign driver ────────────────────────────
 
-def data_fingerprint(data, floor_c, binomial_n, ceilings=None) -> str:
+def data_fingerprint(data, floor_c, binomial_n, ceilings=None, floor_censor=False) -> str:
     """A hash of what the likelihood sees: test-takers and benchmarks in order, every observation
     (who, where, score after clipping), the chance floors, the item counts and, under the ceiling
     model, the known ceilings and the best observed scores that bound the others (`ceilings`, a
-    pair of arrays; a human baseline outside the fit moves them). Stamped on each trace as
+    pair of arrays; a human baseline outside the fit moves them), and the scores read as at or
+    below chance under `floor_censor`. Stamped on each trace as
     `mirt_data_fingerprint`. The data generation's tag survives a pipeline rebuild in place, and
     the dimension sizes survive a changed score or item count; this does not."""
     h = hashlib.sha256()
@@ -728,7 +775,7 @@ def data_fingerprint(data, floor_c, binomial_n, ceilings=None) -> str:
                   data.blookup.sort_values("benchmark_idx")["benchmark"]):
         h.update("\x1f".join(map(str, names)).encode())
     for a in (data.model_idx, data.bench_idx, data.scores, floor_c, binomial_n,
-              *(ceilings or ())):
+              *(ceilings or ()), data.raised if floor_censor else None):
         if a is not None:
             h.update(np.ascontiguousarray(np.asarray(a, dtype=float)).tobytes())
     return h.hexdigest()[:16]
@@ -816,6 +863,44 @@ def nutpie_starts_at(point: dict[str, np.ndarray]):
         nutpie.compile_pymc_model = original
 
 
+# Where the chains start under effort_noise: a wide noise, middling correlations.
+NOISE_START = {"noise_rho": 0.85, "noise_kappa": 0.5, "noise_tau": 0.3}
+NOISE_START_SIGMA_B = 0.15
+
+
+@contextlib.contextmanager
+def nutpie_starts_wide():
+    """Every chain nutpie compiles in this block for a model with effort_noise starts its noise at
+    NOISE_START and a typical sigma_b of 0.15, without jitter on these; every other variable keeps
+    nutpie's jitter, and the model and its priors are unchanged. From a random start the noise can
+    be almost zero while the abilities are still random: one score then costs millions of nats, the
+    step size collapses and the chain never moves (2 of 6 K=1 chains on 2026-12-22, 1 of 6 on
+    2026-12-23, none since). A model without effort_noise is left as it is."""
+    import nutpie
+    original = nutpie.compile_pymc_model
+
+    def compile_wide(model, **kwargs):
+        free = {rv.name for rv in model.free_RVs}
+        if "noise_tau" not in free:
+            return original(model, **kwargs)
+        start = {n: v for n, v in NOISE_START.items() if n in free}
+        if "sigma_b_mu" in free:
+            start["sigma_b_mu"] = float(np.log(NOISE_START_SIGMA_B))
+        else:                                             # one independent prior per benchmark
+            name = "sigma_b" if "sigma_b" in free else "sigma_b_free"
+            if name in free:
+                start[name] = np.full(len(model.coords["bench"]), NOISE_START_SIGMA_B)
+        fixed = {model[n]: v for n, v in start.items()}
+        return original(model, **{"initial_points": fixed,
+                                  "jitter_rvs": set(model.free_RVs) - set(fixed), **kwargs})
+
+    nutpie.compile_pymc_model = compile_wide
+    try:
+        yield
+    finally:
+        nutpie.compile_pymc_model = original
+
+
 def run_exploration(args, parser) -> None:
     # The spec owns the fit's identity: its tag, its folders, its trace name and
     # the data scope it is fit on. Nothing here re-derives any of those.
@@ -836,7 +921,7 @@ def run_exploration(args, parser) -> None:
     sample_kw = {
         **SAMPLE_KW,
         "draws": args.draws if args.draws else 2000,
-        "tune": args.tune if args.tune else 2000,
+        "tune": args.tune if args.tune else EXPLORATION_TUNE,
         "chains": args.chains if args.chains else SAMPLE_KW["chains"],
         "cores": args.chains if args.chains else SAMPLE_KW["chains"],
         "target_accept": args.target_accept,
@@ -955,11 +1040,13 @@ def run_exploration(args, parser) -> None:
     if args.keep_isolated:
         attrs["mirt_keep_isolated"] = json.dumps(True)
     attrs["mirt_beta_binomial"] = json.dumps(spec.beta_binomial)
+    attrs["mirt_floor_censor"] = json.dumps(bool(spec.floor_censor))
+    attrs["mirt_effort_noise"] = json.dumps(bool(spec.effort_noise))
     censor_eps = load_boundary_eps(data) if args.censor_bounds else None
     binomial_n = spec.binomial_n(data)
     ceilings = ((load_benchmark_ceilings(data), load_observed_best(data)) if spec.ceiling_noise
                 else None)
-    fingerprint = data_fingerprint(data, floor_c, binomial_n, ceilings)
+    fingerprint = data_fingerprint(data, floor_c, binomial_n, ceilings, spec.floor_censor)
     attrs["mirt_data_fingerprint"] = fingerprint
     if args.merge_chains:
         # Checked before sampling: a mismatch found after the run costs the whole run.
@@ -987,7 +1074,7 @@ def run_exploration(args, parser) -> None:
             parser.error(f"--merge-chains: {args.merge_chains} is not this fit: "
                          + "; ".join(wrong))
     # Read before anything writes over the trace path, which --init-from may name.
-    start = contextlib.nullcontext()
+    start = nutpie_starts_wide() if args.sampler == "nutpie" else contextlib.nullcontext()
     if args.init_from:
         point = start_point_from_trace(args.init_from, args.init_chain, args.init_draw)
         start = nutpie_starts_at(point)
@@ -1013,6 +1100,9 @@ def run_exploration(args, parser) -> None:
                                       ceiling_noise=spec.ceiling_noise,
                                       known_se=spec.known_se,
                                       censor_eps=censor_eps, binomial_n=binomial_n,
+                                      floor_censor=spec.floor_censor,
+                                      effort_noise=spec.effort_noise,
+                                      noise_min_4v=spec.noise_min_4v,
                                       pooled_noise=spec.pooled_noise,
                                       sigma_b_floor=spec.sigma_b_floor,
                                       shared_base_zsn=not spec.private_bases,
@@ -1077,15 +1167,16 @@ def run_exploration(args, parser) -> None:
     # ── PPC goodness-of-fit + residual analysis ───────────────────────────
     # The same PPC-based GoF the canonical pipeline uses: Bayesian R², RMSE, MAE on
     # posterior-predictive draws, per-observation residuals for the residual-per-benchmark
-    # diagnostic, and the LOO-PIT (PSIS weights) on every score, those with Pareto k > 0.7
-    # included (14% of the 12-02 flagship's; counted in pit_n_pareto_k_high).
+    # diagnostic, and the integrated LOO-PIT (integrated_pit) on every score, those with Pareto k > 0.7
+    # included and counted (pit_n_pareto_k_high).
 
-    def gof_report(idata, label, gtag):
+    def gof_report(idata, label, gtag, trace_path):
         y_rep = posterior_predictive_mirt(idata, data, floor_c=floor_c,
                                           n_eff=n_eff)
         mu = posterior_predictive_mirt(idata, data, floor_c=floor_c,
                                        n_eff=n_eff, return_mean=True)
-        gof = compute_gof(y_rep, data, mu, pointwise_log_lik(idata))
+        gof = compute_gof(y_rep, data, mu, pointwise_log_lik(idata),
+                          integrated=integrated_pit.for_idata(trace_path, idata, data))
         save_json(gof.metrics, results_dir / f"mirt_gof_{gtag}.json")
         m = gof.metrics
         print(f"  {label}: R²={m['bayesian_r2']:.3f}  RMSE={m['rmse']:.3f}  "
@@ -1093,7 +1184,7 @@ def run_exploration(args, parser) -> None:
         return gof
 
     print("\n── PPC goodness-of-fit ──")
-    gof_k = gof_report(idata_k, f"MIRT (K={args.K})", f"k{args.K}")
+    gof_k = gof_report(idata_k, f"MIRT (K={args.K})", f"k{args.K}", spec.trace_path)
 
     resid_df = pd.DataFrame({
         "model":     [model_names[i] for i in data.model_idx],
@@ -1146,15 +1237,17 @@ def run_exploration(args, parser) -> None:
                 ceiling_noise=spec.ceiling_noise,
                 known_se=args.known_se,
                 censor_eps=censor_eps, binomial_n=binomial_n,
+                floor_censor=spec.floor_censor,
                 stream_path=(results_dir / "live_draws_k1.zarr"
                              if stream else None),
                 spec_attrs={"mirt_spec": spec_json(spec.baseline_spec()),
                             "mirt_loading_prior": "normal",
                             "mirt_link": "linear",
                             "mirt_beta_binomial": json.dumps(spec.beta_binomial),
+                            "mirt_floor_censor": json.dumps(bool(spec.floor_censor)),
                             "mirt_data_fingerprint": fingerprint})
             save_trace(thin_trace(idata_1d, args.save_thin), baseline_path)
-            gof_report(idata_1d, "1D (K=1)", "k1")
+            gof_report(idata_1d, "1D (K=1)", "k1", baseline_path)
 
     print(f"\nOutputs → {results_dir}")
     if args.plots:
@@ -1187,10 +1280,10 @@ def main():
     parser.add_argument("--draws", type=int, default=None,
                         help="posterior draws per chain (default: config.SAMPLE_KW, "
                              "2500 draws, with --preset canonical; 2000 for an "
-                             "exploration fit, so pass --draws 10000 --tune 2000 for a "
-                             "full-length K-axis fit)")
+                             "exploration fit)")
     parser.add_argument("--tune", type=int, default=None,
-                        help="tuning steps per chain (same defaults as --draws)")
+                        help="tuning steps per chain (default: 2000 with --preset canonical, "
+                             "config.EXPLORATION_TUNE, 4000, for an exploration fit)")
     parser.add_argument("--chains", type=int, default=None,
                         help="override number of chains and cores")
     parser.add_argument("--seed", type=int, default=None,
@@ -1476,6 +1569,20 @@ def main():
                              "checkpoints) with one offset spread tau_o (models/mirt._variant_offsets). "
                              "Both modes, where there are variant offsets (the lineage prior, the "
                              "release nodes); emits `_noeffortmeans`")
+    parser.add_argument("--no-floor-censor", dest="floor_censor", action="store_false",
+                        help="read a score raised to its benchmark's chance floor as exactly "
+                             "chance, as before 2026-12-22, instead of the default \"at or below "
+                             "chance\", P(k <= c N). Both modes, with the floors and the "
+                             "Beta-binomial; emits the `_nofloorcens` tag token")
+    parser.add_argument("--no-effort-noise", dest="effort_noise", action="store_false",
+                        help="independent noise of one size per benchmark, as before 2026-12-23, "
+                             "instead of the default noise of a release's effort variants: "
+                             "correlation rho^(distance between their effort levels), a share kappa "
+                             "of the question sampling in common, a size that varies by release "
+                             "(sd tau), one rho, kappa and tau estimated for all "
+                             "(models/mirt.effort_filter). Both modes, where there are release nodes "
+                             "(the lineage prior, the canonical index); emits the `_noeffortnoise` "
+                             "tag token")
     parser.add_argument("--beta-likelihood", dest="beta_binomial", action="store_false",
                         help="the Beta density on every benchmark, instead of the default "
                              "Beta-binomial on the benchmarks whose score is a share of N "

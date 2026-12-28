@@ -43,7 +43,10 @@ def test_content_file_parses_and_names_known_axes():
     flagship = {"Fluid Intelligence & Formal Sciences", "Scientific Knowledge & Reasoning",
                 "Agentic & Cyber Capabilities", "Visual & Commonsense",
                 "Agentic Capabilities & Programming", "Cyber Capabilities",
-                "Commonsense & Factual Knowledge"}
+                "Commonsense & Factual Knowledge",
+                # the flagship of the 2026-12-15 data (user, 2026-12-27)
+                "Fluid Intelligence & Scientific Reasoning",
+                "Visual Tasks & Advanced Cyber Capabilities"}
     # an exploration fit's own titles (semicomp0 mode A, 2026-10-08) borrow the flagship's
     # judgments through 5_place_humans.RULE_TITLES
     exploration = {"Cyber Capabilities & Reasoning", "Fluid Intelligence & Mathematics",
@@ -68,12 +71,13 @@ def test_content_file_parses_and_names_known_axes():
 
 
 def test_a_borrowed_force_stops_where_the_axis_judges_the_pair_itself():
-    """VPCT is forced on the flagship's commonsense axis (user, 2026-12-07); the gsum axis that
-    borrows that title judges VPCT itself, so the force does not reach it."""
+    """VPCT was forced on the flagship's commonsense axis from 2026-12-07 to 2026-12-27 (user); the
+    gsum axis that borrows that title judges VPCT itself, so a force there does not reach it."""
     rules, forced = hp.content_rules(), hp.forced_pairs()
     own = "Commonsense & Factual Knowledge"
     gsum = "General Capabilities + Commonsense & Factual Knowledge"
-    assert "VPCT" in forced[own]
+    assert rules[own]["VPCT"] is True and "VPCT" not in forced.get(own, set())
+    forced = {**forced, own: {"VPCT"}}
     assert "VPCT" in hp.axis_forced(own, own, rules, forced)
     assert "VPCT" not in hp.axis_forced(gsum, own, rules, forced)
     # a borrowed force with no row of the borrower's own still carries (2026-11-06)

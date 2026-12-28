@@ -64,6 +64,8 @@ class FitView:
     # sampled with. None when the trace lacks them (non-comp fits, fits without human tiers).
     D_med: np.ndarray | None = None
     phi_med: np.ndarray | None = None
+    # median spread of the noise's size between releases (models/mirt.py, effort_noise), 0 without
+    noise_tau: float = 0.0
     human_order: dict | list | None = None
     human_delta_sd: float | None = None
     human_root_sd: float | None = None
@@ -166,6 +168,7 @@ def prepare_fit(idata, data: ECIData) -> FitView:
                    is_nc=False, anchored=anchored, rotated=rotated,
                    A=A, tau=tau, phi_is_promax=phi_is_promax,
                    D_med=med("D"), phi_med=med("phi_b"), D=_linear_D(post, theta.shape[0]),
+                   noise_tau=float(med("noise_tau")) if "noise_tau" in post else 0.0,
                    human_order=trace_human_order(idata),
                    human_delta_sd=trace_human_delta_sd(post),
                    human_root_sd=trace_human_root_sd(post))

@@ -111,6 +111,8 @@ def summarize(path, data):
     r = data.scores - gof.y_pred_mean
     rmse_hum = float(np.sqrt((r[human_obs] ** 2).mean())) if human_obs.any() else float("nan")
     div = int(idata.sample_stats["diverging"].sum()) if "diverging" in idata.sample_stats else -1
+    if "noise_tau" in idata.posterior:
+        raise SystemExit("PSIS-LOO does not cover the noise shared between effort variants")
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         loo = az.loo(idata)

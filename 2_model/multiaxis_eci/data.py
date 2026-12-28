@@ -89,6 +89,7 @@ def _subset_obs(data: ECIData, keep: np.ndarray) -> ECIData:
         model_idx=data.model_idx[keep],
         bench_idx=data.bench_idx[keep],
         n_eff=None if data.n_eff is None else data.n_eff[keep],
+        raised=None if data.raised is None else data.raised[keep],
         n_obs=int(keep.sum()),
         n_obs_per_model=new_n_per_model,
         is_low_obs=(new_n_per_model < LOW_OBS_THRESHOLD) & ~data.is_human,
@@ -314,6 +315,8 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
         refresh surfaced a new below-chance score that was never reviewed);
       * a file row that matches no observation, or whose recorded
         original_score no longer matches the data.
+    `raised` marks the rows a clip moved: the likelihood reads them as "at or below chance", not
+    as a score of exactly c_b (models/mirt.py, floor_censor, the default since 2026-12-22).
     zero_score_mask is refreshed: a zero on a 0-floor benchmark stays a zero,
     so the boundary diagnostics are unchanged there.
     """
@@ -327,6 +330,7 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
     row_by_key = {(r.benchmark, r.model_version): r for r in table.itertuples()}
 
     new_scores = data.scores.copy()
+    raised = np.zeros(data.n_obs, dtype=bool)
     matched: set[tuple[str, str]] = set()
     for i, key in enumerate(obs_key):
         r = row_by_key.get(key)
@@ -342,6 +346,7 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
                 UserWarning)
             continue
         new_scores[i] = r.clipped_score
+        raised[i] = r.clipped_score > data.scores[i]
 
     stale = set(row_by_key) - matched
     # A clip row whose BENCHMARK is absent from this fit's scope (retired /
@@ -375,6 +380,7 @@ def clip_scores_to_floors(data: ECIData, floors: np.ndarray) -> ECIData:
         data,
         scores=new_scores,
         zero_score_mask=new_scores == 0.0,
+        raised=raised,
     )
 
 
@@ -701,6 +707,10 @@ class ECIData:
     # SOTA exemption); the SOTA tables and the legacy forecast bases still read it.
     # Defaults to None so existing constructors (tests, replace()) don't have to supply it.
     is_sota: np.ndarray | None = None
+    # (n_obs,) bool — True for a score `clip_scores_to_floors` raised to its benchmark's chance
+    # floor. The likelihood reads those rows as "at or below chance" (models/mirt.py,
+    # floor_censor). None before the clips are applied.
+    raised: np.ndarray | None = None
 
 
 def load_eci_data(drop_low_obs_models: bool = False,

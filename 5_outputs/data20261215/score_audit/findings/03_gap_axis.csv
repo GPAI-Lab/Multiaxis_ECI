@@ -1,0 +1,33 @@
+cut,reading,axis,lag at frontier points,lag avg day,gap today (sd),points,leaders,followers,chain range avg day
+openness,pred,1 Fluid/Sci,"4.9 [4.3, 5.6]","5.8 [5.0, 6.5]","0.8 [0.6, 0.9]",14,148,125,5.5-6.2
+openness,pred,2 Agentic/Prog,"4.8 [4.3, 5.4]","6.3 [5.6, 7.0]","1.1 [0.9, 1.2]",11,115,57,6.1-6.5
+openness,pred,3 Visual/AdvCyber,"7.8 [6.6, 9.2]","8.5 [6.2, 10.0]","1.3 [1.1, 1.5]",12,137,94,7.9-9.5
+openness,pred,4 Common/Fact,"7.1 [6.0, 8.3]","8.0 [7.1, 9.0]","0.6 [0.5, 0.8]",15,158,160,7.7-8.5
+openness,pred,diff 3 Visual/AdvCyber - 1 Fluid/Sci,"2.9 [1.6, 4.5]","2.7 [0.6, 4.4]",P>0 avg day 0.94,,,,
+openness,pred,diff 2 Agentic/Prog - 1 Fluid/Sci,"-0.1 [-0.9, 0.7]","0.5 [-0.4, 1.5]",P>0 avg day 0.75,,,,
+openness,pred,diff 4 Common/Fact - 1 Fluid/Sci,"2.2 [1.1, 3.3]","2.2 [1.1, 3.4]",P>0 avg day 1.00,,,,
+openness,pred,diff 3 Visual/AdvCyber - 2 Agentic/Prog,"3.0 [1.7, 4.5]","2.2 [0.0, 3.8]",P>0 avg day 0.90,,,,
+openness,theta,1 Fluid/Sci,"2.4 [-0.3, 5.7]","1.5 [-1.3, 4.2]","0.1 [-0.3, 0.4]",13,148,125,-0.1-3.4
+openness,theta,2 Agentic/Prog,"7.7 [4.7, 12.1]","7.9 [4.8, 12.1]","0.8 [0.4, 1.4]",8,115,57,5.5-9.8
+openness,theta,3 Visual/AdvCyber,"13.2 [5.0, 33.3]","6.8 [-2.6, 23.6]","1.1 [0.5, 1.6]",2,137,94,5.4-16.9
+openness,theta,4 Common/Fact,"16.8 [5.6, 35.7]","13.3 [3.5, 25.0]","0.3 [0.1, 0.4]",2,158,160,9.8-17.6
+openness,theta,diff 3 Visual/AdvCyber - 1 Fluid/Sci,"11.1 [1.8, 31.1]","5.6 [-4.2, 22.2]",P>0 avg day 0.76,,,,
+openness,theta,diff 2 Agentic/Prog - 1 Fluid/Sci,"5.5 [0.5, 10.8]","6.6 [1.8, 11.9]",P>0 avg day 0.96,,,,
+openness,theta,diff 4 Common/Fact - 1 Fluid/Sci,"14.1 [1.9, 32.1]","12.2 [2.0, 23.9]",P>0 avg day 0.93,,,,
+openness,theta,diff 3 Visual/AdvCyber - 2 Agentic/Prog,"5.7 [-3.8, 25.6]","-1.0 [-10.9, 16.0]",P>0 avg day 0.45,,,,
+country,pred,1 Fluid/Sci,"4.7 [4.1, 5.3]","5.3 [4.6, 6.0]","0.7 [0.6, 0.9]",17,168,85,5.0-5.7
+country,pred,2 Agentic/Prog,"5.2 [4.8, 5.8]","6.2 [5.5, 6.7]","1.0 [0.8, 1.2]",15,123,44,5.9-6.3
+country,pred,3 Visual/AdvCyber,"6.9 [5.8, 8.3]","8.2 [6.2, 9.5]","1.3 [1.1, 1.5]",8,174,42,7.6-9.1
+country,pred,4 Common/Fact,"6.4 [5.4, 7.4]","7.4 [6.5, 8.2]","0.6 [0.4, 0.7]",14,212,76,7.1-7.8
+country,pred,diff 3 Visual/AdvCyber - 1 Fluid/Sci,"2.3 [1.0, 3.8]","2.9 [1.0, 4.4]",P>0 avg day 0.97,,,,
+country,pred,diff 2 Agentic/Prog - 1 Fluid/Sci,"0.6 [-0.2, 1.4]","0.9 [-0.0, 1.8]",P>0 avg day 0.90,,,,
+country,pred,diff 4 Common/Fact - 1 Fluid/Sci,"1.7 [0.7, 2.8]","2.1 [1.1, 3.1]",P>0 avg day 1.00,,,,
+country,pred,diff 3 Visual/AdvCyber - 2 Agentic/Prog,"1.7 [0.5, 3.2]","2.0 [0.0, 3.5]",P>0 avg day 0.90,,,,
+country,theta,1 Fluid/Sci,"3.5 [1.3, 6.0]","2.1 [-0.9, 4.8]","0.1 [-0.2, 0.5]",18,168,85,0.4-3.7
+country,theta,2 Agentic/Prog,"8.5 [5.2, 14.7]","8.2 [5.1, 13.2]","0.8 [0.4, 1.4]",10,123,44,5.9-12.7
+country,theta,3 Visual/AdvCyber,"20.6 [8.6, 40.0]","14.2 [-0.8, 39.6]","1.3 [0.7, 1.8]",3,174,42,10.0-34.8
+country,theta,4 Common/Fact,"23.7 [12.7, 36.6]","20.3 [11.9, 35.2]","0.4 [0.2, 0.5]",2,212,76,13.5-23.1
+country,theta,diff 3 Visual/AdvCyber - 1 Fluid/Sci,"17.3 [5.0, 36.0]","12.7 [-2.5, 36.9]",P>0 avg day 0.85,,,,
+country,theta,diff 2 Agentic/Prog - 1 Fluid/Sci,"5.3 [0.4, 12.0]","6.5 [1.8, 12.4]",P>0 avg day 0.96,,,,
+country,theta,diff 4 Common/Fact - 1 Fluid/Sci,"20.4 [8.5, 33.3]","17.9 [8.7, 32.7]",P>0 avg day 0.99,,,,
+country,theta,diff 3 Visual/AdvCyber - 2 Agentic/Prog,"11.4 [-1.8, 30.3]","5.4 [-9.9, 31.8]",P>0 avg day 0.64,,,,

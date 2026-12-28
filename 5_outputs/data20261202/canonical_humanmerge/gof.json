@@ -7,12 +7,13 @@
   "rmse": 0.07257780251821509,
   "mae": 0.04916845179583873,
   "bayesian_r2": 0.9211117692053561,
-  "ks_stat": 0.02431662271555357,
-  "ks_p": 0.0073541661009102295,
-  "pit_mean": 0.4974194255051021,
-  "pit_var": 0.07816932479006491,
-  "pit_kind": "loo",
+  "ks_stat": 0.02344930333291395,
+  "ks_p": 0.010886318617552113,
+  "pit_mean": 0.4973215089611965,
+  "pit_var": 0.07868116600972624,
+  "pit_kind": "loo-integrated",
   "pit_n": 4726,
-  "pit_n_pareto_k_high": 208,
-  "zero_pred_below_threshold": 0.6068896103896104
+  "pit_n_pareto_k_high": 79,
+  "zero_pred_below_threshold": 0.6068896103896104,
+  "pit_n_not_integrated": 37
 }

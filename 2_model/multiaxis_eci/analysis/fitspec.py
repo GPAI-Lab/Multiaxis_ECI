@@ -30,6 +30,8 @@ from multiaxis_eci.config import (
     HUMAN_ORDER,
     HUMAN_ORDER_MERGED,
     HUMAN_ORDER_MERGED_PRE_COMMITTEES,
+    LEGACY_NOISE_MIN_4V,
+    NOISE_MIN_4V,
     PRIOR_DELTA_HUMAN,
     PRIOR_HUMAN_ROOT,
     RESULTS_DIR,
@@ -140,6 +142,19 @@ class FitSpec:
     # The default (ON) carries no token; the opt-out emits `_nofloors`, so a
     # sensitivity run gets its own folder instead of overwriting the default's.
     floors: bool = True
+    # A score raised to its chance floor is read as "at or below chance" (models/mirt.py,
+    # floor_censor): the default since 2026-12-22 (user). It needs the floors and the
+    # Beta-binomial and is off without them. ON carries no token, the opt-out (False) emits
+    # `_nofloorcens`. None is a fit from before the option: off too, but untagged, so that its
+    # folder, its frozen item table and its figures are still found under its own name.
+    floor_censor: bool | None = True
+    # The noise of a release's effort variants on a benchmark: correlation rho^(effort distance), a
+    # share kappa of the question sampling in common, a random size of spread tau
+    # (models/mirt.py, effort_noise): the default since 2026-12-23 (user). It
+    # needs the release nodes of the lineage prior and is off without them, with known_se and with
+    # censor_bounds. ON carries no token, the opt-out (False) emits `_noeffortnoise`; None is a fit
+    # from before the option, off and untagged like floor_censor's.
+    effort_noise: bool | None = True
     # A per-benchmark ceiling d_b = 1 - e_b, the gap e_b (wrong keys, broken items) drawn from
     # benchmark-forecasting's population and never below the best observed score: the K-axis
     # default since 2026-10-21 (user, after the ceiling study of
@@ -173,6 +188,10 @@ class FitSpec:
     # floor added to every benchmark's noise scale (config.SIGMA_B_FLOOR), carried like the human
     # prior; a spec without it was sampled with none (0.0).
     sigma_b_floor: float = SIGMA_B_FLOOR
+    # bound of the noise shared between effort variants near 0 and 1 (config.NOISE_MIN_4V), carried the
+    # same way; an effort_noise spec without it was sampled with LEGACY_NOISE_MIN_4V. It has no token,
+    # and stays at the default without effort_noise, which alone uses it.
+    noise_min_4v: float = NOISE_MIN_4V
     # The human baselines left out of the data (load_eci_data(fit_humans=False)): a pure
     # model-vs-model scale, the humans placed afterwards on the frozen benchmark side. The
     # K-axis fits' default since 2026-10-21 (user): models only is untagged, a fit with the human
@@ -204,6 +223,12 @@ class FitSpec:
                              "--loading-prior bifactor, without --general-sums or --theta-general.")
         if self.censor_bounds and self.beta_binomial:
             object.__setattr__(self, "beta_binomial", False)
+        if not (self.floors and self.beta_binomial):      # nothing raised, or no item counts
+            object.__setattr__(self, "floor_censor", False)
+        if not self._effort_noise_fits:
+            object.__setattr__(self, "effort_noise", False)
+        if not self.effort_noise:
+            object.__setattr__(self, "noise_min_4v", NOISE_MIN_4V)
         if self.theta_t and self.theta_skew:
             object.__setattr__(self, "theta_skew", False)
         if not self.simple_structure:                 # a concentration of shares nothing uses
@@ -213,6 +238,11 @@ class FitSpec:
             object.__setattr__(self, "pin_offset", None)
         elif self.pin_offset is None:
             object.__setattr__(self, "pin_offset", DEFAULT_PIN_OFFSET)
+
+    @property
+    def _effort_noise_fits(self) -> bool:
+        """Whether the fit has the release nodes and the noise that effort_noise needs."""
+        return self.lineage_prior and not self.known_se and not self.censor_bounds
 
     # ── identity ────────────────────────────────────────────────────────────
     @property
@@ -227,6 +257,7 @@ class FitSpec:
         if self.lineage_prior: tag += "_lineageprior"
         if self.lineage_bm: tag += "_lineagebm"
         if self.lineage_prior and not self.effort_means: tag += "_noeffortmeans"
+        if self.effort_noise is False and self._effort_noise_fits: tag += "_noeffortnoise"
         if self.time_prior: tag += "_timeprior"
         if self.theta_t: tag += "_thetat"
         elif not self.theta_skew: tag += "_normaltheta"
@@ -249,6 +280,7 @@ class FitSpec:
                                      for b in self.drop_benchmarks)
         if self.private_bases: tag += "_privbase"
         if not self.floors: tag += "_nofloors"
+        elif self.floor_censor is False and self.beta_binomial: tag += "_nofloorcens"
         if not self.ceiling_noise: tag += "_noceiling"
         if self.known_se: tag += "_knownse"
         if not self.pooled_noise: tag += "_unpooled"
@@ -328,6 +360,8 @@ class FitSpec:
                 drop_benchmarks=tuple(args.drop_benchmarks or ()),
                 private_bases=args.private_bases,
                 floors=args.floors,
+                floor_censor=getattr(args, "floor_censor", True),
+                effort_noise=getattr(args, "effort_noise", True),
                 ceiling_noise=args.ceiling_noise, known_se=args.known_se,
                 pooled_noise=args.pooled_noise,
                 censor_bounds=args.censor_bounds,
@@ -351,9 +385,12 @@ class FitSpec:
         d.setdefault("effort_means", False)
         d.setdefault("theta_skew", False)     # a spec from before the skew-normal block
         d.setdefault("no_humans", False)      # ... from before the models-only fits
+        d.setdefault("floor_censor", None)    # ... from before the censored floors
+        d.setdefault("effort_noise", None)    # ... from before the correlated effort noise
         d.setdefault("human_delta_sd", LEGACY_HUMAN_DELTA_SD)
         d.setdefault("human_root_sd", LEGACY_HUMAN_ROOT_SD)
         d.setdefault("sigma_b_floor", 0.0)
+        d.setdefault("noise_min_4v", LEGACY_NOISE_MIN_4V)
         for field, off in _RETIRED_FIELDS.items():
             if field in d:
                 if d[field] != off:
@@ -402,7 +439,8 @@ class FitSpec:
             # Without mirt_spec the trace predates the Beta-binomial: the Beta, unless an attr says so.
             # The defaults of later grammars (the skew-normal block, the models-only fits, the
             # ceilings) were off then: they give way to the folder's tokens, which name them when on.
-            legacy_off = dict(theta_skew=False, no_humans=False, ceiling_noise=False)
+            legacy_off = dict(theta_skew=False, no_humans=False, ceiling_noise=False,
+                              floor_censor=None, effort_noise=None)
             spec = FitSpec(K=K, **{**legacy_off, **_parse_tag(tag, attr.get("drop_benchmarks", ())),
                                    "beta_binomial": False, "effort_means": False,
                                    "human_delta_sd": LEGACY_HUMAN_DELTA_SD,
@@ -742,6 +780,8 @@ def _parse_tag(tag: str, drop_benchmarks: tuple = ()) -> dict:
             out[fl] = True
     if take("_noeffortmeans"):
         out["effort_means"] = False
+    if take("_noeffortnoise"):
+        out["effort_noise"] = False
     # Theta block, two grammars: today the skew-normal is the untagged default and the Gaussian
     # emits `_normaltheta`; from 2026-10-16 to 2026-10-20 the skew-normal was the option
     # `_thetaskew`. An untagged legacy folder holds a Gaussian fit, which its trace's spec says.
@@ -801,6 +841,9 @@ def _parse_tag(tag: str, drop_benchmarks: tuple = ()) -> dict:
         out["floors"] = False
     else:
         out["floors"] = take("_floors")
+    if take("_nofloorcens"):
+        out["floors"] = True              # the token exists on a floored fit only
+        out["floor_censor"] = False
     # Ceilings, two grammars: ON is untagged since 2026-10-21 and OFF emits `_noceiling`; until
     # then the option was `_ceilnoise`. An untagged legacy folder had none, which its spec says.
     if take("_ceilnoise"):
@@ -844,7 +887,7 @@ def _parse_tag(tag: str, drop_benchmarks: tuple = ()) -> dict:
 # flags are the folder's.
 _BASELINE_OFF = dict(loading_prior="normal", link="linear",
                      human_prior=False, human_merge=False,
-                     lineage_prior=False, lineage_bm=False, effort_means=False,
+                     lineage_prior=False, lineage_bm=False, effort_means=False, effort_noise=False,
                      time_prior=False,
                      theta_t=False, theta_skew=False, theta_general=False, general_sums=False,
                      orthogonal=False, simple_structure=False, share_conc=None, axis_pin=None, pin_offset=None, theta_pos=False,
@@ -886,11 +929,13 @@ def _check_round_trip(spec: FitSpec, trace_path: Path) -> None:
     # untagged folder with a Beta likelihood. And `effort_means`, untagged when ON since
     # 2026-10-03, every lineage trace from before sitting in an untagged folder without them.
     # `theta_skew` too: ON is untagged since 2026-10-20, every trace from before sitting in an
-    # untagged folder with the Gaussian block (or in a `_thetaskew` one).
+    # untagged folder with the Gaussian block (or in a `_thetaskew` one). `floor_censor` too,
+    # untagged when ON since 2026-12-22, and `effort_noise`, since 2026-12-23.
     if replace(got, floors=want.floors, pooled_noise=want.pooled_noise,
                beta_binomial=want.beta_binomial, effort_means=want.effort_means,
                theta_skew=want.theta_skew, no_humans=want.no_humans,
-               ceiling_noise=want.ceiling_noise) != want:
+               ceiling_noise=want.ceiling_noise, floor_censor=want.floor_censor,
+               effort_noise=want.effort_noise) != want:
         raise ValueError(f"spec round-trip failed: folder tag {folder_tag!r} names "
                          f"a different flag set than the recovered spec, whose own "
                          f"tag is {spec.tag!r}")

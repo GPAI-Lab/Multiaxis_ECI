@@ -107,6 +107,14 @@ PRIOR_SIGMA_B_POOLED = dict(mu_loc=math.log(0.05), mu_sd=0.5, tau_sd=0.5)
 # thousands of nats above the modes NUTS samples, found by MAP optimisation (2026-10-13, user:
 # floor at 0.005; mode A's smallest sigma_b are ~0.013).
 SIGMA_B_FLOOR = 0.005
+# Under effort_noise the noise a release's variants share is passed from one to the next on the logit
+# scale, divided by mu (1 - mu): 4 mu (1 - mu) is held at this value nearer 0 and 1 (mu within 1 % of a
+# bound). 4e-4 (0.01 %) until 2026-12-28 (user): there a move of 1e-5 of a difficulty moved the
+# likelihood by up to 3.5 nats, and a chain could freeze with a benchmark saturated (chain 24 of the 20261215
+# flagship, on ARC-AGI; the same starts sample soundly at 4e-2). It costs sound chains 1.4 nats. A fit
+# keeps the value it was sampled with (FitSpec.noise_min_4v, the canonical fit's mirt_noise_min_4v).
+NOISE_MIN_4V = 4e-2
+LEGACY_NOISE_MIN_4V = 4e-4     # that of an effort_noise trace which does not record its value
 # Ceilings (K-axis default since 2026-10-21, --no-ceiling opts out): each benchmark's ceiling d_b = 1 - e_b, e_b the share of items a
 # perfect model still fails (wrong keys, two defensible answers, judge disagreement). With a share
 # e of wrong keys, mu = c + (1 - c - e) * sigmoid(eta): the gap below 1 is e whatever the chance
@@ -415,6 +423,14 @@ SAMPLE_KW = dict(
     progressbar=True,
 )
 
+# Warm-up of an exploration (K-axis) fit, 4,000 steps since 2026-12-27 (user), 2,000 before. The 49
+# chains of the K=4 flagship on the 2026-12-15 data still remembered their starts: the share of them
+# in the arrangement of the old saturated benchmarks that none enters later (GSM8K on axis 1,
+# OpenBookQA on 3, TriviaQA on 2) fell from 27 % to 16 % over the 2,000 kept steps. As many steps
+# more before the first kept one should halve it at the start; a chain then takes about 1.5 times as
+# long.
+EXPLORATION_TUNE = 4000
+
 # ── ECI affine anchors (For comparability) ───────────────────────────────
 # IDs match `model_version` in 0_input/all_scores_flat.csv. The two rows closest to Epoch's own
 # anchors, read at the source on 2026-11-19 (user decision the same day; until then the October
@@ -601,11 +617,12 @@ REFERENCE_ECI_DATES: dict[str, str] = {
 
 PPC_SEED      = 42
 PIT_TIE_SEED  = 0
-# LOO-PIT (ppc.compute_gof): an observation whose PSIS Pareto k exceeds this has importance
-# weights too unstable to stand exactly for a refit without it (Vehtari et al. 2024). It is
-# COUNTED (`pit_n_pareto_k_high`), not left out: since 2026-12-21 (user) every score enters the
-# calibration summaries and figures, because k is high precisely when the score surprises the fit
-# and dropping those rows hides the PIT's tails. On the 12-02 K=4 flagship 14% of the scores.
+# LOO-PIT (ppc.compute_gof): an observation whose Pareto k exceeds this has importance weights too
+# unstable to stand exactly for a refit without it (Vehtari et al. 2024). It is COUNTED
+# (`pit_n_pareto_k_high`), not left out: since 2026-12-21 (user) every score enters the calibration
+# summaries and figures, because k is high precisely when the score surprises the fit and dropping
+# those rows hides the PIT's tails. Since 2026-12-22 the PIT is the integrated one
+# (`integrated_pit`), which needs far less of these weights.
 # The frozen blog post's figure script still filters on it, so the name stays.
 PIT_PARETO_K_MAX = 0.7
 DENSITY_SEED  = 1

@@ -1,17 +1,19 @@
 """Posterior predictive checks and goodness-of-fit metrics.
 
 The calibration check is the leave-one-out PIT: u_n = P(Y_rep <= y_n) under the predictive of
-a fit WITHOUT observation n, approximated by Pareto-smoothed importance sampling of the
-posterior draws (PSIS-LOO, weights from the pointwise log-likelihood). The in-sample PIT it
-replaced scores each observation against a posterior that has seen it, which pulls u toward
-0.5 (a hump on the 2026-10-03 flagship, 196 draws in the first decile for 513 expected) and
-cannot tell an over-wide predictive from that overfit. Every observation enters the summaries,
-those with a Pareto k above config.PIT_PARETO_K_MAX included (their PIT is a rougher PSIS
-approximation, and their count is reported as `pit_n_pareto_k_high`): k is high because the
-score surprises the fit, so leaving those rows out drops the extreme PITs and makes the fit look
-more cautious than it is (2026-12-21: the 12-02 flagship's variance 0.068 on k <= 0.7 against
-0.075 on every score). A trace without a log_likelihood group falls back to the in-sample PIT,
-and the metrics say which one they hold (`pit_kind`).
+a fit WITHOUT observation n. Three versions, named by `pit_kind`:
+  * `loo-integrated`, the default (user, 2026-12-22): the release's level (or the ability of a
+    model outside the chains) is drawn without the score and the rest reweighted
+    (`integrated_pit`);
+  * `loo-psis`, for the fits it does not cover: every posterior draw reweighted by Pareto-smoothed
+    importance sampling on the pointwise log-likelihood. It under-corrects the scores that weigh
+    on their model's ability, and reads as more cautious (0.075 against 0.078 on the 2026-12-02
+    flagship, 0.083 if calibrated);
+  * `in-sample`, for a trace without a log_likelihood group: each score judged by a posterior that
+    has seen it, which pulls u toward 0.5 and cannot tell an over-wide predictive from that.
+Every observation enters the summaries, those with a Pareto k above config.PIT_PARETO_K_MAX
+included and counted (`pit_n_pareto_k_high`): k is high because the score surprises the fit, so
+leaving those rows out drops the extreme PITs (2026-12-21).
 
 PIT excludes the boundary-clipped rows on BOTH sides (exact zeros and scores
 at/above 1 - ECI_EPS): the model never saw those observed values, and an
@@ -69,7 +71,10 @@ def _pull_flat(post, names: list[str], max_draws: int) -> list[np.ndarray]:
 
 def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
                seed: int, n_eff: np.ndarray | None = None,
-               binomial_n: np.ndarray | None = None) -> np.ndarray:
+               binomial_n: np.ndarray | None = None,
+               floor_c: np.ndarray | None = None,
+               phi_obs: np.ndarray | None = None,
+               item_scale: np.ndarray | None = None) -> np.ndarray:
     """Draw Beta(mu*phi, (1-mu)*phi) per observation — the shared tail of every
     MIRT posterior predictive. mu: (S, n_obs); phi_flat: (S, n_benchmarks).
 
@@ -82,8 +87,18 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
     binomial_n: per-observation item count of a Beta-binomial fit (data.load_binomial_n, NaN =
     Beta): those cells draw k ~ Binomial(N, p) on the Beta draw p and return k / N, the
     likelihood the model scored.
+
+    floor_c: the chance floors of a fit that censors at them (floor_censor): a draw below its
+    benchmark's floor is raised to it, as the observed scores were.
+
+    phi_obs: one precision per observation, (S, n_obs), instead of `phi_flat`'s per benchmark.
+
+    item_scale: factor on the item count per observation, (S, n_obs) (models/mirt.effort_filter: a
+    score predicted from the release's others on the same questions): k ~ Binomial(N scale, p),
+    rounded to the nearest of the N + 1 scores.
     """
-    phi_obs = phi_flat[:, data.bench_idx]
+    if phi_obs is None:
+        phi_obs = phi_flat[:, data.bench_idx]
     if n_eff is not None:
         phi_obs = 1.0 / (1.0 / np.asarray(n_eff, dtype=np.float64)
                          + 1.0 / (1.0 + phi_obs)) - 1.0
@@ -97,8 +112,29 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
         n = np.asarray(binomial_n, dtype=np.float64)
         on = np.isfinite(n) & (n > 0)
         n_int = np.rint(n[on]).astype(np.int64)
-        y[:, on] = rng.binomial(n_int, y[:, on]) / n_int
+        if item_scale is None:
+            y[:, on] = rng.binomial(n_int, y[:, on]) / n_int
+        else:
+            m = np.rint(n_int * item_scale[:, on]).astype(np.int64)
+            y[:, on] = np.rint(rng.binomial(m, y[:, on]) / m * n_int) / n_int
+    if floor_c is not None:
+        lo = np.asarray(floor_c, dtype=np.float64)[data.bench_idx]
+        if data.raised is not None:        # the raised scores' own value, so that ties are exact
+            lo = np.where(data.raised, data.scores, lo)
+        y = np.maximum(y, lo)
     return y
+
+
+def tie_shares(data: ECIData, seed: int = PIT_TIE_SEED) -> np.ndarray | None:
+    """(n_obs,) the share of the mass tied with the observed score that its PIT counts, NaN where
+    each draw is split at random (one half on average). A score raised to the chance floor is tied
+    with everything the model puts at or below it, often a third of the mass: one uniform per
+    score spreads its PIT over that mass instead of piling it at the middle. None when no score
+    was raised."""
+    if data.raised is None or not data.raised.any():
+        return None
+    u = np.random.default_rng([seed, 1]).uniform(size=data.n_obs)
+    return np.where(data.raised, u, np.nan)
 
 
 def posterior_predictive_mirt(trace, data: ECIData,
@@ -138,6 +174,12 @@ def posterior_predictive_mirt(trace, data: ECIData,
 
     binomial_n: per-observation item count of a Beta-binomial fit (data.load_binomial_n);
     detected from the trace's `mirt_beta_binomial` attr when omitted.
+
+    Under effort_noise each score is replicated from its own total noise, of a size drawn for it
+    (models/mirt.NOISE_SIZE_NODES): the replicates of two effort variants are not correlated.
+
+    A trace whose `mirt_floor_censor` attr is on has its draws raised to the chance floors, as
+    the observed scores were.
     """
     post = trace.posterior
     if censor_eps is None and json.loads(post.attrs.get("mirt_censor_bounds", "false")):
@@ -197,7 +239,17 @@ def posterior_predictive_mirt(trace, data: ECIData,
         mu = c_obs + (1.0 - c_obs) * mu
     if return_mean:
         return mu
-    y = _beta_draw(mu, phi, data, seed, n_eff=n_eff, binomial_n=binomial_n)
+    censored = floor_c is not None and json.loads(post.attrs.get("mirt_floor_censor", "false"))
+    phi_obs = None
+    if "noise_tau" in post:
+        from multiaxis_eci.models.mirt import NOISE_SIZE_NODES, noise_size_factors
+        factors = np.stack(noise_size_factors(_pull_flat(post, ["noise_tau"], max_draws)[0]), -1)
+        size = np.random.default_rng([seed, 1]).choice(
+            len(NOISE_SIZE_NODES), size=mu.shape, p=[w for _, w in NOISE_SIZE_NODES])
+        f2 = np.take_along_axis(factors, size, axis=1) ** 2
+        phi_obs = np.maximum((1.0 + phi[:, data.bench_idx]) / f2, 1.02) - 1.0
+    y = _beta_draw(mu, phi, data, seed, n_eff=n_eff, binomial_n=binomial_n,
+                   floor_c=floor_c if censored else None, phi_obs=phi_obs)
     if censor_eps is not None:
         lo = np.asarray(censor_eps, dtype=np.float64)
         y = np.clip(y, lo, 1.0 - lo)
@@ -319,8 +371,10 @@ def pointwise_log_lik(trace, max_draws: int = 2000) -> np.ndarray | None:
     """(S, n_obs) pointwise log-likelihood draws, flattened and thinned exactly as the
     posterior predictives above thin the posterior (`_pull_flat` with the same `max_draws`),
     so row s of both is the same draw. None when the trace has no log_likelihood group (a
-    posterior-only subset, a fit sampled without it): the PIT is then in-sample."""
-    if "log_likelihood" not in trace.groups():
+    posterior-only subset, a fit sampled without it): the PIT is then in-sample. None too under
+    effort_noise, whose terms are those of all the scores of a release on a benchmark together:
+    reweighting by them does not leave one score out (`integrated_pit` does)."""
+    if "log_likelihood" not in trace.groups() or "noise_tau" in trace.posterior:
         return None
     ll = trace.log_likelihood
     if "chain" not in ll.dims or ll.sizes["chain"] != trace.posterior.sizes["chain"] \
@@ -347,19 +401,24 @@ def pit_values(y_rep_flat: np.ndarray,
                 scores: np.ndarray,
                 exclude_mask: np.ndarray,
                 tie_seed: int = PIT_TIE_SEED,
-                log_lik_flat: np.ndarray | None = None):
+                log_lik_flat: np.ndarray | None = None,
+                ties: np.ndarray | None = None):
     """PIT u_n = P(Y_rep ≤ y_n), skipping the rows in `exclude_mask`
     (the boundary-clipped observations — see `boundary_mask`).
 
     With `log_lik_flat` (aligned with `y_rep_flat`, see `pointwise_log_lik`) the PIT is
     leave-one-out: each draw weighs by its PSIS-LOO weight for that observation, and the
-    return is (pit, pareto_k). Without it, the in-sample PIT (uniform weights) alone."""
+    return is (pit, pareto_k). Without it, the in-sample PIT (uniform weights) alone.
+    `ties`: `tie_shares` of the data."""
     nonzero = ~exclude_mask
     y_rep_u = y_rep_flat[:, nonzero]
     y_obs_u = scores[nonzero][None, :]
 
     rng = np.random.default_rng(tie_seed)
     tie_break = rng.uniform(size=y_rep_u.shape)
+    if ties is not None:
+        t = ties[nonzero]
+        tie_break = np.where(np.isfinite(t), t, tie_break)
     below = (y_rep_u < y_obs_u) + tie_break * (y_rep_u == y_obs_u)
     if log_lik_flat is None:
         return below.mean(axis=0)
@@ -392,23 +451,31 @@ def _bayesian_r2(mu_flat: np.ndarray | None, scores: np.ndarray,
 
 def compute_gof(y_rep_flat: np.ndarray, data: ECIData,
                 mu_flat: np.ndarray | None = None,
-                log_lik_flat: np.ndarray | None = None) -> GoFResults:
-    """Fit metrics and the calibration PIT. `log_lik_flat` (`pointwise_log_lik` of the same
-    trace, same `max_draws`) makes the PIT leave-one-out, summarised on every non-boundary row
-    (`pit_n_pareto_k_high` counts those whose Pareto k exceeds config.PIT_PARETO_K_MAX); without
-    it the PIT is in-sample."""
+                log_lik_flat: np.ndarray | None = None,
+                integrated=None) -> GoFResults:
+    """Fit metrics and the calibration PIT. `integrated` (`integrated_pit.for_idata` of the same
+    chains) gives the integrated leave-one-out PIT, the one to report. Without it,
+    `log_lik_flat` (`pointwise_log_lik` of the same trace, same `max_draws`) gives the PSIS one,
+    and without either the PIT is in-sample. Every non-boundary row enters the summaries;
+    `pit_n_pareto_k_high` counts those whose Pareto k exceeds config.PIT_PARETO_K_MAX."""
     y_pred_mean = y_rep_flat.mean(axis=0)
     if log_lik_flat is not None and log_lik_flat.shape != y_rep_flat.shape:
         raise ValueError(f"log-likelihood draws {log_lik_flat.shape} do not match the "
                          f"predictive draws {y_rep_flat.shape}: thin both with the same "
                          "max_draws")
-    if log_lik_flat is None:
-        pit_all, pareto_k = pit_values(y_rep_flat, data.scores, boundary_mask(data)), None
-        pit = pit_all
+    keep = ~boundary_mask(data)
+    if integrated is not None:
+        w, pareto_k = loo_weights(integrated.log_dens[:, keep])
+        pit_all = np.clip((w * integrated.below[:, keep]).sum(axis=0), 0.0, 1.0)
+        pit, kind = pit_all, "loo-integrated"
+    elif log_lik_flat is None:
+        pit_all = pit_values(y_rep_flat, data.scores, boundary_mask(data), ties=tie_shares(data))
+        pareto_k = None
+        pit, kind = pit_all, "in-sample"
     else:
         pit_all, pareto_k = pit_values(y_rep_flat, data.scores, boundary_mask(data),
-                                       log_lik_flat=log_lik_flat)
-        pit = pit_all
+                                       log_lik_flat=log_lik_flat, ties=tie_shares(data))
+        pit, kind = pit_all, "loo-psis"
     resid = data.scores - y_pred_mean
 
     # A data set of boundary rows only leaves nothing to summarise.
@@ -436,12 +503,15 @@ def compute_gof(y_rep_flat: np.ndarray, data: ECIData,
         "ks_p":                        float(ks_p),
         "pit_mean":                    float(pit.mean()) if pit.size else float("nan"),
         "pit_var":                     float(pit.var()) if pit.size else float("nan"),
-        "pit_kind":                    "in-sample" if pareto_k is None else "loo",
+        "pit_kind":                    kind,
         "pit_n":                       int(pit.size),
         "pit_n_pareto_k_high":         0 if pareto_k is None
                                        else int((pareto_k > PIT_PARETO_K_MAX).sum()),
         "zero_pred_below_threshold":   zero_below_c,
     }
+    if integrated is not None:
+        # Human tiers: their ordered prior is not integrated, their weights are plain PSIS.
+        metrics["pit_n_not_integrated"] = int((~integrated.integrated[keep]).sum())
     return GoFResults(
         y_rep_flat=y_rep_flat, y_pred_mean=y_pred_mean, pit=pit, metrics=metrics,
         pit_all=pit_all, pareto_k=pareto_k,

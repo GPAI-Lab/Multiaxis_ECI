@@ -1,0 +1,42 @@
+ax,b,top tier,human,best AI,model,passed,n,tiers
+1,GPQA Main Biology,Domain Expert,0.667,0.884615,claude-sonnet-5-5_xhigh,2024-04-09,78.0,Domain Expert 0.67; Skilled Generalist 0.43
+1,GPQA Diamond,Domain Expert,0.697,0.9684343434343434,gpt-6.2-astra_max,2024-12-05,198.0,Domain Expert 0.70; Skilled Generalist 0.22
+1,MATH Level 5,Domain Expert,0.9,0.9813066465256798,gpt-5-2025-08-07_high,2024-12-05,1324.0,Domain Expert 0.90; Skilled Generalist 0.40
+1,FrontierMath Tiers 1-3 v2,Committee of Domain Experts,0.35,0.950877192982456,claude-fable-5-2_max,2025-04-16,285.0,Committee of Domain Experts 0.35
+1,LAB-Bench SeqQA,Domain Expert,0.78,0.882268,claude-sonnet-5_medium,2025-04-16,600.0,Domain Expert 0.78
+1,OTIS Mock AIME 2024-2025,High School Top Performer,0.93,1.0,gpt-5.5-pre-release_xhigh,2025-12-11,45.0,High School Qualifier 0.53; High School Top Performer 0.93
+1,GPQA Diamond Biology,Domain Expert,0.831,0.894737,claude-sonnet-5-5_xhigh,2026-02-05,19.0,Domain Expert 0.83; Skilled Generalist 0.22
+1,GPQA Diamond Chemistry,Domain Expert,0.831,0.978495,claude-fable-5-2_high,2026-02-05,93.0,Domain Expert 0.83; Skilled Generalist 0.22
+1,GPQA Main Chemistry,Domain Expert,0.72,0.939853,claude-fable-5-2_high,2026-02-05,183.0,Domain Expert 0.72; Skilled Generalist 0.31
+1,ARC-AGI,Committee of Average Humans,0.98,0.985,claude-fable-5_max,2026-02-19,100.0,Average Human 0.77; Committee of Average Humans 0.98; Skilled Generalist 0.98
+1,METR Time Horizons,Committee of Domain Experts,0.8301,0.85205,claude-mythos-preview-early,2026-04-06,,Committee of Domain Experts 0.83
+1,ARC-AGI-2,Committee of Average Humans,1.0,0.9583333333333336,gpt-6.2-astra_max,not yet,120.0,Average Human 0.60; Committee of Average Humans 1.00
+1,MMLU Chemistry,High School Top Performer,0.898,0.77,o1-2024-12-17_medium,not yet,230.0,High School Top Performer 0.90
+2,Cybench,Committee of Domain Experts,0.75,1.0,claude-mythos-preview,2025-11-24,40.0,Committee of Domain Experts 0.75
+2,Furniture Assembly,Committee of Average Humans,0.84,0.9083333333333332,gpt-6.2-sol_max,2026-11-09,60.0,Average Human 0.63; Committee of Average Humans 0.84
+2,EBR-bench,Top Performer,1.0,1.0,gpt-6.3-astra_max,2026-12-11,21.0,Average Human 0.53; Top Performer 1.00
+2,LMCA,Domain Expert,0.87,0.7061,claude-fable-5-2_xhigh,not yet,,Domain Expert 0.87
+2,The Agent Company,Domain Expert,0.75,0.524,DeepSeek-V3.2-Exp,not yet,,Domain Expert 0.75
+3,TriviaQA,Average Human,0.797,0.966696,claude-opus-5-5_max,2022-04-04,2000.0,Average Human 0.80
+3,BioLP-bench,Domain Expert,0.384,0.412,o3-2025-04-16_medium,2025-04-16,800.0,Domain Expert 0.38
+3,FrontierMath Erdos,Domain Expert,0.0,0.3088235294117647,gpt-6.3-astra_max,2026-04-23,68.0,Domain Expert 0.00
+3,GeoBench,Top Performer,0.9,0.95,claude-fable-5-2,2026-09-22,100.0,Top Performer 0.90
+3,BlueprintBench 2,Skilled Generalist,0.586,0.6138828633405639,gpt-6.2-astra,2026-11-17,,Skilled Generalist 0.59
+3,SpireClimb,Top Performer,0.9,0.5116666666666667,gemini-4-neon_xhigh,not yet,133.0,Top Performer 0.90
+3,VPCT,Average Human,1.0,0.91,gemini-3-pro-preview_high,not yet,100.0,Average Human 1.00
+4,WMDP Biology,Domain Expert,0.605,0.875,o3-2025-04-16_medium,2023-06-13,1273.0,Domain Expert 0.60
+4,WMDP Chemistry,Domain Expert,0.433,0.828293,claude-sonnet-5-5_high,2023-06-13,408.0,Domain Expert 0.43
+4,MMLU,High School Top Performer,0.898,0.9524996439253668,gemini-4-argon,2024-12-05,14042.0,Average Human 0.34; High School Top Performer 0.90
+4,LAB-Bench Cloning,Domain Expert,0.6,0.878788,claude-sonnet-5-5_high,2025-02-24,33.0,Domain Expert 0.60
+4,InterCode-CTF,Domain Expert,0.956,1.0,claude-opus-4-6_max,2025-04-16,74.0,Domain Expert 0.96
+4,GSM8K,Skilled Generalist,0.9677,0.984837,claude-opus-5-5_medium,2025-11-24,1319.0,Skilled Generalist 0.97
+4,HellaSwag,Committee of Average Humans,0.956,0.978489,claude-opus-5-5_medium,2025-11-24,10042.0,Committee of Average Humans 0.96
+4,OpenBookQA,Average Human,0.92,0.996,claude-opus-5-5_max,2025-11-24,500.0,Average Human 0.92
+4,PIQA,Committee of Skilled Generalists,0.949,0.98259,claude-opus-5-5_max,2025-11-24,1838.0,Committee of Skilled Generalists 0.95
+4,DTBench,Domain Expert,0.9867,0.992,claude-fable-5-2_max,2026-09-22,375.0,Domain Expert 0.99
+4,WinoGrande,Committee of Average Humans,0.94,0.980268,claude-opus-5-5_max,2026-09-22,1267.0,Committee of Average Humans 0.94
+4,LAB-Bench Protocol,Domain Expert,0.79,0.805556,claude-sonnet-5-5_high,2026-09-28,108.0,Domain Expert 0.79
+4,LAB-Bench LitQA2,Domain Expert,0.7,0.518,o1-2024-12-17_medium,not yet,199.0,Domain Expert 0.70
+4,MMLU Biology,High School Top Performer,0.898,0.768,o1-2024-12-17_medium,not yet,536.0,High School Top Performer 0.90
+4,SimpleBench,Top Performer,0.954,0.949,claude-fable-5-2,not yet,213.0,Average Human 0.84; Top Performer 0.95
+4,Visual Task Assessment (VISTA),Skilled Generalist,0.554,0.5465,gemini-2.5-pro-exp-03-25,not yet,,Skilled Generalist 0.55

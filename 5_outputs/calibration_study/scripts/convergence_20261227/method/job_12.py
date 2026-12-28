@@ -1,0 +1,1 @@
+H=np.concatenate([load(ch,[200,500,800]) for ch in (0,3,8,12,17,20,21,27,31,34,37,42,46,49)]); np.savez(O+"healthy.npz",H=H,X24=X24,L=np.array([lpg(x)[0] for x in H]),jD=sl["D_z"].start+bn.index("ARC-AGI"),jt=sl["tau_CD_log__"].start,s=MT["diagonal (215)"][0]); print(H.shape)

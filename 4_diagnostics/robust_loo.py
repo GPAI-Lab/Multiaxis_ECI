@@ -90,7 +90,8 @@ def subset_observations(data, keep: np.ndarray):
         data, scores=data.scores[idx], zero_score_mask=data.zero_score_mask[idx],
         model_idx=data.model_idx[idx], bench_idx=data.bench_idx[idx], n_obs=len(idx),
         n_obs_per_model=np.bincount(data.model_idx[idx], minlength=data.n_models),
-        n_eff=None if data.n_eff is None else data.n_eff[idx])
+        n_eff=None if data.n_eff is None else data.n_eff[idx],
+        raised=None if data.raised is None else data.raised[idx])
 
 
 def build_model(trace_path: Path, keep: np.ndarray | None = None):
@@ -128,7 +129,9 @@ def build_model(trace_path: Path, keep: np.ndarray | None = None):
         floor_c=floor_c, ceiling_noise=spec.ceiling_noise, known_se=spec.known_se,
         known_ceiling=load_benchmark_ceilings(fit_data) if spec.ceiling_noise else None,
         ceiling_lower=load_observed_best(fit_data) if spec.ceiling_noise else None,
-        censor_eps=censor_eps, binomial_n=binomial_n, pooled_noise=spec.pooled_noise,
+        censor_eps=censor_eps, binomial_n=binomial_n, floor_censor=spec.floor_censor,
+        effort_noise=spec.effort_noise, noise_min_4v=spec.noise_min_4v,
+        pooled_noise=spec.pooled_noise,
         sigma_b_floor=spec.sigma_b_floor,
         shared_base_zsn=not spec.private_bases, time_t=time_t, theta_t_cells=spec.theta_t,
         theta_skew=spec.theta_skew,
@@ -177,6 +180,11 @@ def run_mode(trace_path: Path, label: str, chain: int, chains: int, draws: int, 
     from multiaxis_eci.models.mirt import align_effort_sign
 
     model, data, post = build_model(trace_path)
+    if "noise_tau" in model.named_vars:
+        # the mixture weighs each score by 1 / p(y_i | theta): under effort_noise the model's own
+        # terms are those of all the scores of a release on a benchmark together
+        raise SystemExit("robust_loo does not cover the noise shared between effort variants: "
+                         "use integrated_loo.py")
     gap = check_rebuild(model, post, trace_path, chain)
     print(f"rebuilt model reproduces the trace's log-likelihood to {gap:.2e}", flush=True)
     with xr.open_dataset(trace_path, group="log_likelihood") as ll:

@@ -92,7 +92,8 @@ def main() -> None:
     if spec.link not in ("linear", "semicomp0"):
         sys.exit(f"{trace.name}: the placement handles the compensatory and semicomp0 links, "
                  f"not {spec.link}")
-    idata = spec.open_posterior(keep=("A", "theta", "tau_A", "D", "phi_b", "comp_beta", "ceiling_d"),
+    idata = spec.open_posterior(keep=("A", "theta", "tau_A", "D", "phi_b", "comp_beta", "ceiling_d",
+                                      "noise_tau"),
                                 path=trace, chains=chains)
     # semicomp0: the softmin eta at the chains' median sharpness
     beta = (float(idata.posterior["comp_beta"].median()) if spec.link == "semicomp0" else None)

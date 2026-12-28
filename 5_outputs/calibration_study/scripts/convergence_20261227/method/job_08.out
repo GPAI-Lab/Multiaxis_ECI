@@ -1,0 +1,16 @@
+group 281 models ['gpt-5.6-sol_low']
+ARC-AGI ceiling 1.0
+   gpt-5.6-sol_high score 0.97 eta 9.1
+   gpt-5.6-sol_low score 0.745 eta 1.4
+   gpt-5.6-sol_max score 0.965 eta 11.4
+   gpt-5.6-sol_medium score 0.925 eta 11.5
+   gpt-5.6-sol_xhigh score 0.975 eta 12.1
+D_z + 0 logp change 0.0 | D_z + 1e-06 logp change -3.75 | D_z + 1e-05 logp change -34.44 | D_z + 0.0001 logp change -107.14 | D_z + 0.001 logp change -182.42 | D_z + 0.01 logp change -464.44 | D_z + 0.1 logp change -636.34 | 
+healthy chain, ARC-AGI eta shifted by 0 logp -24646 |grad D_z ARC-AGI| 187.3
+healthy chain, ARC-AGI eta shifted by 2 logp -27391 |grad D_z ARC-AGI| 12022.9
+healthy chain, ARC-AGI eta shifted by 4 logp -37964 |grad D_z ARC-AGI| 12760.2
+healthy chain, ARC-AGI eta shifted by 6 logp -42544 |grad D_z ARC-AGI| 6952.7
+healthy chain, ARC-AGI eta shifted by 8 logp -44485 |grad D_z ARC-AGI| 320.3
+healthy chain, ARC-AGI eta shifted by 10 logp -44361 |grad D_z ARC-AGI| 885.2
+healthy chain, ARC-AGI eta shifted by 12 logp -43774 |grad D_z ARC-AGI| 1852.1
+job time 0.2 s

@@ -15,20 +15,24 @@ from multiaxis_eci.viz.style import DASHBOARD, FigureStyle, apply_fonts
 def pit_hist_fig(pit: np.ndarray, n_bins: int = 20, *, style: FigureStyle = DASHBOARD,
                  title: str | None = "", h0_band: bool = True,
                  note: bool = True, loo: bool = True,
-                 n_pareto_high: int | None = None) -> go.Figure:
+                 n_pareto_high: int | None = None, kind: str | None = None) -> go.Figure:
     """PIT histogram against the uniform density: calibration in one panel.
 
-    u_n = P(Y_rep <= y_n) under the leave-one-out predictive (`loo`, ppc.compute_gof's
-    PSIS-LOO weights, the default) or, `loo=False`, the in-sample one, for a trace without
-    pointwise log-likelihood; a calibrated fit puts the bars flat on
+    u_n = P(Y_rep <= y_n) under the leave-one-out predictive (`loo`, the default) or,
+    `loo=False`, the in-sample one, for a trace without pointwise log-likelihood. `kind`
+    (ppc.compute_gof's `pit_kind`) takes the place of `loo` when given, and a PSIS leave-one-out
+    says so in the title: the integrated one is the reference (integrated_pit); a calibrated fit puts the bars flat on
     the dotted density-1 line. `h0_band` shades the 95% band a uniform sample of this size would
     stay in; `note` writes n and the PIT variance under the x title (uniform 1/12: a variance
     below it means intervals wider than the data needs), and with `n_pareto_high` how many of the
     n have a Pareto k above config.PIT_PARETO_K_MAX (kept in, their PIT a rougher PSIS
     approximation). `title=None` leaves the description to the caption.
     """
+    if kind is not None:
+        loo = kind != "in-sample"
     if title == "":
-        title = "LOO-PIT histogram" if loo else "PIT histogram (in-sample)"
+        title = ("LOO-PIT histogram (PSIS)" if kind == "loo-psis" else
+                 "LOO-PIT histogram" if loo else "PIT histogram (in-sample)")
     n = len(pit)
     p = 1 / n_bins
     se = np.sqrt(p * (1 - p) / n)
@@ -72,8 +76,10 @@ def pit_hist_fig(pit: np.ndarray, n_bins: int = 20, *, style: FigureStyle = DASH
     return apply_fonts(fig, style)
 
 
-def pit_ecdf_fig(pit: np.ndarray, loo: bool = True) -> go.Figure:
-    name = "LOO-PIT" if loo else "PIT (in-sample)"
+def pit_ecdf_fig(pit: np.ndarray, loo: bool = True, kind: str | None = None) -> go.Figure:
+    if kind is not None:
+        loo = kind != "in-sample"
+    name = ("LOO-PIT (PSIS)" if kind == "loo-psis" else "LOO-PIT" if loo else "PIT (in-sample)")
     sorted_pit = np.sort(pit)
     ecdf_y = np.arange(1, len(pit) + 1) / len(pit)
     ks_band = 1.358 / np.sqrt(len(pit))
