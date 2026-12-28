@@ -1,10 +1,10 @@
 # Contrôle des scores du flagship (données du 15 décembre), 27 décembre 2026
 
-Trois agents ont exploré les 6 197 scores de l'ajustement : un depuis les moins probables, un par groupes de scores, un sur les résultats eux-mêmes. **Validé par Jérémy le 27 décembre au soir et corrigé pour la prochaine version des données : nᵒˢ 1 à 6** (les dix erreurs confirmées, les nombres de questions, HELM Lite). L'ajustement actuel n'est pas touché. **Tranchés le 28 décembre : nᵒˢ 7 à 10** (section D). Reste le n° 11.
+Trois agents ont exploré les 6 197 scores de l'ajustement : un depuis les moins probables, un par groupes de scores, un sur les résultats eux-mêmes. **Validé par Jérémy le 27 décembre au soir et corrigé pour la prochaine version des données : nᵒˢ 1 à 6** (les dix erreurs confirmées, les nombres de questions, HELM Lite). L'ajustement actuel n'est pas touché. **Tranchés le 28 décembre : nᵒˢ 7 à 11** (section D).
 
 Les corrections sont sur deux branches `score-audit-20261227`, commitées le 28 décembre, pas encore réunies avec le nouveau bruit : `../benchmark-data-pipeline-audit1227` (scores) et `../Multiaxis_ECI-audit1227` (nombres de questions, `MMLU (HELM Lite)` à part ; MBF garde une seule série MMLU).
 
-- `scores_checked.csv` : 112 scores contrôlés un par un (verdict, preuve, source, action). Verdicts : 10 erreurs confirmées, 15 probables, 17 incertains, 15 déjà traités, 55 authentiques.
+- `scores_checked.csv` : 112 scores contrôlés un par un (verdict, preuve, source, action). Verdicts : 10 erreurs confirmées, 14 probables, 17 incertains, 15 déjà traités, 56 authentiques.
 - `patterns_checked.csv` : 12 motifs contrôlés par groupes.
 - `scripts/scores_with_probability.py` : la probabilité de chaque score, le score lui-même mis de côté.
 - `findings/` : scripts et tables des constats sur les capacités.
@@ -67,6 +67,12 @@ Seul le premier dépasse le bruit. La règle `qwen-thinking` du pipeline (répon
 - **N° 10, GBAEval : les trois scores restent.** Vérifié sur les données publiques :
   - *Gemini 3.1 Pro* : l'exécution est réelle. Son dépôt (https://github.com/mechanize-work/gba-eval-attempt-gemini-pro) compte 76 commits, des sauvegardes jusqu'à 19 h 50, un émulateur en Rust et une transcription qui finit sur « 24 hours reached ». Les 0 heure et 0 jeton du fichier sont des champs non remplis (Grok 4.5 a aussi 0 jeton, avec 0,654).
   - *MiniMax M2.7 et GLM-5.1* : 24 h chacun, aucune version qui compile (« Build failed », 0 sauvegarde notée). C'est un échec à la tâche, que le benchmark compte 0. GLM-5.1 n'a que 5,7 millions de jetons, contre 60 millions à 2,4 milliards pour les autres exécutions du même outil (goose) : une panne est possible, mais ni dépôt ni transcription ne sont publiés pour ces deux modèles. Sans preuve, pas de retrait.
+
+- **N° 11, scores RAND et PaLM** (chaque indice revérifié à la source avant d'appliquer) :
+  - *Claude 3 Sonnet, GPQA Main et Diamond Chemistry* : **retirés**. Les 93 questions Diamond font partie des 183 de Main ; 41 et 45 bonnes réponses en laissent 4 sur les 90 autres, où le hasard en donne 22. L'un des deux scores est faux, sans qu'on sache lequel.
+  - *Mistral Large 2407, MMLU Pro Chemistry* : **retiré**. 83,4 en chimie et 83,3 en biologie, contre 63,1 et 82,7 chez TIGER-Lab ; c'est le seul modèle de RAND aussi bon en chimie qu'en biologie. Probable, pas prouvé : la chimie de RAND dépasse aussi celle de TIGER-Lab pour d'autres modèles, jusqu'à 16,8 points.
+  - *Mistral 7B v0.1, 5 scores* : gardés. Ils sont sous le hasard ou tout près, et le modèle lit les premiers « au hasard ou en dessous ».
+  - *PaLM 540B, ARC AI2 (0,852)* : **gardé, l'audit se trompait**. L'article d'origine (https://arxiv.org/abs/2203.11171, tableau 3) donne 85,2 pour une seule réponse avec raisonnement et 88,7 avec vote. Le 0,601 est un score à un exemple, sans raisonnement ; le pipeline garde le meilleur réglage de chaque modèle.
 
 ## Écart déjà présent entre l'ajustement et les données à jour
 
