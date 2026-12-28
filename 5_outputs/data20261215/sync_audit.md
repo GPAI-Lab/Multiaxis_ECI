@@ -5,27 +5,17 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 | level | findings |
 |---|---|
 | BLOCK | 0 |
-| DECIDE | 1 |
-| CHECK | 12 |
-| INFO | 3 |
-
-## DECIDE
-
-**new benchmark**
-- `MMLU (HELM Lite)`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
-
+| DECIDE | 0 |
+| CHECK | 10 |
+| INFO | 2 |
 
 ## CHECK
 
 **provenance**
-- `1fd6ab0ae`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
-
-**score revised**
-- `MMLU / Qwen-1_8B`: 0.282 -> 0.446: an upstream revision (source page, METR/AISI update) or an identity change?
-- `MMLU / Qwen-7B`: 0.450 -> 0.582: an upstream revision (source page, METR/AISI update) or an identity change?
+- `b93d12572`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
 
 **scores dropped**
-- `55`: scores of models still present are gone: MMLU (46), GPQA Main Biology (3), MMLU Biology (3), MMLU-Pro (1), GPQA Diamond (1), GDPval (1)
+- `3`: scores of models still present are gone: GPQA Diamond Chemistry (1), GPQA Main Chemistry (1), MMLU Pro Chemistry (1)
 
 **openness to re-check**
 - `mistral-large-4-0`: API public preview on 2026-10-06; the weights (mistralai/Mistral-Large-4-1T-A52B, private on 2026-10-20) are public on Hugging Face on 2026-11-18 and Epoch dates the open release 2026-10-29, inside the 30-day window that closed on 2026-11-05. Re-checked 2026-11-18: open
@@ -41,10 +31,7 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 ## INFO
 
 **provenance**
-- `20261215`: pipeline commit 1fd6ab0ae, run 20261215
-
-**new benchmark**
-- `MMLU (HELM Lite)`: 46 test-takers, category Domain Specific Questions, floor 0.25, ceiling nan, access public, scores 0.458-0.869
+- `20261215`: pipeline commit b93d12572, run 20261215
 
 **scores**
-- `6204`: -8 (model, benchmark) cells; 6157 carried over, 2 revised by more than 0.05
+- `6201`: -3 (model, benchmark) cells; 6201 carried over, 0 revised by more than 0.05

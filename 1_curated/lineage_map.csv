@@ -441,7 +441,7 @@ claude-opus-5-5_high,Anthropic,opus,Opus 5.5,,2026-09-22,effort:high,yes,7
 claude-opus-5-5_low,Anthropic,opus,Opus 5.5,,2026-09-22,effort:low,yes,6
 claude-opus-5-5_xhigh,Anthropic,opus,Opus 5.5,,2026-09-22,effort:xhigh,yes,6
 claude-opus-5-5,Anthropic,opus,Opus 5.5,,2026-09-22,bare,yes,6
-claude-3-sonnet-20240229,Anthropic,sonnet,Sonnet 3,,2024-03-04,bare,yes,23
+claude-3-sonnet-20240229,Anthropic,sonnet,Sonnet 3,,2024-03-04,bare,yes,21
 claude-3-5-sonnet-20240620,Anthropic,sonnet,Sonnet 3.5-Jun,,2024-06-20,bare,yes,29
 claude-3-5-sonnet-20241022,Anthropic,sonnet,Sonnet 3.5-Oct,,2024-10-22,bare,yes,34
 claude-3-7-sonnet-20250219,Anthropic,sonnet,Sonnet 3.7,,2025-02-24,bare,yes,6
@@ -724,7 +724,7 @@ ministral-3b-2512_thinking,Mistral,ministral-3b,3B 2512,,2025-12-02,thinking,yes
 ministral-8b-2410,Mistral,ministral-8b,8B 2410,,2024-10-16,bare,yes,5
 ministral-8b-2512_thinking,Mistral,ministral-8b,8B 2512,,2025-12-02,thinking,yes,1
 mistral-large-2402,Mistral,mistral-large,large-2402,,2024-02-26,bare,yes,20
-mistral-large-2407,Mistral,mistral-large,large-2407,,2024-07-24,bare,yes,23
+mistral-large-2407,Mistral,mistral-large,large-2407,,2024-07-24,bare,yes,22
 mistral-large-2411,Mistral,mistral-large,large-2411,,2024-11-18,bare,yes,6
 mistral-large-2512,Mistral,mistral-large,large-2512,,2025-12-02,bare,yes,3
 mistral-large-4-0_high,Mistral,mistral-large,large-4,,2026-10-06,effort:high,yes,14
