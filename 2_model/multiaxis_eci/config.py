@@ -62,8 +62,15 @@ WRITEUPS_DIR    = PROJECT_ROOT / "6_writeups"
 # its own difficulty, loadings and noise (`data.read_view`, `data.by_version`). ProofBench (user,
 # 2026-12-22): 1.1 corrects Lean statements and hardens the grader, and reads 6.6 points higher on
 # average on the 17 models vals.ai ran on both. METR Time Horizons mixes 1.0 and 1.1 too and stays
-# one series (user, the same day).
-SPLIT_BY_VERSION = ("ProofBench",)
+# one series (user, the same day). MMLU (user, 2026-12-27): 46 of its 189 scores come from HELM
+# Lite, the mean of 5 of the 57 subjects (514 questions out of 14,042), whose noise would otherwise
+# be charged to the full runs; benchmark-forecasting keeps the two together.
+SPLIT_BY_VERSION = ("ProofBench", "MMLU")
+# The versions named otherwise than "<name> v<version>": the full MMLU keeps the benchmark's name.
+VERSION_NAMES = {("MMLU", "full"): "MMLU", ("MMLU", "HELM Lite"): "MMLU (HELM Lite)"}
+# The versions that are a subset of the benchmark's items: a human baseline measured on the whole
+# benchmark is not theirs (`data.by_version`, subsets=False).
+SUBSET_VERSIONS = ("MMLU (HELM Lite)",)
 # Versions whose ceiling is estimated although the pipeline records one for the benchmark
 # (`data.load_benchmark_ceilings`). ProofBench v1.0 (user, 2026-12-22): vals.ai's note on 1.1 says
 # that some 1.0 statements were cut short before their proof obligation and that its grader failed

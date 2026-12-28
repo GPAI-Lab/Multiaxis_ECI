@@ -44,6 +44,8 @@ from multiaxis_eci.config import (
     INPUT_DIR,
     LOW_OBS_THRESHOLD,
     SPLIT_BY_VERSION,
+    SUBSET_VERSIONS,
+    VERSION_NAMES,
     ZERO_DIAG_THRESHOLD,
 )
 
@@ -92,12 +94,17 @@ def read_view(source=None, **read_csv) -> pd.DataFrame:
         if version.isna().any():
             raise ValueError(f"{name}: {int(version.isna().sum())} score(s) without a "
                              "benchmark_version, so they cannot be split by version")
-        view.loc[rows, "benchmark"] = f"{name} v" + version
+        view.loc[rows, "benchmark"] = _version_names(name, version)
     return view
 
 
+def _version_names(name: str, version: pd.Series) -> pd.Series:
+    """The benchmark each score of `name` belongs to, from its version (missing where it has none)."""
+    return version.map(lambda v: VERSION_NAMES.get((name, v), f"{name} v{v}"), na_action="ignore")
+
+
 def by_version(table: pd.DataFrame, column: str = "benchmark",
-               view: pd.DataFrame | None = None) -> pd.DataFrame:
+               view: pd.DataFrame | None = None, subsets: bool = True) -> pd.DataFrame:
     """A table keyed on the pipeline's benchmark names, brought to the names of `read_view`: the
     rows of a split benchmark are repeated for each of its versions (the floor, the item count or
     the human baseline of ProofBench serves `ProofBench v1.0` and `ProofBench v1.1`).
@@ -110,15 +117,19 @@ def by_version(table: pd.DataFrame, column: str = "benchmark",
         table: the table, one or more rows per benchmark.
         column: its column of benchmark names.
         view: the view (`read_view`) whose versions to use; the synced one by default.
+        subsets: whether the versions of `config.SUBSET_VERSIONS` take the whole benchmark's rows.
+            False for the human baselines, measured on all its items.
     """
     if column not in table or not table[column].isin(SPLIT_BY_VERSION).any():
         return table
     view = read_view() if view is None else view
     if "benchmark_version" not in view:
         return table
-    own, versions = set(table[column]), {}
+    own, versions = set(table[column]) - set(SPLIT_BY_VERSION), {}
+    if not subsets:
+        own |= set(SUBSET_VERSIONS)
     for name in SPLIT_BY_VERSION:
-        of_name = view["benchmark"] == f"{name} v" + view["benchmark_version"]
+        of_name = view["benchmark"] == _version_names(name, view["benchmark_version"])
         if of_name.any():
             versions[name] = sorted(set(view.loc[of_name, "benchmark"]) - own)
     rows = [(i, name) for i, b in enumerate(table[column]) for name in versions.get(b, [b])]
@@ -684,7 +695,7 @@ def _load_human_baselines_as_models() -> pd.DataFrame:
     # these strings, so trim first.
     hb["group"] = hb["group"].astype(str).str.strip()
     hb["benchmark"] = hb["benchmark"].astype(str).str.strip()
-    hb = by_version(hb.drop_duplicates(subset=["benchmark", "group", "score"]))
+    hb = by_version(hb.drop_duplicates(subset=["benchmark", "group", "score"]), subsets=False)
     out = pd.DataFrame({
         "model_version": hb["group"].astype(str),
         "score":         hb["score"].astype(float),

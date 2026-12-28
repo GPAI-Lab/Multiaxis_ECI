@@ -1,10 +1,10 @@
 {
   "pipeline_repo": "https://github.com/GPAI-Lab/benchmark-data-pipeline.git",
-  "pipeline_commit": "012a6d5ce78a474fe670842fb70c8bca55deb332",
+  "pipeline_commit": "1fd6ab0aec8857291979c28f09cce743e96f4927",
   "pipeline_run_date": "20261215",
-  "pipeline_built_at": "2026-12-22T20:14:04+01:00",
-  "schema_version": "2.4",
-  "synced_at": "2026-12-22T19:14:39+00:00",
+  "pipeline_built_at": "2026-12-28T23:11:00+01:00",
+  "schema_version": "2.5",
+  "synced_at": "2026-12-28T22:11:20+00:00",
   "files": [
     "all_scores_flat.csv",
     "human_baselines.csv",

@@ -26,7 +26,6 @@ Furniture Assembly,gemini-3.7-flash_high,False,0.2666666666666666,0.3,0.3,2026-0
 Furniture Assembly,claude-opus-4-5-20251101_60K,False,0.2833333333333333,0.3,0.3,2025-11-24,frontier
 Furniture Assembly,claude-opus-4-6_max,False,0.2833333333333333,0.3,0.3,2026-02-05,frontier
 Furniture Assembly,Qwen4-35B-A3B_xhigh,False,0.2916666666666667,0.3,0.3,2026-12-04,frontier
-GPQA Diamond,deepseek-r1-0528-qwen3-8b,False,0.0928030303030303,0.25,0.25,2025-05-29,old/weak
 GPQA Diamond,granite-4.0-350m,False,0.1123737373737373,0.25,0.25,2025-10-28,frontier
 GPQA Diamond,open-mistral-7b,False,0.132260101010101,0.25,0.25,2023-09-27,old/weak
 GPQA Diamond,Yi-34B-Chat,False,0.1474116161616161,0.25,0.25,2023-11-23,old/weak

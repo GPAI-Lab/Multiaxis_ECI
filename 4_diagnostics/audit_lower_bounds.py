@@ -45,7 +45,7 @@ def score_table():
     """All (benchmark, model, score) rows: machine + human, with era + sota."""
     m = read_view()[["model_version", "benchmark", "score", "release_date"]].copy()
     m["is_human"] = False
-    h = by_version(pd.read_csv(HUMAN_FILE)).rename(columns={"group": "model_version"})[["model_version", "benchmark", "score"]].copy()
+    h = by_version(pd.read_csv(HUMAN_FILE), subsets=False).rename(columns={"group": "model_version"})[["model_version", "benchmark", "score"]].copy()
     h["release_date"] = np.nan
     h["is_human"] = True
     df = pd.concat([m, h], ignore_index=True)
