@@ -1,0 +1,2 @@
+fit,type,K,free_loadings,R2,RMSE,MAE,PIT_var,eta_rhat,divergences,max_phi
+K=4 · no humans · flagship,exploratory,4,408,0.9622,0.0459,0.0299,0.0804,1.261,64,0.673

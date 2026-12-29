@@ -1,0 +1,5 @@
+chain 42 default        eps95 0.027 eps80 0.049 widest [22.4, 18.9, 17.7, 13.2] leapfrogs at .95 1295 at .80 711 15
+chain 42 n=500 g=1e-3   eps95 0.026 eps80 0.049 widest [22.8, 19.3, 17.1, 12.8] leapfrogs at .95 1382 at .80 732 24
+chain 23 default        eps95 0.022 eps80 0.036 widest [23.7, 16.3, 14.3, 8.3] leapfrogs at .95 1717 at .80 1027 38
+chain 23 n=500 g=1e-3   eps95 0.027 eps80 0.049 widest [20.0, 14.5, 13.4, 6.6] leapfrogs at .95 1181 at .80 638 47
+job time 46.8 s

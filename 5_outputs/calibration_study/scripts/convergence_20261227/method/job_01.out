@@ -1,0 +1,8 @@
+{'sigma_b_mu': (np.int64(0), ()), 'sigma_b_tau_log__': (np.int64(1), ()), 'sigma_b_z': (np.int64(2), (102,)), 'tau_CD_log__': (np.int64(104), ()), 'tau_A_normal_log__': (np.int64(105), ()), 'theta_skew_alpha': (np.int64(106), (4,)), 'theta_skew': (np.int64(110), (257, 4)), 'lin_delta_z': (np.int64(1138), (173, 4)), 'lin_drift_log__': (np.int64(1830), (4,)), 'lin_spread_log__': (np.int64(1834), (4,)), 'lin_offset_sd_log__': (np.int64(1838), ()), 'lin_offset_z': (np.int64(1839), (760, 4)), 'variant_base_mu': (np.int64(4879), (4,)), 'effort_m': (np.int64(4883), (9,)), 'effort_dir_z': (np.int64(4892), (4,)), 'effort_token_slope': (np.int64(4896), ()), 'A_z_log__': (np.int64(4897), (102, 4)), 'D_z': (np.int64(5305), (102,)), 'ceiling_gap_raw_interval__': (np.int64(5407), (102,)), 'noise_tau_log__': (np.int64(5509), ()), 'noise_rho_interval__': (np.int64(5510), ()), 'noise_kappa_interval__': (np.int64(5511), ())} 5512
+0 recomputed -25004.86 saved -25004.86 diff -0.0 grad norm 2090.2 10.3 ms
+0 recomputed -24939.12 saved -24939.12 diff -0.0 grad norm 2295.2 12.3 ms
+0 recomputed -24983.12 saved -24983.12 diff -0.0 grad norm 1316.4 7.7 ms
+30 recomputed -24911.43 saved -24911.43 diff -0.0 grad norm 1571.1 8.0 ms
+30 recomputed -24947.86 saved -24947.86 diff -0.0 grad norm 1560.5 8.0 ms
+30 recomputed -24645.73 saved -24645.73 diff 0.0 grad norm 1397.8 12.6 ms
+job time 2.6 s

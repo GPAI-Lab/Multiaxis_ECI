@@ -1,0 +1,13 @@
+gradients 7
+nutpie default (215 draws) kept 428 eig quantiles [ 0.035  0.104  0.222  1.     4.536  8.809 30.092]
+  held-out draw variance / estimated variance, directions called wide [1.71 1.96 2.54]  called narrow [ 4.79  7.02 13.84]
+  held-out gradient variance x estimated variance (1 = right; large = step must shrink), wide [ 5.1  6.9 15.8 57.4] narrow [ 2.6  3.   3.5 11.7]
+diagonal (215) kept 0 eig quantiles [1. 1. 1. 1. 1. 1. 1.]
+metrics 0
+nutpie default (215 draws) eps 0.013 mean accept 0.99 [1.0, 0.98, 0.98, 1.0, 1.0] 2
+nutpie default (215 draws) eps 0.026 mean accept 0.958 [1.0, 0.89, 0.92, 0.99, 0.99] 3
+nutpie default (215 draws) eps 0.05 mean accept 0.839 [1.0, 0.63, 0.67, 0.95, 0.95] 5
+diagonal (215) eps 0.013 mean accept 0.986 [1.0, 0.96, 0.98, 1.0, 1.0] 6
+diagonal (215) eps 0.026 mean accept 0.945 [1.0, 0.84, 0.93, 0.98, 0.98] 8
+diagonal (215) eps 0.05 mean accept 0.787 [0.91, 0.5, 0.65, 0.94, 0.93] 9
+job time 16.5 s

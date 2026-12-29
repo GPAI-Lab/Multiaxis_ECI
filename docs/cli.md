@@ -16,7 +16,7 @@ unmarked to both.
 | flag | effect |
 |---|---|
 | `--draws N` | posterior draws per chain. Default 2,500 canonical (10,000 before 2026-10-01), 2,000 exploration |
-| `--tune N` | tuning steps per chain. Default 2,000 |
+| `--tune N` | tuning steps per chain. Default 2,000 canonical, 4,000 exploration (2,000 before 2026-12-27) |
 | `--chains N` | chains and cores. Default 8 |
 | `--sampler {pymc,nutpie,numpyro}` | NUTS backend. Default `nutpie` |
 | `--target-accept X` | `[expl]` default 0.95. Raise toward 0.99 if divergences appear |
@@ -70,6 +70,8 @@ unmarked to both.
 | flag | effect |
 |---|---|
 | `--no-floors` | drop the chance floors, which are on by default in both modes (in the canonical index since 2026-12-15). Emits the `_nofloors` tag token, so the sensitivity run gets its own folder |
+| `--no-floor-censor` | read a score raised to its chance floor as exactly chance, instead of the default "at or below chance" (both modes, since 2026-12-22; see model_math.md §4.3). Emits the `_nofloorcens` tag token |
+| `--no-effort-noise` | independent noise of one size per benchmark, instead of the default noise of a release's effort variants: correlation ρ^(distance between their effort levels), a share κ of the question sampling in common, a size that varies by release and benchmark (spread τ), one ρ, κ and τ estimated for all (both modes, since 2026-12-23, where there are release nodes; see model_math.md §2.4). Emits the `_noeffortnoise` tag token |
 | `--no-pooled-noise` | `[expl]` drop the hierarchical `sigma_b`, which is on by default, and give a thin benchmark a free scale. Emits the `_unpooled` tag token |
 | `--no-ceiling` | fix every ceiling at 1 instead of the default (K-axis fits since 2026-10-21, the canonical index since 2026-12-15), which estimates a per-benchmark upper asymptote d_b = 1 - e_b, the absolute gap e_b (share of items a perfect model fails: wrong keys, ambiguous items) drawn from benchmark-forecasting's population, Beta(1.155, 22.07) since 2026-12-18 (0.25 * Beta(1.43, 4.67), capped at 0.25, until 2026-12-15, then Beta(1.99, 31.9)); every fit warns when that prior is no longer benchmark-forecasting's latest main fit (`python -m multiaxis_eci.mbf_prior` prints the values to paste into config); benchmarks with a ceiling in the pipeline keep it, and no ceiling sits below the best performance observed on its benchmark, a model score or a human baseline (fitted or not): the gap's Beta is truncated to e_b <= 1 - best, and d_b = 1 where someone scored 1.0 (benchmark-forecasting's `L_floor_observed`, under which the prior was estimated; `data.load_observed_best`). Grading noise, not walls. Emits `_noceiling`; legacy folders tagged `_ceilnoise` read back as the default |
 | `--keep-isolated-families` | keep the model families (base model + snapshot, all efforts and variants together) seen on a single benchmark in the fit's scope; dropped by default since 2026-09-08 because they carry no cross-benchmark information and the 2020-2022 tail of them fed a second posterior mode. Both modes; emits `_keepiso` |
@@ -100,7 +102,7 @@ A fit's flags become one tag, and the tag names the results folder and the trace
 ```
 flags    --K 4 --lineage-prior --lineage-bm
 tag      _lineageprior_lineagebm
-results  5_outputs/data20261202/mirt_lineageprior_lineagebm/
+results  5_outputs/data20261215/mirt_lineageprior_lineagebm/
 trace      ├── trace_mirt_k4_lineageprior_lineagebm.nc
 frozen     ├── lineage_map_fitted.csv, benchmark_n_items_fitted.csv  (the inputs it was sampled with)
 placement  ├── human_placement.json, human_placement_draws.npz   (4_diagnostics/5_place_humans.py)
@@ -195,7 +197,7 @@ and copies the deliverables, French included, into that folder (`GROUP=country` 
 
 ```bash
 python 4_diagnostics/3_plot_mirt.py --trace \
-  5_outputs/data20261202/mirt_lineageprior_lineagebm/trace_mirt_k4_lineageprior_lineagebm.nc
+  5_outputs/data20261215/mirt_lineageprior_lineagebm/trace_mirt_k4_lineageprior_lineagebm.nc
 ```
 
 Figures land in the fit's own `figures/k{K}/`, one PNG each with the HTML twin
@@ -206,8 +208,8 @@ destination. Full catalogue: [plots.md](plots.md).
 ### Plot everything
 
 ```bash
-python 4_diagnostics/3_plot_mirt.py --folder 5_outputs/data20261202/ --dry-run   # decisions only
-python 4_diagnostics/3_plot_mirt.py --folder 5_outputs/data20261202/             # render
+python 4_diagnostics/3_plot_mirt.py --folder 5_outputs/data20261215/ --dry-run   # decisions only
+python 4_diagnostics/3_plot_mirt.py --folder 5_outputs/data20261215/             # render
 ```
 
 Folder mode globs `DIR/*/*.nc` plus `DIR/*.nc`, so pointing at one fit folder

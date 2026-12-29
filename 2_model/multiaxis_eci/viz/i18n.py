@@ -89,6 +89,7 @@ FR_TABLE: list[tuple[str, str]] = [
      "Meilleurs modèles, sorties frontière et niveaux humains par axe"),
     ("frontier releases (shown even when wide)", "sorties frontière (même larges)"),
     # Before "PIT histogram", which it contains.
+    ("LOO-PIT histogram (PSIS)", "Histogramme LOO-PIT (PSIS)"),
     ("LOO-PIT histogram", "Histogramme LOO-PIT"),
     ("PIT histogram (in-sample)", "Histogramme PIT (sur l'échantillon d'apprentissage)"),
     ("PIT histogram", "Histogramme PIT"),

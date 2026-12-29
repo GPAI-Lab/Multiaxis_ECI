@@ -117,6 +117,92 @@ $k_n$ may be fractional (a mean over several runs of the same items): the log-ga
 
 ---
 
+### 2.4 Noise shared between effort variants (the default since 2026-12-23)
+
+A release run at two effort levels on a benchmark tends to miss its expected score on the same
+side both times. With independent noises the model has to read that twice, as evidence on the
+abilities. Three global parameters describe the noise instead.
+
+**$\rho$, how it carries over from one level to another.** The noises $u_i, u_j$ of two variants of a
+release on a benchmark, in units of their SD, have correlation
+
+$$
+\mathrm{corr}(u_i, u_j) = \rho^{\,|e_i - e_j|}, \qquad \rho \sim \mathrm{Uniform}(0,1),
+$$
+
+$e$ being the place on the effort scale: minimal 0.5, low 1, medium 2, high 3, xhigh 4, max 5; none or
+instant $-1$, turning reasoning off being a larger step than one level of it; a budget of $n$ thousand
+tokens at $1 + \log_2(n)/2$; an unstated level at distance 3 from the others; never less than 0.5 between
+two variants. The scale only sets distances: a higher effort may score lower.
+
+**$\kappa$, what they share of the question sampling.** The variants answer the same $N$ questions, so a
+share of the sampling variance follows the release as well. With $v = \mu(1-\mu)$ and
+$s^2 = 4\sigma_b^2 v$, the variance of a score splits into
+
+$$
+\underbrace{s^2 + \kappa\,\frac{v - s^2}{N}}_{c^2,\ \text{shared, correlation } \rho^{|e_i-e_j|}}
+\;+\; \underbrace{(1-\kappa)\,\frac{v - s^2}{N}}_{\text{the score's own}}, \qquad \kappa \sim \mathrm{Uniform}(0, 0.99),
+$$
+
+whose sum is that of §2.3 whatever $\kappa$. On our own evaluation runs, question by question, the share is
+0.40 [0.30, 0.61] (Claude models only).
+
+**$\tau$, how its size varies.** On a benchmark some releases are noisier than others: $\sigma_b$ is
+multiplied, for each release and benchmark, by $e^{\tau x - \tau^2}$, $x \sim \mathcal N(0,1)$ (mean square 1),
+$\tau \sim \mathrm{HalfNormal}(0.5)$. The factor is summed out over the three-point Gauss-Hermite rule
+($x = 0, \pm\sqrt 3$, weights $2/3, 1/6, 1/6$), so no parameter is added per release.
+
+With $\rho, \kappa, \tau \to 0$ the independent noises of §2.1 come back.
+
+No latent noise is sampled. For each size, the scores of a group are taken in the order of effort and
+the noise is filtered (`models/mirt.effort_filter`, a Kalman filter with state mean $m$ and variance $P$),
+with $r = \rho^{\text{gap}}$ to the previous level:
+
+$$
+m \leftarrow r\,m,\quad P \leftarrow r^2 P + 1 - r^2, \qquad
+\mathrm{logit}\,\mu'_n = \mathrm{logit}\,\mu_n + \frac{c(\mu_n)}{\mu_n(1-\mu_n)}\,m .
+$$
+
+The score is then read with mean $\mu'_n$ and variance $c^2 P + (1-\kappa)(v - s^2 P)/N$, and updates $(m, P)$ by
+its own error, less the part that is the score's own. That variance can be less than the binomial
+$v/N$, which no Beta-binomial on $N$ questions reaches: an item-scored variant after the first is read
+instead with the Beta law of that mean and variance, as the probability of the score's cell,
+
+$$
+P(y_n) = \int_{\max(0,\,y_n - 1/2N)}^{\min(1,\,y_n + 1/2N)} \mathrm{Beta}\big(u \mid \mu'_n\varphi_n,\ (1-\mu'_n)\varphi_n\big)\,du ,
+$$
+
+$\varphi_n$ giving the variance. The cells of the $N+1$ possible scores tile $[0,1]$, so the probabilities sum
+to 1 whatever $\mu'$, $N$ and $\kappa$ (`models/mirt.score_cells`, `beta_cell_logp`: 24 fixed Gauss-Legendre
+nodes, after an integration by parts for the cells touching 0 or 1; error below $2\times10^{-4}$). The filter
+is exact for normal noises; near 0 and 1 it is an approximation, whose shift on the logit scale keeps
+$\mu'$ inside $(0,1)$.
+
+Traces sampled from 2026-12-23 to 2026-12-28 read those variants otherwise, with the Beta-binomial density on
+$N/(1-\kappa)$ questions at the middle of the cell, times its width (`scaled_items_logp`). Near 0 and 1 the
+probabilities of the possible scores then no longer sum to 1. The specs of those traces lack `noise_cells`
+(canonical attribute `mirt_noise_cells`) and they keep the old reading; every new fit has the new one. On the
+20261215 flagship the difference is small: $-2.3$ nats on the mean log-likelihood of $-17{,}215$, and 32 scores
+out of 1,135 whose probabilities summed to 1 with an error above 5 % (ARC-AGI-2 and OTIS). A gradient costs the same.
+
+In the filter $4\mu(1-\mu)$ is never taken below 0.04, its value 1 % away from 0 or 1
+(`config.NOISE_MIN_4V`, carried in each trace's spec as `noise_min_4v`, by the canonical fit as the attribute
+`mirt_noise_min_4v`). Traces sampled from 2026-12-23 to 2026-12-28 had 0.0004 (0.01 %), record nothing and are read with
+that value. There the shift divides by almost nothing: moving a difficulty by $10^{-5}$ changed the likelihood
+by up to 3.5 nats, and one chain of the 20261215 flagship froze with ARC-AGI saturated; restarted with 0.04
+it samples soundly. Only variants after the first of their group, within 1 % of a bound, are read differently: 20
+scores of 6,197 on the flagship (ARC-AGI-2, ARC-AGI, OTIS), $-1.4$ nats in all, no ability moved by more
+than 0.15 posterior sd. Chains sampled with the two values are not merged by `--merge-chains`.
+
+The stored `log_likelihood` holds the **joint** log-probability of a release's scores on a benchmark, on the
+first of them, and 0 on the others: their sum is the likelihood, but PSIS on them is not a
+leave-one-out. `integrated_loo.py` and `integrated_pit` compute the density of each score given **all**
+the release's others, and integrate each variant's own offset with its release's level. Needs the
+release nodes; off with `--known-se` and `--censor-bounds`; opt-out `--no-effort-noise`. In the canonical
+K=1 fit on the 2026-12-15 data $\rho = 0.84$ [0.81, 0.86], $\kappa = 0.98$ [0.93, 0.99], $\tau = 0.40$ [0.36, 0.44]
+(medians, 90 % intervals, old reading of the variants); the tests are in
+`5_outputs/calibration_study/RAPPORT_20261222.md`.
+
 ## 3. The shared linear predictor $\eta$
 
 All three versions build the same **linear predictor** for observation $n$:
@@ -209,6 +295,22 @@ It is intended together with **clip-to-floor** observed scores (each $y_n$
 raised up to at least $c_{b_n}$): then an at-chance score reads as
 "uninformative-low ability" rather than as a hard demand for very negative
 $\eta$.
+
+**The raised scores are censored (the default since 2026-12-22).** A score raised to the floor
+does not say "exactly $c_b$" but "at or below chance". On those rows the likelihood is therefore
+
+$$
+\log P\big(k_n \le c_{b_n} N_{b_n}\big) = \log \sum_{j=0}^{\lfloor c_{b_n} N_{b_n}\rfloor} P(j)
+$$
+
+with the Beta-binomial $P$ of §2.3, instead of $\log P(k_n = c_{b_n} N_{b_n})$. Reading them as exact
+cuts off the lower half of the noise at chance and pulls $\sigma_b$ down where many scores were
+raised (K=1, data 20261215: Furniture Assembly $\times 1.52$ once censored, 14 of its 52 scores being
+raised). Only the lower bound is concerned: no score is ever lowered to the ceiling, and a zero on a
+benchmark without a floor stays an ordinary $k=0$. Every other score keeps its likelihood. The
+predictive draws below $c_b$ are raised to it like the data, and the PIT of a raised score is spread
+uniformly over the mass at or below chance. `--no-floor-censor` restores the exact reading; a trace
+from before that date is scored with it (`FitSpec.floor_censor`).
 
 ### 4.4 Estimated ceiling (the K-axis default since 2026-10-21)
 

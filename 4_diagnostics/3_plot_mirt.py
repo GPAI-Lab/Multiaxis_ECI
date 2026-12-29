@@ -43,6 +43,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))   # diagnose_chains, a 
 
 from diagnose_chains import modes_path  # noqa: E402
 
+from multiaxis_eci import integrated_pit  # noqa: E402
 from multiaxis_eci.analysis import (  # noqa: E402
     FitSpec,
     align_to_reference_loadings,
@@ -95,7 +96,7 @@ from multiaxis_eci.viz.i18n import translate_fig  # noqa: E402
 # links, the softplus-theta variant, the estimated ceiling and the softmin links' beta and
 # offset.
 PLOT_VARS = ("A", "theta", "theta_pos", "tau_A", "D", "phi_b", "alpha", "ceiling_d",
-             "comp_beta", "comp_offset")
+             "comp_beta", "comp_offset", "noise_tau")
 
 # The figures a write-up would embed, rendered in French too (`fr/`): the
 # per-axis timelines and forecasts, the forests, the loadings, the PIT. Each also gets
@@ -211,7 +212,8 @@ def plot_fit(trace_path, *, idata=None, axes=None, out=None, thin: int = 1,
                                          binomial_n=binomial_n)
         mu = posterior_predictive_mirt(idata, data, floor_c=floor_c, n_eff=n_eff,
                                        return_mean=True, binomial_n=binomial_n)
-        gof = compute_gof(yrep, data, mu, pointwise_log_lik(idata))
+        gof = compute_gof(yrep, data, mu, pointwise_log_lik(idata),
+                          integrated=integrated_pit.for_idata(trace_path, idata, data))
         figs = build_fit_figures(view, gof, yrep, data, raw, bench, mod, idata,
                                  forecast=forecast, axis_titles=axis_titles,
                                  doc_variants=True, theta_twins=True)
@@ -223,7 +225,7 @@ def plot_fit(trace_path, *, idata=None, axes=None, out=None, thin: int = 1,
         theta_figs = {k[:-len(THETA_TWIN)]: figs.pop(k) for k in list(figs)
                       if k.endswith(THETA_TWIN)}
         rview = reading_view(view, data)
-        figs["pit_ecdf"] = pit_ecdf_fig(gof.pit, loo=gof.metrics["pit_kind"] == "loo")
+        figs["pit_ecdf"] = pit_ecdf_fig(gof.pit, kind=gof.metrics["pit_kind"])
 
         # ── signed extras: the rotation-method comparison (four independent
         # post-hoc identifications of the same trace), read from the CSV

@@ -1,0 +1,82 @@
+{
+  "confirmed": true,
+  "how": "User, 2026-12-27: names of the E family's axes (49 chains, 24 left out). Axes 1 and 2 as the user worded them (axis 2 under the 2026-12-02 flagship's title), axis 3 'Advanced' because the share of cyber benchmarks on it rises with their difficulty (AISI CTF 0.07 Non-Expert to 0.34 Expert, CTF-Archive 0.13 to Diamond 0.63) while 8 of 16 cyber benchmarks have axis 2 first; axis 4 carried over from the 2026-12-02 flagship.",
+  "axes": {
+    "axis1": {
+      "title": "Fluid Intelligence & Scientific Reasoning",
+      "title_fr": "Intelligence fluide & raisonnement scientifique",
+      "signature": [
+        "OTIS Mock AIME 2024-2025",
+        "ARC-AGI",
+        "GPQA Diamond Chemistry"
+      ],
+      "top_benchmarks": [
+        "ARC-AGI",
+        "OTIS Mock AIME 2024-2025",
+        "AudioMultiChallenge",
+        "MATH Level 5",
+        "ARC-AGI-2",
+        "GPQA Diamond Chemistry",
+        "DeepSWE",
+        "LAB-Bench SeqQA"
+      ]
+    },
+    "axis2": {
+      "title": "Agentic Capabilities & Programming",
+      "title_fr": "Capacités agentiques & Programmation",
+      "signature": [
+        "GDPval",
+        "FrontierSWE v2",
+        "Remote Labor Index"
+      ],
+      "top_benchmarks": [
+        "GBAEval",
+        "GDPval",
+        "FrontierSWE v2",
+        "Remote Labor Index",
+        "PostTrainBench v1.1",
+        "ProofBench",
+        "CL-bench",
+        "Furniture Assembly"
+      ]
+    },
+    "axis3": {
+      "title": "Visual Tasks & Advanced Cyber Capabilities",
+      "title_fr": "Tâches visuelles & capacités cyber avancées",
+      "signature": [
+        "GeoBench",
+        "VPCT",
+        "CAISI CTF-Archive-Diamond"
+      ],
+      "top_benchmarks": [
+        "GeoBench",
+        "SpireClimb",
+        "VPCT",
+        "FrontierMath Erdos",
+        "CAISI CTF-Archive-Diamond",
+        "TriviaQA",
+        "VisualToolBench",
+        "CyberGym"
+      ]
+    },
+    "axis4": {
+      "title": "Commonsense & Factual Knowledge",
+      "title_fr": "Sens commun & connaissances factuelles",
+      "signature": [
+        "OpenBookQA",
+        "ARC AI2",
+        "SimpleQA Verified"
+      ],
+      "top_benchmarks": [
+        "OpenBookQA",
+        "ARC AI2",
+        "SimpleBench",
+        "LAB-Bench Protocol",
+        "MMLU",
+        "GSM8K",
+        "MCP Atlas",
+        "SimpleQA Verified"
+      ]
+    }
+  }
+}

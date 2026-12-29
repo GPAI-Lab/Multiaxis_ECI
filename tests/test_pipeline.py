@@ -706,7 +706,7 @@ class TestPPC:
         # puts every Pareto k above the cut; a tempered one leaves some rows below it.
         ll = 0.05 * pointwise_log_lik(idata)
         gof = compute_gof(y_rep, data, log_lik_flat=ll)
-        assert gof.metrics["pit_kind"] == "loo" and gof.pit.size > 0
+        assert gof.metrics["pit_kind"] == "loo-psis" and gof.pit.size > 0
         assert np.isfinite(gof.metrics["ks_stat"])
         assert gof.pit_all.shape == gof.pareto_k.shape == ((~boundary_mask(data)).sum(),)
         # Every non-boundary row is summarised, high Pareto k included; those are only counted.
@@ -716,6 +716,68 @@ class TestPPC:
         assert compute_gof(y_rep, data).metrics["pit_kind"] == "in-sample"
         with pytest.raises(ValueError):
             compute_gof(y_rep, data, log_lik_flat=pointwise_log_lik(idata, max_draws=50))
+
+    def test_gof_prefers_the_integrated_pit(self, synth_trace, data, tmp_path, monkeypatch):
+        """Integrated draws replace the PSIS PIT and say so; the saved file gives them back per
+        chain, and is ignored for another trace or other scores."""
+        from dataclasses import replace
+
+        from multiaxis_eci import integrated_pit as ip
+        y_rep = posterior_predictive_mirt(self._with_log_lik(synth_trace, data), data)
+        keep = ~boundary_mask(data)
+        rng = np.random.default_rng(0)
+        C, S, n = 3, 40, data.n_obs
+        log_dens = np.zeros((C, S, n), dtype=np.float32)          # flat weights: the plain mean
+        below = rng.random((C, S, n)) < 0.3
+        integrated = np.ones(n, dtype=bool)
+        integrated[np.flatnonzero(keep)[:2]] = False
+        monkeypatch.setattr(ip, "_signature", lambda path: "this run")
+        trace_path = tmp_path / "trace.nc"
+        ip.sidecar(trace_path).parent.mkdir()
+        np.savez(ip.sidecar(trace_path), log_dens=log_dens, below=np.packbits(below, axis=-1),
+                 integrated=integrated, scores=data.scores, signature="this run")
+        got = ip.load(trace_path, data, [0, 2])
+        gof = compute_gof(y_rep, data, integrated=got)
+        assert gof.metrics["pit_kind"] == "loo-integrated"
+        assert gof.metrics["pit_n_not_integrated"] == 2
+        np.testing.assert_allclose(gof.pit, below[[0, 2]].reshape(-1, n)[:, keep].mean(0))
+        assert ip.load(trace_path, replace(data, scores=data.scores * 0.9)) is None
+        monkeypatch.setattr(ip, "_signature", lambda path: "another run")
+        assert ip.load(trace_path, data) is None
+
+    def test_integrated_pit_leaves_out_a_frozen_chain(self, data, tmp_path, monkeypatch, capsys):
+        """A chain whose likelihood is not reproduced costs only itself: the others are saved, a
+        request that includes it is refused without a new computation; an error everywhere is raised."""
+        from types import SimpleNamespace
+
+        from multiaxis_eci import integrated_pit as ip
+
+        def job(value):
+            def result():
+                if isinstance(value, Exception):
+                    raise value
+                return value
+            return SimpleNamespace(result=result)
+        frozen = ValueError("chain 1: missed")
+        assert ip._gather([job("a"), job(frozen), job("c")]) == ["a", None, "c"]
+        with pytest.raises(ValueError):
+            ip._gather([job(frozen), job(frozen)])
+        n = data.n_obs
+        monkeypatch.setattr(ip, "_signature", lambda path: "this run")
+        monkeypatch.setattr(ip, "compute", lambda *a: pytest.fail("computed again"))
+        trace_path = tmp_path / "trace.nc"
+        trace_path.touch()
+        ip.sidecar(trace_path).parent.mkdir()
+        np.savez(ip.sidecar(trace_path), log_dens=np.zeros((3, 4, n), dtype=np.float32),
+                 below=np.packbits(np.ones((3, 4, n), dtype=bool), axis=-1), left_out=[1],
+                 integrated=np.ones(n, dtype=bool), scores=data.scores, signature="this run")
+
+        def of(chains):
+            return SimpleNamespace(posterior=SimpleNamespace(chain=SimpleNamespace(
+                values=np.array(chains))))
+        assert ip.for_idata(trace_path, of([0, 2]), data).below.shape == (8, n)
+        assert ip.for_idata(trace_path, of([0, 1, 2]), data) is None
+        assert "left out" in capsys.readouterr().out
 
     def test_boundary_mask_covers_both_edges(self, data):
         from multiaxis_eci.config import ECI_EPS
@@ -2872,6 +2934,7 @@ class TestFitSpec:
     def test_tag_round_trips_through_parse_tag(self, kwargs):
         from multiaxis_eci.analysis.fitspec import _parse_tag
         prereq = {"lineage_bm": {"lineage_prior": True}, "effort_means": {"lineage_prior": True},
+                  "effort_noise": {"lineage_prior": True},
                   "general_sums": {"loading_prior": "bifactor"},
                   "orthogonal": {"loading_prior": "bifactor"}}
         for f in list(kwargs):
@@ -2879,8 +2942,10 @@ class TestFitSpec:
         spec = analysis.FitSpec(K=2, **kwargs)
         # floors ON emits no token and an absent token parses as OFF (the legacy
         # meaning, kept for three attr-less traces on disk); floors OFF emits
-        # `_nofloors` and round-trips exactly. Every other flag must survive.
-        expected = spec if not spec.floors else dataclasses.replace(spec, floors=False)
+        # `_nofloors` and round-trips exactly, as does `_nofloorcens`, which only a floored fit
+        # writes. Every other flag must survive.
+        exact = not spec.floors or "_nofloorcens" in spec.tag
+        expected = spec if exact else dataclasses.replace(spec, floors=False)
         assert analysis.FitSpec(K=2, **_parse_tag(spec.tag)) == expected
 
     def test_legacy_floors_token_still_parses(self):
@@ -3274,7 +3339,7 @@ class TestPipelineIdentity:
             lineage=build_lineage_structure(clipped.mlookup), lineage_links=False,
             effort_means=True, binomial_n=load_binomial_n(clipped), floor_c=floors,
             ceiling_noise=True, known_ceiling=load_benchmark_ceilings(clipped),
-            ceiling_lower=load_observed_best(clipped))
+            ceiling_lower=load_observed_best(clipped), floor_censor=True)
         names = {v.name for v in model.free_RVs} | {d.name for d in model.deterministics}
         assert {"ceiling_gap_raw", "ceiling_d"} <= names
         assert np.isfinite(model.compile_logp()(model.initial_point()))
@@ -3478,6 +3543,152 @@ class TestPipelineIdentity:
         frac = _beta_binomial_logp(pt.as_tensor(0.18), 2.0, 5.0, 40.0, 7.2).eval()
         lo, hi = sorted([betabinom.logpmf(7, 40, 2.0, 5.0), betabinom.logpmf(8, 40, 2.0, 5.0)])
         assert lo <= frac <= hi
+
+    def _floored(self, data):
+        from multiaxis_eci.data import clip_scores_to_floors, load_benchmark_floors, load_binomial_n
+        floors = load_benchmark_floors(data)
+        clipped = clip_scores_to_floors(data, floors)
+        return clipped, floors, load_binomial_n(clipped)
+
+    def test_raised_scores_read_as_at_or_below_chance(self, data_all):
+        # floor_censor (user, 2026-12-22): P(k <= c N) on the scores raised to the chance floor,
+        # the same likelihood as before on every other score; the numpy copy agrees.
+        import pytensor.tensor as pt
+        from scipy.special import logit
+        from scipy.stats import betabinom
+
+        from multiaxis_eci.models.mirt import _beta_binomial_logp, floor_censored_logp
+        from multiaxis_eci.scripts import load
+        d, floors, n = self._floored(data_all)
+        on = np.isfinite(n)
+        rows = np.flatnonzero(d.raised & on)
+        assert rows.size > 50 and np.allclose(d.scores[rows], floors[d.bench_idx[rows]], atol=1e-3)
+        assert (data_all.scores[rows] < d.scores[rows]).all()
+        assert np.array_equal(np.flatnonzero(d.scores != data_all.scores), np.flatnonzero(d.raised))
+        n0 = np.where(on, n, 0.0)
+        k = d.scores * n0
+        c = floors[d.bench_idx]
+        rng = np.random.default_rng(0)
+        mu = np.clip(c + (1 - c) * rng.uniform(0.001, 0.9, d.n_obs), 1e-3, 0.999)
+        phi = rng.uniform(5, 400, d.n_obs)
+        y = np.clip(d.scores, 1e-3, 1 - 1e-3)
+        args = [pt.as_tensor(v) for v in (y, mu * phi, (1 - mu) * phi, n0, k)]
+        point = _beta_binomial_logp(*args).eval()
+        got = floor_censored_logp(rows, c[rows], n0[rows])(*args).eval()
+        top = np.floor(c[rows] * n0[rows] + 1e-9)
+        want = betabinom.logcdf(top, n0[rows], (mu * phi)[rows], ((1 - mu) * phi)[rows])
+        assert np.allclose(got[rows], want, atol=1e-8)
+        rest = np.setdiff1d(np.arange(d.n_obs), rows)
+        assert np.array_equal(got[rest], point[rest])
+        il = load("4_diagnostics/integrated_loo.py")
+        eta = logit((mu - c) / (1 - c))
+        num = il.obs_loglik(eta, c, phi, n0, k, y, 1.0, d.raised & on)
+        assert np.allclose(num[rows], want, atol=1e-6)
+        assert np.array_equal(num[rest], il.obs_loglik(eta, c, phi, n0, k, y)[rest])
+
+    def test_floor_censor_needs_floors_and_item_counts(self, data_all):
+        from multiaxis_eci.models.mirt import build_mirt_model
+        d, floors, n = self._floored(data_all)
+        m = build_mirt_model(d, K=1, floor_c=floors, binomial_n=n, floor_censor=True)
+        assert np.isfinite(m.compile_logp()(m.initial_point()))
+        with pytest.raises(ValueError, match="floor_censor"):
+            build_mirt_model(d, K=1, floor_c=floors, floor_censor=True)
+        with pytest.raises(ValueError, match="floor_censor"):
+            build_mirt_model(data_all, K=1, floor_c=floors, binomial_n=n, floor_censor=True)
+
+    def test_floor_censor_is_the_default_and_old_specs_read_without_it(self):
+        import json
+
+        from multiaxis_eci.analysis.fitspec import FitSpec, _parse_tag, spec_json
+        on, off = FitSpec(K=4), FitSpec(K=4, floor_censor=False)
+        assert on.floor_censor and "floorcens" not in on.tag
+        assert "_nofloorcens" in off.tag and not _parse_tag(off.tag)["floor_censor"]
+        assert not FitSpec(K=4, floors=False).floor_censor      # nothing is raised
+        assert not FitSpec(K=4, beta_binomial=False).floor_censor and "floorcens" not in FitSpec(
+            K=4, beta_binomial=False).tag
+        assert FitSpec.from_spec_json(spec_json(on)) == on
+        old = json.loads(spec_json(on))
+        del old["floor_censor"]
+        legacy = FitSpec.from_spec_json(json.dumps(old))
+        assert not legacy.floor_censor and legacy.results_dir == on.results_dir  # its own folder
+
+    def test_effort_noise_is_the_default_and_old_specs_read_without_it(self):
+        import json
+
+        from multiaxis_eci.analysis.fitspec import FitSpec, _parse_tag, spec_json
+        kw = dict(K=4, lineage_prior=True, lineage_bm=True)
+        on, off = FitSpec(**kw), FitSpec(**kw, effort_noise=False)
+        assert on.effort_noise and "effortnoise" not in on.tag
+        assert "_noeffortnoise" in off.tag and _parse_tag(off.tag)["effort_noise"] is False
+        # nothing to share without release nodes, and not combined with these two likelihoods
+        for other in (FitSpec(K=4), FitSpec(**kw, known_se=True), FitSpec(**kw, censor_bounds=True)):
+            assert not other.effort_noise and "effortnoise" not in other.tag
+        assert FitSpec.from_spec_json(spec_json(on)) == on
+        old = json.loads(spec_json(on))
+        del old["effort_noise"]
+        legacy = FitSpec.from_spec_json(json.dumps(old))
+        assert not legacy.effort_noise and legacy.results_dir == on.results_dir  # its own folder
+        assert not on.baseline_spec().effort_noise
+
+    def test_noise_bound_travels_with_the_fit(self):
+        # Changed on 2026-12-28: a trace is read with the value it was sampled with, and chains
+        # sampled with another one are not merged with it.
+        import json
+
+        from multiaxis_eci.analysis.fitspec import FitSpec, spec_json
+        from multiaxis_eci.config import LEGACY_NOISE_MIN_4V, NOISE_MIN_4V
+        from multiaxis_eci.persistence import _same_spec
+        assert (LEGACY_NOISE_MIN_4V, NOISE_MIN_4V) == (4e-4, 4e-2)
+        kw = dict(K=4, lineage_prior=True, lineage_bm=True)
+        on = FitSpec(**kw)
+        assert on.noise_min_4v == NOISE_MIN_4V and FitSpec.from_spec_json(spec_json(on)) == on
+        old = json.loads(spec_json(on))
+        del old["noise_min_4v"]
+        legacy = FitSpec.from_spec_json(json.dumps(old))
+        assert legacy.noise_min_4v == LEGACY_NOISE_MIN_4V and legacy.tag == on.tag
+        assert not _same_spec(json.dumps(old), spec_json(on))
+        # the same for the reading of a variant after the first, exact over its cell since 2026-12-29
+        old = json.loads(spec_json(on))
+        assert old.pop("noise_cells") is True
+        legacy = FitSpec.from_spec_json(json.dumps(old))
+        assert not legacy.noise_cells and legacy.tag == on.tag
+        assert not _same_spec(json.dumps(old), spec_json(on))
+        # without the shared noise nothing uses it: an old spec is today's
+        off = FitSpec(**kw, effort_noise=False)
+        old = json.loads(spec_json(off))
+        del old["noise_min_4v"], old["noise_cells"]
+        assert FitSpec.from_spec_json(json.dumps(old)) == off
+
+    def test_effort_noise_refuses_the_likelihoods_it_does_not_cover(self, data_all):
+        from multiaxis_eci.models.mirt import build_mirt_model
+        lin = build_lineage_structure(data_all.mlookup)
+        kw = dict(K=1, lineage=lin, lineage_bm=True)
+        m = build_mirt_model(data_all, effort_noise=True, **kw)
+        noise = {"noise_rho", "noise_kappa", "noise_tau"}
+        assert noise <= set(m.named_vars) and np.isfinite(m.compile_logp()(m.initial_point()))
+        assert not noise & set(build_mirt_model(data_all, **kw).named_vars)
+        with pytest.raises(ValueError, match="effort_noise"):
+            build_mirt_model(data_all, effort_noise=True, censor_eps=np.full(data_all.n_obs, 0.01), **kw)
+
+    def test_censored_predictive_is_raised_and_its_pit_is_uniform(self, data_all):
+        # Scores drawn from the model and raised to the floors like the data: the PIT of the
+        # raised rows spreads over the mass at or below chance.
+        from dataclasses import replace
+
+        from multiaxis_eci.ppc import _beta_draw, boundary_mask, pit_values, tie_shares
+        d, floors, n = self._floored(data_all)
+        c = floors[d.bench_idx]
+        mu = np.tile(np.clip(c + 0.03, 0.01, 0.95), (400, 1))
+        phi = np.full((400, d.n_benchmarks), 60.0)
+        raw = _beta_draw(mu[:1], phi[:1], d, seed=1, binomial_n=n)[0]
+        obs = np.maximum(raw, c)
+        sim = replace(d, scores=obs, raised=(raw < c) & np.isfinite(n), zero_score_mask=obs == 0)
+        y = _beta_draw(mu, phi, sim, seed=2, binomial_n=n, floor_c=floors)
+        assert (y >= c - 1e-12).all()
+        pit = pit_values(y, sim.scores, boundary_mask(sim), ties=tie_shares(sim))
+        flo = (c > 0.01)[~boundary_mask(sim)]
+        assert flo.sum() > 500 and abs(pit[flo].var() - 1 / 12) < 0.006
+        assert abs(pit[flo].mean() - 0.5) < 0.03
 
     def test_beta_binomial_likelihood_is_a_probability(self, data):
         # The point of the switch: a benchmark whose noise collapses can no longer buy an

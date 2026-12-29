@@ -34,7 +34,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "2_model"))
 
-from multiaxis_eci import config  # noqa: E402
+from multiaxis_eci import config, integrated_pit  # noqa: E402
 from multiaxis_eci.analysis import (  # noqa: E402
     FLAGSHIP,
     FLAGSHIP_TRACE,
@@ -277,7 +277,7 @@ def _modes_table_html(doc):
 # names, the display frame, the synced data, the curated tables and the display
 # thresholds), so naming the axes or resyncing re-renders without --force.
 # Bump RENDER_REV (or use --force) when the figure set itself changes.
-RENDER_REV = 16  # placed human tiers as median + central interval, forest titles, axis unit
+RENDER_REV = 17  # integrated leave-one-out PIT; placed human tiers as median + central interval
 CACHE_DIR = config.OUTPUTS_DIR / "dashboard_cache"
 
 
@@ -439,12 +439,13 @@ def compute_loo_waic(idata) -> dict:
 def _loo_min_ess_tau(idata) -> tuple:
     """(loo dict | None, min_ess | None, tau_sorted | None) from one loaded trace.
 
-    LOO/WAIC (only if the trace carries a log_likelihood group), min ESS over
+    LOO/WAIC (only if the trace carries a log_likelihood group, and not under effort_noise, whose
+    pointwise log-likelihood is given the lower effort levels only), min ESS over
     the per-obs log-likelihood, and the descending posterior-mean τ_A spectrum
     (skipped when constant — shared-scale fits)."""
     loo = min_ess = tau = None
     if "log_likelihood" in list(idata.groups()):
-        loo = compute_loo_waic(idata)
+        loo = None if "noise_tau" in idata.posterior else compute_loo_waic(idata)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             min_ess = float(az.ess(idata.log_likelihood)["obs"].min())
@@ -495,7 +496,9 @@ def render_fit(fit, data, raw, bench, mod):
           else posterior_predictive_mirt(idata, data, floor_c=floor_c,
                                          n_eff=n_eff, return_mean=True,
                                          binomial_n=binomial_n))
-    gof = compute_gof(yrep, data, mu, pointwise_log_lik(idata))
+    gof = compute_gof(yrep, data, mu, pointwise_log_lik(idata),
+                      integrated=None if is_nc else
+                      integrated_pit.for_idata(_trace_path(fit), idata, data))
     figures = build_fit_figures(view, gof, yrep, data, raw, bench, mod, idata,
                                 forecast=fit.get("forecast", False),
                                 axis_titles=(load_axis_titles(_trace_path(fit).parent, view, data)

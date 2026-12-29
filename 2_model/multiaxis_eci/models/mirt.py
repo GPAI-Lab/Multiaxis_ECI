@@ -8,15 +8,19 @@ non-negative horseshoe specifics). Convergence judged on identified quantities o
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pymc as pm
 import pytensor.tensor as pt
+from scipy import special
 
 from multiaxis_eci.config import (
     CONTINUOUS_EPS,
     DEFAULT_PIN_OFFSET,
     ECI_EPS,
     EFFORT_TOKEN_LEVEL,
+    NOISE_MIN_4V,
     NONCOMP_BETA,
     ORTHOGONAL_CORR_SD,
     PRIOR_ALPHA,
@@ -664,6 +668,252 @@ def _beta_binomial_logp(value, a, b, n_items, k):
     return pt.switch(valid, logp, -np.inf)
 
 
+def floor_censored_logp(rows, floors, n_items):
+    """`_beta_binomial_logp` with log P(k <= floor * N) on `rows`: the scores the reviewed clips
+    raised to their benchmark's chance floor say "at or below chance", not "exactly chance"
+    (build_mirt_model(floor_censor=)). `floors` and `n_items` are those of the rows."""
+    rows = np.asarray(rows, dtype=int)
+    if rows.size == 0:
+        return _beta_binomial_logp
+    top = np.floor(np.asarray(floors, float) * np.asarray(n_items, float) + 1e-9).astype(int)
+    seg = np.repeat(np.arange(len(rows)), top + 1)                 # the row of each count below
+    count = np.concatenate([np.arange(t + 1) for t in top]).astype(float)
+    n_seg = np.asarray(n_items, float)[seg]
+    last = np.cumsum(top + 1) - 1                                  # where k = top, the reference
+
+    def logp(value, a, b, n, k):
+        point = _beta_binomial_logp(value, a, b, n, k)
+        lp = _beta_binomial_logp(np.full(len(seg), 0.5), a[rows][seg], b[rows][seg], n_seg, count)
+        ref = lp[last]
+        total = pt.inc_subtensor(pt.zeros(len(rows))[seg], pt.exp(lp - ref[seg]))
+        return pt.set_subtensor(point[rows], ref + pt.log(total))
+    return logp
+
+
+# ── noise shared between the effort variants of a release (build_mirt_model(effort_noise=)) ──
+# Turning reasoning off is a larger step than one level of reasoning: one level more than "low" to
+# "none" would be (user, 2026-12-23; +15 +- 8 LOO in K=1, one more again is no different).
+NO_REASONING = -1.0
+
+EFFORT_POSITION = {"none": NO_REASONING, "chat": NO_REASONING, "minimal": 0.5, "low": 1.0, "medium": 2.0, "high": 3.0,
+                   "xhigh": 4.0, "max": 5.0}
+EFFORT_GAP_UNKNOWN = 3.0      # distance to a variant whose level is not stated (or "thinking" alone)
+EFFORT_GAP_MIN = 0.5          # two variants never share all their noise
+
+
+def effort_position(model: str) -> float:
+    """Place of a variant on the effort scale, from its name; NaN when no level is stated. A token
+    budget is read as 1K = low, 16K = high, 64K = xhigh."""
+    import re
+    if model.endswith("-instant"):
+        return NO_REASONING
+    suffix = model.rsplit("_", 1)[-1].lower() if "_" in model else ""
+    if suffix in EFFORT_POSITION:
+        return EFFORT_POSITION[suffix]
+    budget = re.fullmatch(r"(\d+)k", suffix)
+    return 1.0 + np.log2(int(budget[1])) / 2.0 if budget else np.nan
+
+
+def effort_chains(data, lineage) -> list[tuple[np.ndarray, np.ndarray]]:
+    """The groups of scores that share noise: one (rows, gaps) per release and benchmark with at
+    least two scores, largest first. `rows` are the observations in the order of effort (levels not
+    stated last), `gaps` the distance of each to the one before it (0 for the first). A release is
+    a node of the lineage map; a model outside it has no variants."""
+    if lineage is None:
+        return []
+    names = data.mlookup.sort_values("model_idx")["model"].astype(str).to_numpy()
+    model_idx = np.asarray(data.model_idx)
+    pos = np.array([effort_position(m) for m in names])[model_idx]
+    release = np.full(data.n_models, -1)
+    release[np.asarray(lineage.row_idx)] = np.asarray(lineage.node_idx)
+    release = release[model_idx]
+    rows = np.flatnonzero(release >= 0)
+    key = release[rows] * data.n_benchmarks + np.asarray(data.bench_idx)[rows]
+    order = np.lexsort((np.where(np.isnan(pos[rows]), np.inf, pos[rows]), key))
+    cuts = np.flatnonzero(np.diff(key[order])) + 1
+    chains = []
+    for c in np.split(rows[order], cuts):
+        if len(c) > 1:
+            gap = np.abs(np.diff(pos[c]))
+            gap = np.where(np.isnan(gap), EFFORT_GAP_UNKNOWN, np.maximum(gap, EFFORT_GAP_MIN))
+            chains.append((c, np.r_[0.0, gap]))
+    return sorted(chains, key=lambda c: -len(c[0]))
+
+
+def release_units(data, lineage) -> tuple[np.ndarray, int]:
+    """(unit of each score, number of units): one unit per release and benchmark with a score. A
+    release is a node of the lineage map, or the model itself outside it."""
+    release = np.arange(data.n_models)
+    if lineage is not None:
+        release[np.asarray(lineage.row_idx)] = data.n_models + np.asarray(lineage.node_idx)
+    key = release[np.asarray(data.model_idx)] * data.n_benchmarks + np.asarray(data.bench_idx)
+    uniq, unit = np.unique(key, return_inverse=True)
+    return unit, len(uniq)
+
+
+def effort_filter(mu, sigma, rho, kappa, chains, y, n_items, censored, min_4v=NOISE_MIN_4V):
+    """(expected score, factor on the noise variance s^2, factor on the item count) of every score
+    given the scores of the lower effort levels of its group (`effort_chains`): their product of
+    densities is the likelihood of correlated noises, so no latent noise is sampled.
+
+    The noise two variants have in common has variance c^2 = s^2 + kappa (v - s^2) / N, v = mu (1 - mu),
+    s = 2 sigma sqrt(v): the benchmark's own noise and a share kappa of the question sampling, since
+    the variants answer the same N questions. Its correlation between two levels is
+    rho^(effort distance). The rest of the sampling, (1 - kappa) (v - s^2) / N, is each score's own.
+
+    A Kalman filter on u, the common noise in units of its sd, of mean m and variance P: between
+    two levels m -> r m and P -> r^2 P + 1 - r^2, r = rho^gap. The mean moves the expected score on
+    the logit scale, by c / v * m, so it stays in (0, 1). An error y - mu is divided by the sd
+    half-way between the two: taken at mu, a large error starting near 0 or 1 would be carried over
+    several times too large. 4 v is never taken below `min_4v` (config.NOISE_MIN_4V). No order is imposed on the scores themselves: effort only sets distances.
+
+    What is left of the noise once the lower levels are read can be less than the binomial v / N:
+    those scores get the Beta-binomial on N / (1 - kappa) questions whose variance is the noise left,
+    read as the probability of the score's cell (`beta_cell_logp`), except a censored score, which
+    keeps its N questions."""
+    eps = 1e-9
+    y, n_items = np.clip(np.asarray(y, float), 0.0, 1.0), np.asarray(n_items, float)
+    inv_n = np.where(n_items > 0, 1.0 / np.where(n_items > 0, n_items, 1.0), 0.0)
+    one = pt.ones(len(y))
+    if not chains:
+        return mu, one, one
+
+    def common(x, sig, iv):
+        v = pt.maximum(4.0 * x * (1.0 - x), min_4v) / 4.0
+        s2 = 4.0 * sig**2 * v
+        return s2, v, pt.sqrt(s2 + kappa * iv * pt.maximum(v - s2, 0.0))
+
+    m = P = None
+    mus, noises, scales, where = [], [], [], []
+    for t in range(len(chains[0][0])):
+        # the groups with more than t scores: the first ones, since the largest lead
+        rows = np.array([c[t] for c, _ in chains if len(c) > t])
+        gap = np.array([g[t] for c, g in chains if len(c) > t])
+        mu_t, sig, iv = mu[rows], sigma[rows], inv_n[rows]
+        if t == 0:
+            m, share = pt.zeros(len(rows)), pt.ones(len(rows))
+        else:
+            r = rho ** gap
+            m = r * m[: len(rows)]
+            share = pt.maximum(r**2 * P[: len(rows)] + 1.0 - r**2, 1e-4)
+            x = pt.clip(mu_t, eps, 1.0 - eps)
+            _, v, c = common(x, sig, iv)
+            shift = pt.clip(c / v * m, -30.0, 30.0)
+            mu_t = eps + (1.0 - 2.0 * eps) * pt.sigmoid(pt.log(x) - pt.log1p(-x) + shift)
+        s2, v, c = common(mu_t, sig, iv)
+        own = (1.0 - kappa) * iv * pt.maximum(v - s2 * share, 0.0)
+        var = pt.minimum(c**2 * share, v) + own
+        if t == 0:
+            noise, scale = s2, pt.ones(len(rows))
+        else:
+            cens = np.asarray(censored)[rows]
+            left = pt.switch(cens, iv, (1.0 - kappa) * iv)       # 1 / (questions of the row's pmf)
+            noise = pt.clip((var - left * v) / (1.0 - left), 1e-7 * v, v)
+            scale = pt.switch(cens | (iv == 0), 1.0, 1.0 / (1.0 - kappa))
+        mus.append(mu_t)
+        noises.append(noise / s2)
+        scales.append(scale)
+        where.append(rows)
+        c_mid = common(0.5 * (mu_t + y[rows]), sig, iv)[2]
+        m = m + share * c / var * (y[rows] - mu_t) * c / c_mid
+        P = share * (1.0 - c**2 * share / pt.maximum(var, c**2 * share))
+    where = np.concatenate(where)
+    return (pt.set_subtensor(mu[where], pt.concatenate(mus)),
+            pt.set_subtensor(one[where], pt.concatenate(noises)),
+            pt.set_subtensor(one[where], pt.concatenate(scales)))
+
+
+# The model's functions under numpy's names, for the readers that recompute its likelihood.
+NUMPY = SimpleNamespace(exp=np.exp, log=np.log, log1p=np.log1p, gammaln=special.gammaln,
+                        logsumexp=special.logsumexp)
+# Gauss-Legendre nodes and weights on (0, 1), for the integral over a score's cell.
+_CELL_T, _CELL_W = (np.polynomial.legendre.leggauss(24)[i] * 0.5 + 0.5 * (1 - i) for i in (0, 1))
+
+
+def score_cells(y, n_items):
+    """[(rows, lo, hi)] the cells of width 1 / N around the scores `y`, cut at 0 and 1: those inside,
+    those that touch 0, those that touch 1 (`beta_cell_logp` takes one kind at a time)."""
+    y, n = np.clip(np.asarray(y, float), 0.0, 1.0), np.asarray(n_items, float)
+    lo, hi = np.maximum(y - 0.5 / n, 0.0), np.minimum(y + 0.5 / n, 1.0)
+    at1 = hi > 1.0 - 1e-12
+    at0 = (lo < 1e-12) & ~at1
+    return [(r, lo[r], hi[r]) for r in map(np.flatnonzero, (~(at0 | at1), at0, at1)) if len(r)]
+
+
+def cell_shapes(mu, prec, scale, n_items):
+    """The shapes (a, b) of the Beta that has the mean and the variance of the share of right answers
+    under a Beta-binomial of mean mu and precision prec on n_items * scale questions."""
+    phi = (prec + 1.0) / (prec / (n_items * scale) + 1.0) - 1.0
+    return mu * phi, (1.0 - mu) * phi
+
+
+def beta_cell_logp(a, b, lo, hi, xp=pt):
+    """log P(lo < p < hi) for p ~ Beta(a, b), the cells of `score_cells` being all of one kind, one per
+    entry of the last axis of a and b. `xp` is pytensor.tensor in the model, `NUMPY` in its readers.
+
+    Over the N + 1 scores of a benchmark it sums to one however narrow the Beta: with most of the
+    question sampling shared, what is left can be a small part of a cell. The integral takes fixed
+    nodes, so that its gradient is plain algebra, and is within 2e-4 of the exact value
+    (tests/test_integrated_loo.py)."""
+    log_beta = xp.gammaln(a) + xp.gammaln(b) - xp.gammaln(a + b)
+    lo, hi, t, w = np.asarray(lo)[..., None], np.asarray(hi)[..., None], _CELL_T, _CELL_W
+    if np.all(hi > 1.0 - 1e-12) or np.all(lo < 1e-12):
+        # int_0^h p^(a-1) (1-p)^(b-1) dp, by parts since the density can be infinite at 0:
+        # h^a / a * [(1-h)^(b-1) + (b-1) h int_0^1 u^a (1-hu)^(b-2) du], u = t^2
+        if np.all(hi > 1.0 - 1e-12):
+            a, b, hi = b, a, 1.0 - lo
+        h, u = hi[..., 0], t**2
+        rest = xp.exp(a[..., None] * np.log(u) + (b[..., None] - 2.0) * np.log1p(-hi * u)
+                      + np.log(2.0 * t * w)).sum(axis=-1)
+        return (a * np.log(h) - xp.log(a) - log_beta
+                + xp.log(xp.exp((b - 1.0) * np.log1p(-h)) + (b - 1.0) * h * rest))
+    # nodes gathered at both ends of the cell, where a Beta centred elsewhere has its mass
+    p = lo + (hi - lo) * t**2 * (3.0 - 2.0 * t)
+    return xp.logsumexp((a[..., None] - 1.0) * np.log(p) + (b[..., None] - 1.0) * np.log1p(-p)
+                        + np.log((hi - lo) * 6.0 * t * (1.0 - t) * w), axis=-1) - log_beta
+
+
+def scaled_items_logp(base):
+    """`base` (an item log-probability) on n_items * scale questions, read at the middle of the
+    observed score's cell and multiplied by its width: how the traces sampled from 2026-12-23 to
+    2026-12-28 read a variant after the first (noise_cells=False). It does not sum to one when the
+    noise is narrower than a cell (near 0 and 1); `beta_cell_logp` replaces it."""
+    def logp(value, a, b, n_items, k, scale):
+        lp = base(value, a, b, n_items * scale, k * scale)
+        inside = pt.and_(pt.gt(k, 0.0), pt.lt(k, n_items))
+        return lp + pt.switch(pt.gt(n_items, 0.0),
+                              pt.log(pt.switch(inside, scale, 0.5 * scale + 0.5)), 0.0)
+    return logp
+
+
+# The size of the noise of a release on a benchmark: sigma_b times exp(tau x - tau^2), x standard
+# normal (mean square 1), summed over the three-point Gauss-Hermite rule (x, weight).
+NOISE_SIZE_NODES = ((0.0, 2.0 / 3.0), (-np.sqrt(3.0), 1.0 / 6.0), (np.sqrt(3.0), 1.0 / 6.0))
+
+
+def noise_size_factors(tau, exp=np.exp):
+    """The three factors on sigma_b, in the order of NOISE_SIZE_NODES."""
+    return [exp(float(x) * tau - tau**2) for x, _ in NOISE_SIZE_NODES]
+
+
+def chains_per_size(chains, n_obs):
+    """`effort_chains` for the three noise sizes at once: scores i, i + n_obs and i + 2 n_obs are
+    score i under each size, the copies of a group side by side so that the largest still lead."""
+    return [(rows + q * n_obs, gaps) for rows, gaps in chains for q in range(len(NOISE_SIZE_NODES))]
+
+
+def noise_size_logp(lp, unit, n_units):
+    """The scores' log-probabilities under each noise size, end to end in `lp`, summed over the
+    sizes: one size per release and benchmark, so the log-probability is that of the unit's scores
+    together (`release_units`). It is returned on the unit's first score, 0 on the others."""
+    unit, n_q = np.asarray(unit), len(NOISE_SIZE_NODES)
+    first = np.unique(unit, return_index=True)[1]
+    seg = (unit[None] + n_units * np.arange(n_q)[:, None]).ravel()
+    log_w = np.log([w for _, w in NOISE_SIZE_NODES])[:, None]
+    tot = pt.inc_subtensor(pt.zeros(n_q * n_units)[seg], lp).reshape((n_q, n_units)) + log_w
+    return pt.set_subtensor(pt.zeros(len(unit))[first], pt.logsumexp(tot, axis=0))
+
+
 def softmin_eta(A, theta, D, beta, lse=None, log=None):
     """eta of the softmin links over the last axis: s * softmin_beta(theta; A / s) - D with
     s = sum_k A_k (config.PRIOR_COMP_BETA). Broadcasts; numpy by default, pytensor when
@@ -712,6 +962,10 @@ def build_mirt_model(data: ECIData, K: int,
                       known_se: bool = False,
                       censor_eps: np.ndarray | None = None,
                       binomial_n: np.ndarray | None = None,
+                      floor_censor: bool = False,
+                      effort_noise: bool = False,
+                      noise_min_4v: float = NOISE_MIN_4V,
+                      noise_cells: bool = True,
                       pooled_noise: bool = False,
                       sigma_b_floor: float = 0.0,
                       shared_base_zsn: bool = True,
@@ -1008,6 +1262,32 @@ def build_mirt_model(data: ECIData, K: int,
     binomial_n: per-observation item count N of the benchmark (NaN for a benchmark whose
     score is not a share of items): the score enters as k = score * N successes of a
     Beta-binomial instead of a Beta density (see the likelihood block).
+
+    floor_censor: read a score that was raised to its benchmark's chance floor c_b
+    (data.raised, set by data.clip_scores_to_floors) as "at or below chance", P(k <= c_b N),
+    instead of a score of exactly c_b, which cuts off the lower half of the noise and pulls
+    sigma_b down where many scores were raised. Item-scored rows only (needs floor_c and
+    binomial_n); every other score keeps its likelihood, and nothing is censored at the
+    ceiling: no score is ever lowered to it. The fits' default since 2026-12-22.
+
+    effort_noise: the noise model of a release's effort variants on a benchmark, the fits'
+    default since 2026-12-23. Needs the release nodes (`lineage`); not combined with n_eff or
+    censor_eps. Three global parameters:
+    - `noise_rho` ~ Uniform(0, 1): the noises of two variants have correlation
+      rho^(distance between their effort levels) instead of being independent, so a release
+      measured above its expected score at one level is likely above it at the next. Nothing
+      orders the levels.
+    - `noise_kappa` ~ Uniform(0, 0.99): the share of the question sampling that follows the
+      release like the rest of its noise, the variants answering the same questions.
+    - `noise_tau` ~ HalfNormal(0.5): the noise of a release on a benchmark is sigma_b times a
+      random factor of its own, log-normal with sd tau and mean square 1, summed out
+      (NOISE_SIZE_NODES), so no parameter is added per release.
+    noise_min_4v: the bound of `effort_filter` near 0 and 1; a rebuild passes its trace's.
+    noise_cells: a variant after the first is read as the probability of its score's cell
+    (`beta_cell_logp`); False for the traces sampled before 2026-12-29 (`scaled_items_logp`).
+    Written as a filter (`effort_filter`). The trace's pointwise log-likelihood holds the joint
+    log-probability of a release's scores on a benchmark, on the first of them: it is not one term
+    per score (4_diagnostics/integrated_loo.py computes those).
 
     censor_eps: per-observation bound (data.load_boundary_eps) turning the Beta
     likelihood into a censored one: a score at or beyond eps_b contributes
@@ -1562,6 +1842,8 @@ def build_mirt_model(data: ECIData, K: int,
             # phi_b[b] bit for bit.
             r_n = 1.0 / n_eff + 4.0 * sigma_b[data.bench_idx] ** 2
             phi_n = 1.0 / r_n - 1.0
+        if effort_noise and (n_eff is not None or censor_eps is not None):
+            raise ValueError("effort_noise is not combined with known_se or censor_eps")
 
         a = mu_n * phi_n
         b = (1.0 - mu_n) * phi_n
@@ -1571,6 +1853,8 @@ def build_mirt_model(data: ECIData, K: int,
         # were drawn to it (2026-10-09). 0 inside the domain: no fit within it changes.
         pm.Potential("noise_domain", pt.switch(pt.all(pt.gt(phi_n, 0.0)), 0.0, -np.inf))
 
+        if floor_censor and binomial_n is None:
+            raise ValueError("floor_censor reads item counts: it needs binomial_n")
         if binomial_n is not None:
             # Beta-binomial on the benchmarks whose score is a share of N items: the score is
             # k = score * N successes, k ~ Binomial(N, p), p ~ Beta(mu, phi). The likelihood is a
@@ -1595,10 +1879,18 @@ def build_mirt_model(data: ECIData, K: int,
             k = np.where(is_b, np.clip(data.scores, 0.0, 1.0) * n_items, 0.0)
             # Read by the Beta rows only (the item rows read k and n_items).
             clipped = np.clip(data.scores, CONTINUOUS_EPS, 1.0 - CONTINUOUS_EPS)
-            pm.CustomDist("obs", a, b, n_items, k, logp=_beta_binomial_logp, observed=clipped)
+            logp, rows, floors_r = _beta_binomial_logp, np.array([], dtype=int), np.array([])
+            if floor_censor:
+                if floor_c is None or data.raised is None:
+                    raise ValueError("floor_censor needs floor_c and the scores raised to it "
+                                     "(data.clip_scores_to_floors)")
+                rows = np.flatnonzero(data.raised & is_b)
+                floors_r = np.asarray(floor_c)[data.bench_idx[rows]]
+                logp = floor_censored_logp(rows, floors_r, n_items[rows])
         elif censor_eps is None:
             clipped = np.clip(data.scores, ECI_EPS, 1.0 - ECI_EPS)
-            pm.Beta("obs", alpha=a, beta=b, observed=clipped)
+            n_items, k = np.zeros(data.n_obs), np.zeros(data.n_obs)
+            rows, floors_r = np.array([], dtype=int), np.array([])
         else:
             # Censored bounds (data.load_boundary_eps): a score at or beyond eps_b is
             # the event "y <= eps_b" (Beta CDF), not a point at a clipped value. The
@@ -1617,4 +1909,42 @@ def build_mirt_model(data: ECIData, K: int,
             hi = 1.0 - lo
             clipped = np.clip(data.scores, lo, hi)
             pm.CustomDist("obs", a, b, lo, hi, logp=_censored_beta_logp, observed=clipped)
+
+        if effort_noise:
+            # every score under the three noise sizes, end to end
+            n_q, n = len(NOISE_SIZE_NODES), data.n_obs
+            sig = pt.concatenate([sigma_b[data.bench_idx] * f
+                                  for f in noise_size_factors(pm.HalfNormal("noise_tau", 0.5), pt.exp)])
+            censored = np.zeros(n, dtype=bool)
+            censored[rows] = True
+            chains = effort_chains(data, lineage)
+            rho = kappa = 0.0
+            if chains:
+                rho, kappa = pm.Uniform("noise_rho", 0.0, 1.0), pm.Uniform("noise_kappa", 0.0, 0.99)
+            mu_q, noise, scale = effort_filter(
+                pt.tile(mu_n, n_q), sig, rho, kappa, chains_per_size(chains, n),
+                np.tile(data.scores, n_q), np.tile(n_items, n_q), np.tile(censored, n_q),
+                noise_min_4v)
+            # a large factor on a noisy benchmark must keep the Beta's precision positive
+            prec = pt.maximum(1.0 / (4.0 * sig**2 * noise), 1.02) - 1.0
+            base = floor_censored_logp(np.concatenate([rows + q * n for q in range(n_q)]),
+                                       np.tile(floors_r, n_q), np.tile(n_items[rows], n_q))
+            y_q, items_q, k_q = (np.tile(x, n_q) for x in (clipped, n_items, k))
+            a_q, b_q = mu_q * prec, (1.0 - mu_q) * prec
+            if noise_cells:
+                lp = base(y_q, a_q, b_q, items_q, k_q)
+                after = np.concatenate([r[1:] for r, _ in chains_per_size(chains, n)] or [[]]).astype(int)
+                after = after[(items_q[after] > 0) & ~np.tile(censored, n_q)[after]]
+                for sel, lo, hi in score_cells(np.tile(data.scores, n_q)[after], items_q[after]):
+                    r = after[sel]
+                    lp = pt.set_subtensor(lp[r], beta_cell_logp(
+                        *cell_shapes(mu_q[r], prec[r], scale[r], items_q[r]), lo, hi))
+            else:
+                lp = scaled_items_logp(base)(y_q, a_q, b_q, items_q, k_q, scale)
+            lp = noise_size_logp(lp, *release_units(data, lineage))
+            pm.CustomDist("obs", lp, logp=lambda value, lp: lp + 0.0 * value, observed=clipped)
+        elif binomial_n is not None:
+            pm.CustomDist("obs", a, b, n_items, k, logp=logp, observed=clipped)
+        elif censor_eps is None:
+            pm.Beta("obs", alpha=a, beta=b, observed=clipped)
     return model
