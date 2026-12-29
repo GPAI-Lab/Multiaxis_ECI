@@ -5,38 +5,14 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 | level | findings |
 |---|---|
 | BLOCK | 0 |
-| DECIDE | 1 |
-| CHECK | 15 |
-| INFO | 4 |
-
-## DECIDE
-
-**new benchmark**
-- `PostTrainBench v1.2`: enters the canonical index (not in excluded_benchmarks.txt): confirm it is neither built to be easy for humans nor mainly visual (the 2026-09-29 rule)
-
+| DECIDE | 0 |
+| CHECK | 9 |
+| INFO | 2 |
 
 ## CHECK
 
 **provenance**
-- `b8a6337aa`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
-
-**benchmark removed**
-- `PostTrainBench v1.1`: in the previous generation, not in this one: a retirement or a rename upstream? (a rename needs every curated table renamed too)
-
-**new benchmark**
-- `PostTrainBench v1.2`: close to existing ['PostTrainBench v1.1']: a duplicate series, a split or a new version of one of them? (pooling, versions and retirements are decisions)
-
-**lineage**
-- `Phi-3-medium-4k-instruct`: left out of every chain (6 scores): right?
-
-**score revised**
-- `MMLU / Nemotron-4 15B`: 0.587 -> 0.642: an upstream revision (source page, METR/AISI update) or an identity change?
-
-**scores dropped**
-- `43`: scores of models still present are gone: PostTrainBench v1.1 (25), WinoGrande (5), MMLU (3), PIQA (1), CL-bench Life (1), ARC AI2 (1), HellaSwag (1), OpenBookQA (1), TriviaQA (1), Lech Mazur Writing (1), The Agent Company (1), InterCode-CTF (1)
-
-**human baseline**
-- `LAB-Bench LitQA2 / Domain Expert`: baseline 0.7 removed upstream
+- `c3861b204`: the synced pipeline commit is on no remote branch: merge and push the pipeline branch before the refit reaches main, or 0_input names a commit nobody else can check out
 
 **openness to re-check**
 - `mistral-large-4-0`: API public preview on 2026-10-06; the weights (mistralai/Mistral-Large-4-1T-A52B, private on 2026-10-20) are public on Hugging Face on 2026-11-18 and Epoch dates the open release 2026-10-29, inside the 30-day window that closed on 2026-11-05. Re-checked 2026-11-18: open
@@ -52,13 +28,7 @@ Reference: 0_input/ at `HEAD`. Produced by `1_curated/0_audit_sync.py`; the proc
 ## INFO
 
 **provenance**
-- `20261215`: pipeline commit b8a6337aa, run 20261215
-
-**new benchmark**
-- `PostTrainBench v1.2`: 25 test-takers, category Autonomous SWE, floor 0.08, ceiling nan, access public, scores 0.178-0.447
-
-**new models**
-- `5`: Llama-3.1-70B, Llama-3.1-8B, Phi-3-medium-4k-instruct, c4ai-command-r-plus, c4ai-command-r-v01
+- `20261215`: pipeline commit c3861b204, run 20261215
 
 **scores**
-- `6202`: +1 (model, benchmark) cells; 6154 carried over, 1 revised by more than 0.05
+- `6201`: -1 (model, benchmark) cells; 6201 carried over, 0 revised by more than 0.05

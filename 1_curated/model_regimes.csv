@@ -374,7 +374,6 @@ deepseek-coder-1.3b-base,non-reasoning,default,no reasoning evidence
 deepseek-coder-33b-base,non-reasoning,default,no reasoning evidence
 deepseek-coder-6.7b-base,non-reasoning,default,no reasoning evidence
 deepseek-llm-67b-chat,non-reasoning,default,no reasoning evidence
-deepseek-r1-0528-qwen3-8b,reasoning,default,pattern 'deepseek-r1'
 deepseek-v3.2,undetermined,default,bare run of a hybrid release
 deepseek-v3.2_none,non-reasoning,off,non-reasoning pattern
 deepseek-v3.2_thinking,reasoning,on,run mode on

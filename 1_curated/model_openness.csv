@@ -374,7 +374,6 @@ deepseek-coder-1.3b-base,open,epoch:Open weights (restricted use)
 deepseek-coder-33b-base,open,epoch:Open weights (restricted use)
 deepseek-coder-6.7b-base,open,epoch:Open weights (restricted use)
 deepseek-llm-67b-chat,open,epoch:Open weights (restricted use)
-deepseek-r1-0528-qwen3-8b,open,override
 deepseek-v3.2,open,epoch:Open weights (unrestricted)
 deepseek-v3.2_none,open,epoch:Open weights (unrestricted)
 deepseek-v3.2_thinking,open,epoch:Open weights (unrestricted)

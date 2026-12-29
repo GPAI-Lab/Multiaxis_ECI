@@ -418,6 +418,8 @@ renamed v1.2, floor 0.075 -> 0.080; HELM Lite's split of MMLU undone, its scores
 board's (config.SPLIT_BY_VERSION holds ProofBench alone). LAB-Bench
 LitQA2 loses its human score. Scope: 4,831 -> 4,832 obs / 864 -> 866 models / 89 -> 88 benchmarks
 curated; 6,158 -> 6,155 / 956 -> 956 / 103 -> 102 on the full set. Data only.
+The same day DeepSeek-R1-0528-Qwen3-8B left OTIS, its only score (user, log read): no golden moved, a
+model seen on one benchmark being out of these fits.
 
 Three guards:
 - Golden initial-point log-probabilities per model configuration — any
