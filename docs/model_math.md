@@ -163,10 +163,25 @@ $$
 
 The score is then read with mean $\mu'_n$ and variance $c^2 P + (1-\kappa)(v - s^2 P)/N$, and updates $(m, P)$ by
 its own error, less the part that is the score's own. That variance can be less than the binomial
-$v/N$: an item-scored variant after the first gets the Beta-binomial on $N/(1-\kappa)$ questions of
-that variance, taken as the probability of its cell of width $1/N$ (`scaled_items_logp`). The filter is
-exact for normal noises; near 0 and 1 it is an approximation, whose shift on the logit scale keeps
+$v/N$, which no Beta-binomial on $N$ questions reaches: an item-scored variant after the first is read
+instead with the Beta law of that mean and variance, as the probability of the score's cell,
+
+$$
+P(y_n) = \int_{\max(0,\,y_n - 1/2N)}^{\min(1,\,y_n + 1/2N)} \mathrm{Beta}\big(u \mid \mu'_n\varphi_n,\ (1-\mu'_n)\varphi_n\big)\,du ,
+$$
+
+$\varphi_n$ giving the variance. The cells of the $N+1$ possible scores tile $[0,1]$, so the probabilities sum
+to 1 whatever $\mu'$, $N$ and $\kappa$ (`models/mirt.score_cells`, `beta_cell_logp`: 24 fixed Gauss-Legendre
+nodes, after an integration by parts for the cells touching 0 or 1; error below $2\times10^{-4}$). The filter
+is exact for normal noises; near 0 and 1 it is an approximation, whose shift on the logit scale keeps
 $\mu'$ inside $(0,1)$.
+
+Traces sampled from 2026-12-23 to 2026-12-28 read those variants otherwise, with the Beta-binomial density on
+$N/(1-\kappa)$ questions at the middle of the cell, times its width (`scaled_items_logp`). Near 0 and 1 the
+probabilities of the possible scores then no longer sum to 1. The specs of those traces lack `noise_cells`
+(canonical attribute `mirt_noise_cells`) and they keep the old reading; every new fit has the new one. On the
+20261215 flagship the difference is small: $-2.3$ nats on the mean log-likelihood of $-17{,}215$, and 32 scores
+out of 1,135 whose probabilities summed to 1 with an error above 5 % (ARC-AGI-2 and OTIS). A gradient costs the same.
 
 In the filter $4\mu(1-\mu)$ is never taken below 0.04, its value 1 % away from 0 or 1
 (`config.NOISE_MIN_4V`, carried in each trace's spec as `noise_min_4v`, by the canonical fit as the attribute
@@ -181,8 +196,9 @@ The stored `log_likelihood` holds the **joint** log-probability of a release's s
 first of them, and 0 on the others: their sum is the likelihood, but PSIS on them is not a
 leave-one-out. `integrated_loo.py` and `integrated_pit` compute the density of each score given **all**
 the release's others, and integrate each variant's own offset with its release's level. Needs the
-release nodes; off with `--known-se` and `--censor-bounds`; opt-out `--no-effort-noise`. In K=1 on the
-2026-12-15 data $\rho = 0.87$ [0.84, 0.89], $\kappa = 0.69$ [0.56, 0.84], $\tau = 0.37$ [0.33, 0.41]; the tests are in
+release nodes; off with `--known-se` and `--censor-bounds`; opt-out `--no-effort-noise`. In the canonical
+K=1 fit on the 2026-12-15 data $\rho = 0.84$ [0.81, 0.86], $\kappa = 0.98$ [0.93, 0.99], $\tau = 0.40$ [0.36, 0.44]
+(medians, 90 % intervals, old reading of the variants); the tests are in
 `5_outputs/calibration_study/RAPPORT_20261222.md`.
 
 ## 3. The shared linear predictor $\eta$

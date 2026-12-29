@@ -316,17 +316,22 @@ def group_correlation(rho, gaps):
     return rho[:, None, None] ** np.abs(pos[:, None] - pos[None, :])
 
 
-def cell_loglik(mu, prec, scale, c, n_items, k, y, cens):
+def cell_loglik(mu, prec, scale, c, n_items, k, y, cens, cells: bool = False):
     """`shape_loglik` of one score of mean mu and precision prec on n_items * scale questions, as the
-    probability of its cell of width 1 / n_items (models/mirt.scaled_items_logp)."""
+    probability of its cell of width 1 / n_items: integrated over the cell with `cells`
+    (models/mirt.beta_cell_logp), read at its middle without (`scaled_items_logp`)."""
+    from multiaxis_eci.models.mirt import NUMPY, beta_cell_logp, cell_shapes, score_cells
     a, b = mu * prec, (1.0 - mu) * prec
     if cens or n_items <= 0:
         return shape_loglik(a, b, c, n_items, k, y, np.asarray(cens))
+    if cells:
+        (_, lo, hi), = score_cells([k / n_items], [n_items])
+        return beta_cell_logp(*cell_shapes(mu, prec, scale, n_items), lo[0], hi[0], NUMPY)
     cell = scale if 0 < k < n_items else 0.5 * scale + 0.5
     return shape_loglik(a, b, c, n_items * scale, k * scale, y) + np.log(cell)
 
 
-def noise_filter(mus, var4, R, kappa, obs, min_4v=config.NOISE_MIN_4V):
+def noise_filter(mus, var4, R, kappa, obs, min_4v=config.NOISE_MIN_4V, cells: bool = True):
     """The filter of models/mirt.effort_filter on one group, its scores taken in the order given:
     each score's log density, expected score, precision and factor on the item count, given the
     ones before it.
@@ -335,7 +340,8 @@ def noise_filter(mus, var4, R, kappa, obs, min_4v=config.NOISE_MIN_4V):
     noise's size in it, R (S, k, k) the noise correlations, kappa (S,) the shared part of the question
     sampling, `obs` the scores' (c, n_items, k, y01, y, cens), each (k,). The whole covariance of
     the group's noises is carried, not the last one's variance only, so any order can be taken:
-    with the score to predict last, its density is the one given all others."""
+    with the score to predict last, its density is the one given all others. `min_4v` and `cells`
+    (build_mirt_model's noise_cells) are the fit's."""
     c_b, n_items, k_ok, y01, y, cens = obs
     eps, J, kap = 1e-9, mus.shape[-1], np.reshape(kappa, (-1, 1))
     m = np.zeros(mus.shape)
@@ -364,7 +370,8 @@ def noise_filter(mus, var4, R, kappa, obs, min_4v=config.NOISE_MIN_4V):
             noise = np.clip((var - left * v) / (1.0 - left), 1e-7 * v, v)
             scale = scale if cens[t] or iv == 0 else 1.0 / (1.0 - kap)
         prec = np.maximum(s2 / (w4 * noise) if t else 1.0 / w4, 1.02) - 1.0
-        lls.append(cell_loglik(mu, prec, scale, c_b[t], n_items[t], k_ok[t], y[t], bool(cens[t])))
+        lls.append(cell_loglik(mu, prec, scale, c_b[t], n_items[t], k_ok[t], y[t], bool(cens[t]),
+                               cells and t > 0))
         means.append(mu)
         precs.append(prec)
         scales.append(scale)
@@ -386,7 +393,8 @@ def noise_sizes(f):
             for (_, w), x in zip(NOISE_SIZE_NODES, noise_size_factors(f["tau"]))]
 
 
-def unit_terms(mus, var4, R, kappa, obs, factors, last=None, min_4v=config.NOISE_MIN_4V):
+def unit_terms(mus, var4, R, kappa, obs, factors, last=None, min_4v=config.NOISE_MIN_4V,
+               cells: bool = True):
     """The scores of one release on one benchmark, summed over the noise's sizes. In the order
     of effort (`last` None): their joint log density. With score `last` taken last: (log density of
     the others, log density of `last` given the others, and per size (..., Q): the log weight of
@@ -394,7 +402,7 @@ def unit_terms(mus, var4, R, kappa, obs, factors, last=None, min_4v=config.NOISE
     J = mus.shape[-1]
     o = np.arange(J) if last is None else np.r_[np.delete(np.arange(J), last), last]
     sub = tuple(np.asarray(a)[o] for a in obs)
-    res = [noise_filter(mus[..., o], var4[:, o] * x[:, None], R[:, o][:, :, o], kappa, sub, min_4v)
+    res = [noise_filter(mus[..., o], var4[:, o] * x[:, None], R[:, o][:, :, o], kappa, sub, min_4v, cells)
            for _, x in factors]
     log_w = np.array([w for w, _ in factors])
     whole = np.stack([sum(r[0]) for r in res], -1) + log_w
@@ -520,7 +528,8 @@ def correlated_block(f, blk, rng=None, n_is: int = NOISE_IS_DRAWS, ess=None):
             for g, R in units:
                 args = (mus[..., g], var4[:, g], R[sl], kappa[sl], _obs_of(f, obs[g]), facs)
                 for t, j in enumerate(g):
-                    rest[..., j], dens[..., j], *picks[j] = unit_terms(*args, last=t, min_4v=f["min_4v"])
+                    rest[..., j], dens[..., j], *picks[j] = unit_terms(
+                        *args, last=t, min_4v=f["min_4v"], cells=f["cells"])
                 # the model's order, by effort, is the one that takes the last score last
                 whole = rest[..., g[-1]] + dens[..., g[-1]]
                 tot = tot + whole
@@ -596,7 +605,7 @@ def fit_arrays(post, chains: list[int], ctx: dict, max_draws: int | None = None)
 
 def canonical_context(data, floor_c, binomial_n, releases, human_order,
                       floor_censor: bool = False,
-                      noise_min_4v: float = config.NOISE_MIN_4V) -> dict:
+                      noise_min_4v: float = config.NOISE_MIN_4V, noise_cells: bool = True) -> dict:
     """The context of a canonical K=1 fit (3_fit/fit.py --preset canonical), whose trace holds no
     spec: `releases` its release nodes (None without them), never linked to one another."""
     from multiaxis_eci.models.mirt import _human_structure
@@ -605,7 +614,7 @@ def canonical_context(data, floor_c, binomial_n, releases, human_order,
     return dict(data=data, lin=None if releases is None else unlinked(releases),
                 human_rows=np.asarray(hs[0]) if hs is not None else np.array([], dtype=int),
                 floor_c=floor_c, binomial_n=binomial_n, floor_censor=floor_censor,
-                noise_min_4v=noise_min_4v)
+                noise_min_4v=noise_min_4v, noise_cells=noise_cells)
 
 
 def fit_context(trace_path: Path, lineage_map: Path | None = None) -> dict:
@@ -639,7 +648,7 @@ def fit_context(trace_path: Path, lineage_map: Path | None = None) -> dict:
     return dict(data=data, lin=lin, human_rows=human_rows, floor_c=floor_c,
                 binomial_n=spec.binomial_n(data), general=spec.theta_general,
                 general_sums=spec.general_sums, floor_censor=spec.floor_censor,
-                noise_min_4v=spec.noise_min_4v)
+                noise_min_4v=spec.noise_min_4v, noise_cells=spec.noise_cells)
 
 
 def thin_draws(ds, max_draws: int | None):
@@ -671,7 +680,7 @@ def unlinked(lin):
 
 def assemble_fit(get, S: int, data, lin, human_rows, floor_c, binomial_n, general: bool = False,
                  soft=None, general_sums: bool = False, floor_censor: bool = False,
-                 noise_min_4v: float = config.NOISE_MIN_4V) -> dict:
+                 noise_min_4v: float = config.NOISE_MIN_4V, noise_cells: bool = True) -> dict:
     """The arrays the integrated LOO reads, from `get(name)` -> (S, ...) draws of a model
     variable (None when absent): the trace's posterior in `load_fit`, a point of the PyMC model
     in the tests. The release levels psi are rebuilt from the lineage variables as
@@ -752,7 +761,8 @@ def assemble_fit(get, S: int, data, lin, human_rows, floor_c, binomial_n, genera
         off_sd = np.repeat(get("lin_offset_sd")[:, None], off_z.shape[1], 1)
         if get("lin_offset_none_sd") is not None:
             off_sd = np.where(np.asarray(lin.offset_none), get("lin_offset_none_sd")[:, None], off_sd)
-    return dict(rho=rho, kappa=kappa, tau=tau, min_4v=noise_min_4v, chains=chains, offset_z=off_z, offset_sd=off_sd,
+    return dict(rho=rho, kappa=kappa, tau=tau, min_4v=noise_min_4v, cells=noise_cells, chains=chains,
+                offset_z=off_z, offset_sd=off_sd,
                 data=data, lin=lin, human_rows=human_rows, A=A, theta=theta, D=D, phi=phi,
                 beta=beta, offset=offset, ceil=ceil, skew=skew, lam=lam, R_inv=R_inv,
                 psi=psi, drift=drift, spread=spread, n_items=n_items, k=k, y=y, c=c,
@@ -775,9 +785,9 @@ def conditional_loglik(f, given_others: bool = False) -> np.ndarray:
         args = (mu[:, None, g], 1.0 / (1.0 + phi[:, g]), R, f["kappa"], _obs_of(f, g), factors)
         if given_others:
             for t, j in enumerate(g):
-                out[:, j] = unit_terms(*args, last=t, min_4v=f["min_4v"])[1][:, 0]
+                out[:, j] = unit_terms(*args, last=t, min_4v=f["min_4v"], cells=f["cells"])[1][:, 0]
         else:
-            out[:, g.min()] = unit_terms(*args, min_4v=f["min_4v"])[:, 0]
+            out[:, g.min()] = unit_terms(*args, min_4v=f["min_4v"], cells=f["cells"])[:, 0]
     return out
 
 

@@ -74,7 +74,8 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
                binomial_n: np.ndarray | None = None,
                floor_c: np.ndarray | None = None,
                phi_obs: np.ndarray | None = None,
-               item_scale: np.ndarray | None = None) -> np.ndarray:
+               item_scale: np.ndarray | None = None,
+               cells: bool = True) -> np.ndarray:
     """Draw Beta(mu*phi, (1-mu)*phi) per observation — the shared tail of every
     MIRT posterior predictive. mu: (S, n_obs); phi_flat: (S, n_benchmarks).
 
@@ -95,7 +96,8 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
 
     item_scale: factor on the item count per observation, (S, n_obs) (models/mirt.effort_filter: a
     score predicted from the release's others on the same questions): k ~ Binomial(N scale, p),
-    rounded to the nearest of the N + 1 scores.
+    rounded to the nearest of the N + 1 scores. With `cells` (a fit's noise_cells) p is drawn from the
+    Beta of the same mean and variance and rounded, as models/mirt.beta_cell_logp reads the score.
     """
     if phi_obs is None:
         phi_obs = phi_flat[:, data.bench_idx]
@@ -107,6 +109,13 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
     # eta ~ 100 (pinned human-merge fit, 2026-11-05): a Beta needs a, b > 0, and at 1e-15 the draw
     # is 1 (or 0) all the same
     mu = np.clip(mu, 1e-15, 1.0 - 1e-15)
+    after = None
+    if item_scale is not None and cells:
+        from multiaxis_eci.models.mirt import cell_shapes
+        n = np.asarray(binomial_n, dtype=np.float64)
+        after = (item_scale > 1.0) & np.isfinite(n) & (n > 0)       # the variants after the first
+        a, b = cell_shapes(mu, phi_obs, item_scale, np.where(n > 0, n, 1.0))
+        phi_obs = np.where(after, a + b, phi_obs)
     y = rng.beta(mu * phi_obs, (1.0 - mu) * phi_obs)
     if binomial_n is not None:
         n = np.asarray(binomial_n, dtype=np.float64)
@@ -114,6 +123,9 @@ def _beta_draw(mu: np.ndarray, phi_flat: np.ndarray, data: ECIData,
         n_int = np.rint(n[on]).astype(np.int64)
         if item_scale is None:
             y[:, on] = rng.binomial(n_int, y[:, on]) / n_int
+        elif cells:
+            y[:, on] = np.where(after[:, on], np.rint(y[:, on] * n_int),
+                                rng.binomial(n_int, y[:, on])) / n_int
         else:
             m = np.rint(n_int * item_scale[:, on]).astype(np.int64)
             y[:, on] = np.rint(rng.binomial(m, y[:, on]) / m * n_int) / n_int

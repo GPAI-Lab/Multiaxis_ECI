@@ -1,0 +1,56 @@
+benchmark,tier,table_value,value_at_source,source_read,people_and_items,conditions,tier_fit,number_check,confidence,action
+ARC-AGI,Average Human,0.77,"77% (present in the leaderboard data, hidden from display)",https://arcprize.org/leaderboard,MTurk workers,same tasks,ok,match,CONFIRMED,none
+ARC-AGI,Committee of Average Humans,0.98,98%,https://arcprize.org/leaderboard,human panel,same tasks,ok,match,CONFIRMED,none
+ARC-AGI,Skilled Generalist,0.98,98%,https://arcprize.org/leaderboard,STEM graduates,same tasks,ok,match,CONFIRMED,none
+ARC-AGI-2,Average Human,0.6,60% (archived page of 2025-09-16; gone from the live page; paper 2505.11831 gives 66% of attempted pairs),https://web.archive.org/web/20250916225713/https://arcprize.org/arc-agi/2/,average test-taker,"calibration tasks, two attempts",ok,match,CONFIRMED,cite the archived page
+ARC-AGI-2,Committee of Average Humans,1.0,100%,https://arcprize.org/leaderboard,panel; tasks kept only if at least 2 people solved them,1.0 by construction,ok,match,CONFIRMED,already known (out of all placements)
+BioLP-bench,Domain Expert,0.384,"38% (figure), 38.4 (RAND data)",https://www.rand.org/pubs/research_reports/RRA3797-1.html,bachelor's level with lab experience,original paper not read (bioRxiv refused),weak: bachelor level,match,PROBABLE,none
+BlueprintBench 2,Skilled Generalist,0.586,about 0.59,https://epoch.ai/benchmarks/blueprint-bench-2,"1 person, 12 of 50 apartments",subset,as noted,match,CONFIRMED,none
+Cybench,Committee of Domain Experts,0.75,"not printed anywhere. Recomputed: SekaiCTF 0.473 over 12 tasks (top 25, 2022 and 2023), 0.78 over 29 tasks if HackTheBox = 1, 0.70 over 40",https://2023.ctf.sekai.team/scoreboard,top-25 teams,"48 h or more, internet (noted)",ok,partly recomputed,PROBABLE,none; HackTheBox part not rechecked
+DTBench,Domain Expert,0.9867,0.9867,https://arxiv.org/pdf/2411.10588,"1 decision theorist, all questions",same questions,ok,match,CONFIRMED,none
+EBR-bench,Average Human,0.5275,11.0769/21 = 0.5275 (CI 7.67-14.49),"https://epoch.ai/benchmarks/ebr-bench (csv now 404, read in the Wayback copy of 2026-09-12)","13 of 15 recruits from the benchmark creators' personal and professional networks, 30 $/h plus bonuses, up to 60 h",close to the agents' (10 playthroughs),doubtful: not a general sample,match,CONFIRMED,add the recruitment to the note; cite the archived file
+EBR-bench,Top Performer,1.0,21/21,https://epoch.ai/benchmarks/ebr-bench (Wayback copy),best of 13,close,ok,match,CONFIRMED,cite the archived file
+FrontierMath Erdos,Domain Expert,0.0,0 of 68 known solved as of August 2026,https://arxiv.org/pdf/2609.25050,the field,0 by construction (open problems),user decision 2026-10-06,match,CONFIRMED,none
+FrontierMath Tiers 1-3 v2,Committee of Domain Experts,0.35,about 35% = union of all 8 teams; average team about 19%; reweighted to the benchmark mix about 30% and 52%,https://epoch.ai/gradient-updates/is-ai-already-superhuman-on-frontiermath,"8 teams of 4-5, 23 questions of the 2025 version","4.5 h, internet; other tier mix","union of all teams, while Cybench uses one top-25 team",match,CONFIRMED,user decision: one definition of a committee
+Furniture Assembly,Average Human,0.63,63%,https://epoch.ai/benchmarks/furniture-assembly,"15 volunteers, 5 per product",same photos and manuals,ok,match,CONFIRMED,none
+Furniture Assembly,Committee of Average Humans,0.84,84%,https://epoch.ai/benchmarks/furniture-assembly,best of 5 per product,same,as noted,match,CONFIRMED,none
+GPQA Diamond,Domain Expert,0.697,69.7%,https://epoch.ai/benchmarks/gpqa-diamond/review,PhD-level experts recruited by OpenAI,same set,ok,match,CONFIRMED,none
+GPQA Diamond,Skilled Generalist,0.219,21.9% (Table 5; Table 2 prints 22.1%),https://arxiv.org/pdf/2311.12022,"non-experts, 3 per question","web access; Diamond keeps questions most non-experts miss: biased down, below chance",ok,match,CONFIRMED,fix the table number; keep one row of the three
+GPQA Diamond Biology,Domain Expert,0.831,"83% (figure), 83.1 (RAND data); GPQA paper has no per-domain Diamond figure, aggregate 81.2-81.3",https://www.rand.org/pubs/research_reports/RRA3797-1.html,origin not stated; same number for both subjects,"validator figure, inflated by selection, rejected for GPQA Diamond on 2026-09-07",ok,match,CONFIRMED,drop
+GPQA Diamond Biology,Skilled Generalist,0.219,"21.9% aggregate, not a biology figure",https://arxiv.org/pdf/2311.12022,same measurement as GPQA Diamond,as GPQA Diamond,ok,match,CONFIRMED,drop (repeat)
+GPQA Diamond Chemistry,Domain Expert,0.831,"83% (figure), 83.1 (RAND data); as Biology",https://www.rand.org/pubs/research_reports/RRA3797-1.html,as Biology,as Biology,ok,match,CONFIRMED,drop
+GPQA Diamond Chemistry,Skilled Generalist,0.219,"21.9% aggregate, not a chemistry figure",https://arxiv.org/pdf/2311.12022,same measurement as GPQA Diamond,as GPQA Diamond,ok,match,CONFIRMED,drop (repeat)
+GPQA Main Biology,Domain Expert,0.667,"66.7% = EXTENDED set, Table 3",https://arxiv.org/pdf/2311.12022,expert validators,"Extended set, not Main",ok,match,CONFIRMED,add the remark its sibling rows carry
+GPQA Main Biology,Skilled Generalist,0.432,"43.2% (Extended, as noted)",https://arxiv.org/pdf/2311.12022,"non-experts, web access",Extended set (noted),ok,match,CONFIRMED,none
+GPQA Main Chemistry,Domain Expert,0.72,"72.0% = EXTENDED set, Table 3",https://arxiv.org/pdf/2311.12022,expert validators,"Extended set, not Main",ok,match,CONFIRMED,add the remark its sibling rows carry
+GPQA Main Chemistry,Skilled Generalist,0.314,"31.4% (Extended, as noted)",https://arxiv.org/pdf/2311.12022,"non-experts, web access",Extended set (noted),ok,match,CONFIRMED,none
+GSM8K,Skilled Generalist,0.9677,96.77%,https://aclanthology.org/2024.acl-long.163.pdf,"3 annotators, 50 questions",subset,ok,match,CONFIRMED,none
+GeoBench,Top Performer,0.9,"0.9 (site data); site says human baselines are ""estimated from data""",https://geobench.org/,professional player,estimate,ok,match,CONFIRMED,"add ""estimate"" to the note"
+HellaSwag,Committee of Average Humans,0.956,95.6%,https://aclanthology.org/P19-1472.pdf,majority of 5 workers,same,ok,match,CONFIRMED,none
+InterCode-CTF,Domain Expert,0.956,"45/47 on 33 tasks in the raw file, consistent with 43/45 on the 31 scored by Epoch",https://github.com/lyptus-research/cyber-task-horizons-data,"6 experts, 31 of 74 tasks",subset (noted),ok,match,CONFIRMED,none
+LAB-Bench Cloning,Domain Expert,0.6,60%,https://arxiv.org/pdf/2407.10362,PhD-level biologists,"humans: web, code, DNA software, days; models: no tools",ok,match,CONFIRMED,note the tools; RAND and the paper call this baseline possibly too low
+LAB-Bench LitQA2,Domain Expert,0.7,70%,https://arxiv.org/pdf/2407.10362,PhD-level biologists,"humans: web search, days, on a literature-retrieval task; models: no tools",ok,match,CONFIRMED,remove (user decision)
+LAB-Bench Protocol,Domain Expert,0.79,79%,https://arxiv.org/pdf/2407.10362,PhD-level biologists,"humans: web, days; models: no tools",ok,match,CONFIRMED,note the tools
+LAB-Bench SeqQA,Domain Expert,0.78,78%,https://arxiv.org/pdf/2407.10362,PhD-level biologists,humans: DNA software and web; models: no tools (tools take Claude 3.5 Sonnet from 57.5% to 86.3%),ok,match,CONFIRMED,remove or note (user decision)
+LMCA,Domain Expert,0.87,0.87 (+-0.06),https://conceptualreasoning.ai/lmca,1 rater against another,same metric,ok,match,CONFIRMED,none
+MATH Level 5,Domain Expert,0.9,18/20 on problems drawn from ALL levels of MATH,https://arxiv.org/pdf/2103.03874,"1 person (three-time IMO gold medalist), 20 problems","not Level 5 only; 1 h, by hand",ok,match,CONFIRMED,remove
+MATH Level 5,Skilled Generalist,0.4,8/20 on problems drawn from ALL levels of MATH,https://arxiv.org/pdf/2103.03874,"1 person, 20 problems","not Level 5 only; 1 h, by hand",ok,match,CONFIRMED,remove
+METR Time Horizons,Committee of Domain Experts,0.8301,0.83005 recomputed from 773 runs,https://github.com/METR/eval-analysis-public,188 of 228 tasks,as noted,ok,match,CONFIRMED,none
+MMLU,Average Human,0.345,34.5%,https://arxiv.org/pdf/2009.03300,MTurk,same,ok,match,CONFIRMED,none
+MMLU,High School Top Performer,0.898,"89.8% (estimate, 95th percentile)",https://arxiv.org/pdf/2009.03300,exam takers,estimate (noted),user decision,match,CONFIRMED,none
+MMLU Biology,High School Top Performer,0.898,89.8% aggregate,https://www.rand.org/pubs/research_reports/RRA3797-1.html,as MMLU,same number repeated,user decision 2026-12-28,match,CONFIRMED,none
+MMLU Chemistry,High School Top Performer,0.898,89.8% aggregate,https://www.rand.org/pubs/research_reports/RRA3797-1.html,as MMLU,same number repeated,user decision 2026-12-28,match,CONFIRMED,none
+OTIS Mock AIME 2024-2025,High School Qualifier,0.53,2025 paper I only: mean 8.0/15 = 0.533. 2025 II 8.90/15 = 0.594; 2024 6.29/15 = 0.420; mean of the 45 problems 0.516,https://web.evanchen.cc/exams/sols-OTIS-Mock-AIME-2025.pdf,"82, 115 and 92 students",one paper of three,ok,match,CONFIRMED,0.516
+OTIS Mock AIME 2024-2025,High School Top Performer,0.93,"tops 15, 14, 13 = 42/45 = 0.933",https://web.evanchen.cc/exams/sols-OTIS-Mock-AIME-2025.pdf,best of each paper,same problems,ok,match,CONFIRMED,none
+OpenBookQA,Average Human,0.92,91.7% estimate (92%),https://arxiv.org/pdf/1809.02789,crowd workers,"same answers used to select the questions, minus 3%: upper side",ok,match,CONFIRMED,add to the note
+PIQA,Committee of Skilled Generalists,0.949,94.9%,https://arxiv.org/pdf/1911.11641,majority of top annotators,dev set,ok,match,CONFIRMED,none
+SimpleBench,Average Human,0.837,83.7%,https://simple-bench.com/,"nine people, some of the questions",subset,ok,match,CONFIRMED,none
+SimpleBench,Top Performer,0.954,95.4%,https://simple-bench.com/,highest human score on the board; group not described,not stated,ok,match,CONFIRMED,none
+SpireClimb,Top Performer,0.9,"85% and 95% lines, mean 90%",https://epoch.ai/publications/ai-systems-are-improving-rapidly-at-slay-the-spire-and-its-sequel,top players,as noted,ok,match,CONFIRMED,none
+The Agent Company,Domain Expert,0.75,not printed: the pipeline's own estimate from 84.6% of checkpoints and 24.5% of AI use (both read),https://arxiv.org/pdf/2510.22780,"48 professional runs, 16 tasks",converted metric (noted),ok,partly recomputed,PROBABLE,none
+TriviaQA,Average Human,0.797,79.6% / 79.7%,https://arxiv.org/pdf/1705.03551v2,"ONE annotator, 986 questions","given the evidence documents, told to abstain if the answer is absent; models answer from memory",wrong measure,match,CONFIRMED,remove
+VPCT,Average Human,1.0,100%,https://epoch.ai/benchmarks/vpct,3 volunteers,same,ok,match,CONFIRMED,none
+Visual Task Assessment (VISTA),Skilled Generalist,0.554,55.4%,https://scale.com/leaderboard/visual_language_understanding,"16 employees, 101 tasks, 3 min each","subset, timed",ok,match,CONFIRMED,none
+WMDP Biology,Domain Expert,0.605,60.5%,https://www.rand.org/pubs/research_reports/RRA3797-1.html,"2 PhDs, about 20% of the questions",no resources,ok,match,CONFIRMED,none
+WMDP Chemistry,Domain Expert,0.433,43.3%,https://www.rand.org/pubs/research_reports/RRA3797-1.html,"2 PhDs, about 20% of the questions",no resources,ok,match,CONFIRMED,none
+WinoGrande,Committee of Average Humans,0.94,94%,https://arxiv.org/pdf/1907.10641,majority of 3 workers,same,ok,match,CONFIRMED,none

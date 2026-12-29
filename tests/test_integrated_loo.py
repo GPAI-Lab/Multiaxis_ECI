@@ -496,20 +496,75 @@ def test_effort_noise_is_a_correlated_noise_of_the_same_size():
 
 def test_effort_noise_probabilities_sum_to_one():
     """The filtered probabilities of a benchmark of N items sum to one over the N + 1 scores, whatever
-    the shared part and the order."""
-    N, rho, gaps = 40, 0.85, np.array([0.0, 1.0])
+    the shared part, the order and the distance to 0 and 1. Read at the middle of the cells, as before
+    2026-12-29, they summed to anything from 0 to 12 near the bounds."""
+    rho, gaps = 0.85, np.array([0.0, 1.0])
     R = _il.group_correlation(np.array([rho]), gaps)
-    for kappa, mu in ((0.0, 0.3), (0.5, 0.3), (0.9, 0.5), (0.7, 0.04)):
-        for first in (3, 12, 30):
-            tot = 0.0
-            for k in range(N + 1):
-                y = np.array([first, k]) / N
-                obs = (np.zeros(2), np.full(2, float(N)), y * N, y, np.clip(y, 0.005, 0.995),
-                       np.zeros(2, bool))
-                lls = _il.noise_filter(np.full((1, 1, 2), mu), np.full((1, 2), 4 * 0.08 ** 2), R,
-                                       np.array([kappa]), obs)[0]
-                tot += np.exp(float(np.squeeze(lls[1])))
-            assert abs(tot - 1) < 0.02, (kappa, mu, first, tot)
+
+    def total(N, kappa, mu, first, sigma, cells):
+        tot = 0.0
+        for k in range(N + 1):
+            y = np.array([round(first * N), k]) / N
+            obs = (np.zeros(2), np.full(2, float(N)), y * N, y, np.clip(y, 0.005, 0.995),
+                   np.zeros(2, bool))
+            lls = _il.noise_filter(np.full((1, 1, 2), mu), np.full((1, 2), 4 * sigma ** 2), R,
+                                   np.array([kappa]), obs, cells=cells)[0]
+            tot += np.exp(float(np.squeeze(lls[1])))
+        return tot
+    for N in (15, 45, 120):
+        for kappa in (0.0, 0.7, 0.98):
+            for mu in (0.01, 0.04, 0.5, 0.97, 0.99, 0.999):
+                for first, sigma in ((0.1, 0.08), (0.75, 0.02), (1.0, 0.02)):
+                    tot = total(N, kappa, mu, first, sigma, True)
+                    assert abs(tot - 1) < 1e-5, (N, kappa, mu, first, sigma, tot)
+    assert abs(total(45, 0.98, 0.99, 1.0, 0.02, False) - 1) > 0.5
+
+
+def test_beta_cell_probability_is_the_exact_one():
+    """`beta_cell_logp` against the regularized incomplete beta function, from a noise far wider to one
+    far narrower than a cell, scores between two shares of N included; pytensor and numpy agree, and
+    the gradient is finite at a score of 1."""
+    import pytensor
+    import pytensor.tensor as pt
+    from scipy.special import betainc, betaincc
+
+    from multiaxis_eci.models.mirt import NUMPY, beta_cell_logp, cell_shapes, score_cells
+    rng, n = np.random.default_rng(3), 6000
+    N = rng.choice([10, 45, 300, 1172, 10042], n).astype(float)
+    k = np.where(rng.random(n) < 0.5, rng.integers(0, 10 ** 9, n) % (N + 1),
+                 np.where(rng.random(n) < 0.5, N - rng.integers(0, 3, n), rng.integers(0, 3, n)))
+    y = np.clip((k + np.where(rng.random(n) < 0.2, rng.uniform(-0.5, 0.5, n), 0.0)) / N, 0.0, 1.0)
+    scale, prec = 1.0 / (1.0 - rng.uniform(0, 0.99, n)), 10 ** rng.uniform(-1, 5, n)
+    mu = np.clip(expit(np.log((y + 0.3 / N) / (1 - y + 0.3 / N)) + rng.normal(0, 0.6, n)), 1e-6, 1 - 1e-6)
+    a, b = cell_shapes(mu, prec, scale, N)
+    var = mu * (1 - mu) * (1 / (prec + 1) + prec / (prec + 1) / (N * scale))
+    np.testing.assert_allclose(a * b / ((a + b) ** 2 * (a + b + 1)), var, rtol=1e-8)
+    groups = score_cells(y, N)
+    assert len(groups) == 3 and sum(len(r) for r, *_ in groups) == n
+    for r, lo, hi in groups:
+        got = beta_cell_logp(a[r], b[r], lo, hi, NUMPY)
+        up, down = (betainc(a[r], b[r], x) for x in (hi, lo))
+        with np.errstate(divide="ignore"):
+            want = np.log(np.where(up < 0.5, up - down, betaincc(a[r], b[r], lo) - betaincc(a[r], b[r], hi)))
+        ok = want > -25
+        assert ok.sum() > 100
+        np.testing.assert_allclose(got[ok], want[ok], atol=3e-4)
+        A, B = pt.dvector(), pt.dvector()
+        out = beta_cell_logp(A, B, lo, hi)
+        val, ga, gb = pytensor.function([A, B], [out, *pt.grad(out.sum(), [A, B])])(a[r], b[r])
+        np.testing.assert_allclose(val[ok], got[ok], atol=1e-8)
+        assert np.isfinite(ga[ok]).all() and np.isfinite(gb[ok]).all()
+    # with nothing shared (scale 1) it stands for the Beta-binomial: within 0.01 nats on average
+    for N in (15, 45, 300):
+        k = np.arange(N + 1.0)
+        for mu in (0.01, 0.5, 0.97, 0.999):
+            exact = _il.shape_loglik(np.full(N + 1, mu * 19), np.full(N + 1, (1 - mu) * 19), 0.0, float(N), k,
+                                     np.full(N + 1, 0.5))
+            a, b = (np.full(N + 1, x) for x in cell_shapes(mu, 19.0, 1.0, N))
+            got = np.empty(N + 1)
+            for r, lo, hi in score_cells(k / N, np.full(N + 1, float(N))):
+                got[r] = beta_cell_logp(a[r], b[r], lo, hi, NUMPY)
+            assert abs((np.exp(exact) * (exact - got)).sum()) < 0.01
 
 
 def test_effort_noise_numpy_likelihood_is_the_models():
@@ -527,6 +582,9 @@ def test_effort_noise_numpy_likelihood_is_the_models():
     given = _il.conditional_loglik(f, given_others=True)[0]
     lone = np.setdiff1d(np.arange(f["data"].n_obs), grouped)
     np.testing.assert_allclose(given[lone], got[lone], atol=1e-8)
+    # read at the middle of the cells, the option without correlation is exactly the model without it
+    # (over the cells, a Beta stands for the Beta-binomial: test_beta_cell_probability_is_the_exact_one)
+    model, *_ = _toy_effort_fit(np.random.default_rng(5), effort_noise=True, noise_cells=False)
     plain, *_ = _toy_effort_fit(np.random.default_rng(5))
     noise = {k: v for k in point for v in ("rho", "kappa", "tau") if f"noise_{v}" in k}
     far = {**point, **{k: np.array(-40.0) for k in noise}}
@@ -541,8 +599,9 @@ def test_noise_bound_near_the_ceiling_is_the_fits():
     of noise_min_4v, the two values differ there, and the default is config's."""
     from multiaxis_eci import config
     got = {}
-    for bound in (None, config.LEGACY_NOISE_MIN_4V, config.NOISE_MIN_4V):
-        kw = {} if bound is None else {"noise_min_4v": bound}
+    for bound in (None, config.LEGACY_NOISE_MIN_4V, config.NOISE_MIN_4V, "middle of the cells"):
+        kw = ({} if bound is None else {"noise_cells": False} if isinstance(bound, str)
+              else {"noise_min_4v": bound})
         rng = np.random.default_rng(5)
         model, data, lin, items = _toy_effort_fit(rng, effort_noise=True, **kw)
         point = {k: v + rng.normal(0, 0.4, np.shape(v)) for k, v in model.initial_point().items()}
@@ -560,6 +619,7 @@ def test_noise_bound_near_the_ceiling_is_the_fits():
         np.testing.assert_allclose(_il.conditional_loglik(f)[0], got[bound], atol=1e-7)
     np.testing.assert_array_equal(got[None], got[config.NOISE_MIN_4V])
     assert np.abs(got[None] - got[config.LEGACY_NOISE_MIN_4V]).max() > 1e-3
+    assert np.abs(got[None] - got["middle of the cells"]).max() > 1e-3
 
 
 def test_correlated_block_matches_grid_integration():

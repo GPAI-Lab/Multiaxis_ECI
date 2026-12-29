@@ -192,6 +192,10 @@ class FitSpec:
     # same way; an effort_noise spec without it was sampled with LEGACY_NOISE_MIN_4V. It has no token,
     # and stays at the default without effort_noise, which alone uses it.
     noise_min_4v: float = NOISE_MIN_4V
+    # a variant after the first of its release is read as the probability of its score's cell
+    # (models.mirt.beta_cell_logp), carried the same way; an effort_noise spec without it was sampled
+    # with the density at the cell's middle (2026-12-23 to 2026-12-28).
+    noise_cells: bool = True
     # The human baselines left out of the data (load_eci_data(fit_humans=False)): a pure
     # model-vs-model scale, the humans placed afterwards on the frozen benchmark side. The
     # K-axis fits' default since 2026-10-21 (user): models only is untagged, a fit with the human
@@ -229,6 +233,7 @@ class FitSpec:
             object.__setattr__(self, "effort_noise", False)
         if not self.effort_noise:
             object.__setattr__(self, "noise_min_4v", NOISE_MIN_4V)
+            object.__setattr__(self, "noise_cells", True)
         if self.theta_t and self.theta_skew:
             object.__setattr__(self, "theta_skew", False)
         if not self.simple_structure:                 # a concentration of shares nothing uses
@@ -391,6 +396,7 @@ class FitSpec:
         d.setdefault("human_root_sd", LEGACY_HUMAN_ROOT_SD)
         d.setdefault("sigma_b_floor", 0.0)
         d.setdefault("noise_min_4v", LEGACY_NOISE_MIN_4V)
+        d.setdefault("noise_cells", False)
         for field, off in _RETIRED_FIELDS.items():
             if field in d:
                 if d[field] != off:

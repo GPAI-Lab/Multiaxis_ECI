@@ -1,0 +1,13 @@
+base_model,db_date,source_date,n_scores_db,confidence,source,evidence
+glm-5.3-flash,2026-08-20,2026-08-26,20,CONFIRMED,https://docs.z.ai/release-notes.md,"08-20 is the start of the anonymous Ox Alpha test on OpenRouter; official release notes, HF repo created 08-25"
+beam-1.0,2026-10-05,2026-10-16,12,CONFIRMED,https://www.unite.ai/reflection-releases-beams-open-weights-under-apache-2-0-license/,"10-05 = announcement, waitlist only; weights and API 10-16. Same case as Gemini 4 Argon/Carbon (decisions 2026-11-12), Artificial Analysis 10-16"
+inkling-small,2026-07-15,2026-07-30,21,CONFIRMED,https://venturebeat.com/2026/07/30/thinking-machines-debuts-inkling-small-open-source-ai-model-nearing-performance-of-predecessor-at-about-1-4-size/,"07-15 = preview announced with Inkling, weights promised; weights 07-30; HF repo created 07-27; Artificial Analysis 07-30"
+qwen3.5-9B,2026-02-24,2026-03-02,5,CONFIRMED,https://rits.shanghai.nyu.edu/ai/qwen-3-5-small-models-9b-parameters-that-beat-120b/,"Small series launched 03-02; HF repo created 02-27, after the DB date; 02-24 is the medium series"
+qwen3.5-4b,2026-02-24,2026-03-02,2,CONFIRMED,https://rits.shanghai.nyu.edu/ai/qwen-3-5-small-models-9b-parameters-that-beat-120b/,as Qwen3.5-9B
+qwen3.5-397b-a17b,2026-02-13,2026-02-16,8,PROBABLE,https://huggingface.co/api/models/Qwen/Qwen3.5-397B-A17B,"HF repo created 02-16, Artificial Analysis 02-16"
+Qwen3-Coder-480B-A35B-Instruct,2025-07-31,2025-07-22,3,CONFIRMED,https://qwenlm.github.io/blog/qwen3-coder/,HF repo created 07-22 and AA 07-22; DB 07-31
+qwen1.5-32B,2024-02-04,2024-04-02,1,CONFIRMED,https://qwenlm.github.io/blog/qwen1.5-32b/,blog post dated 2024-04-02; HF repo created 2024-04-01; not part of the 2024-02-04 family; its chat sibling is dated 2024-04-03 in the DB
+Qwen-7B,2023-09-28,2023-08-03,4,CONFIRMED,https://huggingface.co/api/models/Qwen/Qwen-7B,HF repo created 2023-08-03; DB date is the technical report
+Baichuan-7B,2023-06-01,2023-06-15,3,PROBABLE,https://huggingface.co/api/models/baichuan-inc/Baichuan-7B,"HF repo created 2023-06-13, after the DB date"
+glm-5.3,2026-08-14,2026-08-14,22,UNCLEAR,https://docs.z.ai/release-notes.md,API notes 08-18; press 08-14/08-17; keep 08-14 if the coding plan had it that day
+mercury-2,2026-02-24,2026-02-24,1,OK,0_input/metadata/release_dates.csv,already decided

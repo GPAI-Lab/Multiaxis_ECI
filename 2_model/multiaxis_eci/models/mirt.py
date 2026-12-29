@@ -8,9 +8,12 @@ non-negative horseshoe specifics). Convergence judged on identified quantities o
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pymc as pm
 import pytensor.tensor as pt
+from scipy import special
 
 from multiaxis_eci.config import (
     CONTINUOUS_EPS,
@@ -759,8 +762,9 @@ def effort_filter(mu, sigma, rho, kappa, chains, y, n_items, censored, min_4v=NO
     several times too large. 4 v is never taken below `min_4v` (config.NOISE_MIN_4V). No order is imposed on the scores themselves: effort only sets distances.
 
     What is left of the noise once the lower levels are read can be less than the binomial v / N:
-    those scores get the Beta-binomial on N / (1 - kappa) questions whose variance is the noise left
-    (`scaled_items_logp`), except a censored score, which keeps its N questions."""
+    those scores get the Beta-binomial on N / (1 - kappa) questions whose variance is the noise left,
+    read as the probability of the score's cell (`beta_cell_logp`), except a censored score, which
+    keeps its N questions."""
     eps = 1e-9
     y, n_items = np.clip(np.asarray(y, float), 0.0, 1.0), np.asarray(n_items, float)
     inv_n = np.where(n_items > 0, 1.0 / np.where(n_items > 0, n_items, 1.0), 0.0)
@@ -813,10 +817,61 @@ def effort_filter(mu, sigma, rho, kappa, chains, y, n_items, censored, min_4v=NO
             pt.set_subtensor(one[where], pt.concatenate(scales)))
 
 
+# The model's functions under numpy's names, for the readers that recompute its likelihood.
+NUMPY = SimpleNamespace(exp=np.exp, log=np.log, log1p=np.log1p, gammaln=special.gammaln,
+                        logsumexp=special.logsumexp)
+# Gauss-Legendre nodes and weights on (0, 1), for the integral over a score's cell.
+_CELL_T, _CELL_W = (np.polynomial.legendre.leggauss(24)[i] * 0.5 + 0.5 * (1 - i) for i in (0, 1))
+
+
+def score_cells(y, n_items):
+    """[(rows, lo, hi)] the cells of width 1 / N around the scores `y`, cut at 0 and 1: those inside,
+    those that touch 0, those that touch 1 (`beta_cell_logp` takes one kind at a time)."""
+    y, n = np.clip(np.asarray(y, float), 0.0, 1.0), np.asarray(n_items, float)
+    lo, hi = np.maximum(y - 0.5 / n, 0.0), np.minimum(y + 0.5 / n, 1.0)
+    at1 = hi > 1.0 - 1e-12
+    at0 = (lo < 1e-12) & ~at1
+    return [(r, lo[r], hi[r]) for r in map(np.flatnonzero, (~(at0 | at1), at0, at1)) if len(r)]
+
+
+def cell_shapes(mu, prec, scale, n_items):
+    """The shapes (a, b) of the Beta that has the mean and the variance of the share of right answers
+    under a Beta-binomial of mean mu and precision prec on n_items * scale questions."""
+    phi = (prec + 1.0) / (prec / (n_items * scale) + 1.0) - 1.0
+    return mu * phi, (1.0 - mu) * phi
+
+
+def beta_cell_logp(a, b, lo, hi, xp=pt):
+    """log P(lo < p < hi) for p ~ Beta(a, b), the cells of `score_cells` being all of one kind, one per
+    entry of the last axis of a and b. `xp` is pytensor.tensor in the model, `NUMPY` in its readers.
+
+    Over the N + 1 scores of a benchmark it sums to one however narrow the Beta: with most of the
+    question sampling shared, what is left can be a small part of a cell. The integral takes fixed
+    nodes, so that its gradient is plain algebra, and is within 2e-4 of the exact value
+    (tests/test_integrated_loo.py)."""
+    log_beta = xp.gammaln(a) + xp.gammaln(b) - xp.gammaln(a + b)
+    lo, hi, t, w = np.asarray(lo)[..., None], np.asarray(hi)[..., None], _CELL_T, _CELL_W
+    if np.all(hi > 1.0 - 1e-12) or np.all(lo < 1e-12):
+        # int_0^h p^(a-1) (1-p)^(b-1) dp, by parts since the density can be infinite at 0:
+        # h^a / a * [(1-h)^(b-1) + (b-1) h int_0^1 u^a (1-hu)^(b-2) du], u = t^2
+        if np.all(hi > 1.0 - 1e-12):
+            a, b, hi = b, a, 1.0 - lo
+        h, u = hi[..., 0], t**2
+        rest = xp.exp(a[..., None] * np.log(u) + (b[..., None] - 2.0) * np.log1p(-hi * u)
+                      + np.log(2.0 * t * w)).sum(axis=-1)
+        return (a * np.log(h) - xp.log(a) - log_beta
+                + xp.log(xp.exp((b - 1.0) * np.log1p(-h)) + (b - 1.0) * h * rest))
+    # nodes gathered at both ends of the cell, where a Beta centred elsewhere has its mass
+    p = lo + (hi - lo) * t**2 * (3.0 - 2.0 * t)
+    return xp.logsumexp((a[..., None] - 1.0) * np.log(p) + (b[..., None] - 1.0) * np.log1p(-p)
+                        + np.log((hi - lo) * 6.0 * t * (1.0 - t) * w), axis=-1) - log_beta
+
+
 def scaled_items_logp(base):
-    """`base` (an item log-probability) on n_items * scale questions. The added term makes it the
-    probability of the observed score's cell of width 1 / N (half a cell at 0 and N), so that it
-    still sums to one."""
+    """`base` (an item log-probability) on n_items * scale questions, read at the middle of the
+    observed score's cell and multiplied by its width: how the traces sampled from 2026-12-23 to
+    2026-12-28 read a variant after the first (noise_cells=False). It does not sum to one when the
+    noise is narrower than a cell (near 0 and 1); `beta_cell_logp` replaces it."""
     def logp(value, a, b, n_items, k, scale):
         lp = base(value, a, b, n_items * scale, k * scale)
         inside = pt.and_(pt.gt(k, 0.0), pt.lt(k, n_items))
@@ -904,6 +959,7 @@ def build_mirt_model(data: ECIData, K: int,
                       floor_censor: bool = False,
                       effort_noise: bool = False,
                       noise_min_4v: float = NOISE_MIN_4V,
+                      noise_cells: bool = True,
                       pooled_noise: bool = False,
                       sigma_b_floor: float = 0.0,
                       shared_base_zsn: bool = True,
@@ -1221,6 +1277,8 @@ def build_mirt_model(data: ECIData, K: int,
       random factor of its own, log-normal with sd tau and mean square 1, summed out
       (NOISE_SIZE_NODES), so no parameter is added per release.
     noise_min_4v: the bound of `effort_filter` near 0 and 1; a rebuild passes its trace's.
+    noise_cells: a variant after the first is read as the probability of its score's cell
+    (`beta_cell_logp`); False for the traces sampled before 2026-12-29 (`scaled_items_logp`).
     Written as a filter (`effort_filter`). The trace's pointwise log-likelihood holds the joint
     log-probability of a release's scores on a benchmark, on the first of them: it is not one term
     per score (4_diagnostics/integrated_loo.py computes those).
@@ -1861,8 +1919,18 @@ def build_mirt_model(data: ECIData, K: int,
             prec = pt.maximum(1.0 / (4.0 * sig**2 * noise), 1.02) - 1.0
             base = floor_censored_logp(np.concatenate([rows + q * n for q in range(n_q)]),
                                        np.tile(floors_r, n_q), np.tile(n_items[rows], n_q))
-            lp = scaled_items_logp(base)(np.tile(clipped, n_q), mu_q * prec, (1.0 - mu_q) * prec,
-                                         np.tile(n_items, n_q), np.tile(k, n_q), scale)
+            y_q, items_q, k_q = (np.tile(x, n_q) for x in (clipped, n_items, k))
+            a_q, b_q = mu_q * prec, (1.0 - mu_q) * prec
+            if noise_cells:
+                lp = base(y_q, a_q, b_q, items_q, k_q)
+                after = np.concatenate([r[1:] for r, _ in chains_per_size(chains, n)] or [[]]).astype(int)
+                after = after[(items_q[after] > 0) & ~np.tile(censored, n_q)[after]]
+                for sel, lo, hi in score_cells(np.tile(data.scores, n_q)[after], items_q[after]):
+                    r = after[sel]
+                    lp = pt.set_subtensor(lp[r], beta_cell_logp(
+                        *cell_shapes(mu_q[r], prec[r], scale[r], items_q[r]), lo, hi))
+            else:
+                lp = scaled_items_logp(base)(y_q, a_q, b_q, items_q, k_q, scale)
             lp = noise_size_logp(lp, *release_units(data, lineage))
             pm.CustomDist("obs", lp, logp=lambda value, lp: lp + 0.0 * value, observed=clipped)
         elif binomial_n is not None:

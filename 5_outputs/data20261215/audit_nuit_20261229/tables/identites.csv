@@ -1,0 +1,6 @@
+benchmark,model_version,score,feed,issue,evidence,confidence,action
+CritPt v2,kimi-k3.1-pro,0.7057,epoch,stale and unlabelled,"https://artificialanalysis.ai/evaluations/critpt-v2 now gives ""Kimi K3.1 Pro (Max)"" 0.6257 (run cost 29.36, feed row 39.74); a High entry exists too",CONFIRMED,"refresh, then label max"
+SWE-Bench Pro V2,claude-haiku-4-5-20251001_xhigh,0.255,seal,effort level the model does not have,"https://platform.claude.com/docs/en/build-with-claude/effort does not list Haiku 4.5; the ""max"" row of the same model was refused for that reason (aliases.csv 418)",CONFIRMED,"same treatment: thinking, effort unknown"
+DrugDiscoveryBench,"claude-opus-4-8_max, claude-sonnet-4-6_max, claude-opus-4-6_max","0.468, 0.313, 0.277",seal,refusals scored 0,"https://static.scale.com/uploads/6691558a94899f2f65a87a75/DrugDiscoveryBench.pdf sec. 5.1, app. B.1",CONFIRMED,user decision
+CritPt v2,grok-4.7_low/high/xhigh,0.623/0.557/0.514,epoch,efforts in reverse order,xhigh value read on the AA page; low and high not visible there,UNCLEAR,keep
+CritPt v2,qwen3.8-27b_medium/xhigh,0.240/0.106,epoch,efforts in reverse order,feed only,UNCLEAR,keep

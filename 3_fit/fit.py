@@ -183,7 +183,7 @@ def sample_mirt(data, K: int, sample_kw: dict, human_order=None,
                 effort_means=False, loading_prior="signed", floor_c=None,
                 ceiling_noise=False, known_se=False, censor_eps=None,
                 binomial_n=None, floor_censor=False, effort_noise=False,
-                noise_min_4v=config.NOISE_MIN_4V, pooled_noise=False,
+                noise_min_4v=config.NOISE_MIN_4V, noise_cells=True, pooled_noise=False,
                 sigma_b_floor=0.0,
                 shared_base_zsn=True,
                 time_t=None,
@@ -258,7 +258,7 @@ def sample_mirt(data, K: int, sample_kw: dict, human_order=None,
                              ceiling_lower=load_observed_best(data) if ceiling_noise else None,
                              censor_eps=censor_eps, binomial_n=binomial_n,
                              floor_censor=floor_censor, effort_noise=effort_noise,
-                             noise_min_4v=noise_min_4v,
+                             noise_min_4v=noise_min_4v, noise_cells=noise_cells,
                              pooled_noise=pooled_noise, sigma_b_floor=sigma_b_floor,
                              shared_base_zsn=shared_base_zsn,
                              time_t=time_t, theta_t_cells=theta_t_cells, theta_skew=theta_skew,
@@ -568,8 +568,9 @@ def run_canonical(args) -> None:
             effort_noise = sampled_effort
         # the bound it was sampled with; a trace from before 2026-12-28 does not record it
         noise_min_4v = json.loads(attrs.get("mirt_noise_min_4v", json.dumps(config.LEGACY_NOISE_MIN_4V)))
+        noise_cells = json.loads(attrs.get("mirt_noise_cells", "false"))    # ... before 2026-12-29
     else:
-        noise_min_4v = config.NOISE_MIN_4V
+        noise_min_4v, noise_cells = config.NOISE_MIN_4V, True
         # pt1 is the canonical loading prior: product-1 identification (Epoch's
         # sum-to-zero log-alpha gauge), fewer divergences than `normal` on this
         # scope at unchanged abilities (rank corr 0.9988).
@@ -590,7 +591,7 @@ def run_canonical(args) -> None:
                                    effort_means=args.effort_means,
                                    binomial_n=load_binomial_n(data) if beta_binomial else None,
                                    floor_censor=floor_censor, effort_noise=effort_noise,
-                                   noise_min_4v=noise_min_4v,
+                                   noise_min_4v=noise_min_4v, noise_cells=noise_cells,
                                    save_thin=args.save_thin,
                                    stream_path=(trace_path.parent / "live_draws.zarr"
                                                 if stream else None))
@@ -599,6 +600,7 @@ def run_canonical(args) -> None:
         trace.posterior.attrs["mirt_floor_censor"] = json.dumps(floor_censor)
         trace.posterior.attrs["mirt_effort_noise"] = json.dumps(bool(effort_noise))
         trace.posterior.attrs["mirt_noise_min_4v"] = json.dumps(noise_min_4v)
+        trace.posterior.attrs["mirt_noise_cells"] = json.dumps(noise_cells)
         trace.posterior.attrs["mirt_release_nodes"] = json.dumps(releases is not None)
         trace.posterior.attrs["mirt_effort_means"] = json.dumps(bool(args.effort_means))
         trace.posterior.attrs["mirt_ceiling_noise"] = json.dumps(bool(use_ceiling))
@@ -659,7 +661,7 @@ def run_canonical(args) -> None:
     ctx = load_script("4_diagnostics/integrated_loo.py").canonical_context(
         data, floor_c, load_binomial_n(data) if args.beta_binomial and not args.censor_bounds else None,
         build_lineage_structure(data.mlookup) if args.release_nodes else None, human_order,
-        floor_censor=floor_censor, noise_min_4v=noise_min_4v)
+        floor_censor=floor_censor, noise_min_4v=noise_min_4v, noise_cells=noise_cells)
     gof = compute_gof(y_rep_flat, data, mu_flat, pointwise_log_lik(trace),
                       integrated=integrated_pit.for_idata(trace_path, trace, data, ctx))
     save_json(gof.metrics, results_dir / "gof.json")
@@ -1103,6 +1105,7 @@ def run_exploration(args, parser) -> None:
                                       floor_censor=spec.floor_censor,
                                       effort_noise=spec.effort_noise,
                                       noise_min_4v=spec.noise_min_4v,
+                                      noise_cells=spec.noise_cells,
                                       pooled_noise=spec.pooled_noise,
                                       sigma_b_floor=spec.sigma_b_floor,
                                       shared_base_zsn=not spec.private_bases,

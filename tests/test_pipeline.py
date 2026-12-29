@@ -3588,10 +3588,16 @@ class TestPipelineIdentity:
         legacy = FitSpec.from_spec_json(json.dumps(old))
         assert legacy.noise_min_4v == LEGACY_NOISE_MIN_4V and legacy.tag == on.tag
         assert not _same_spec(json.dumps(old), spec_json(on))
+        # the same for the reading of a variant after the first, exact over its cell since 2026-12-29
+        old = json.loads(spec_json(on))
+        assert old.pop("noise_cells") is True
+        legacy = FitSpec.from_spec_json(json.dumps(old))
+        assert not legacy.noise_cells and legacy.tag == on.tag
+        assert not _same_spec(json.dumps(old), spec_json(on))
         # without the shared noise nothing uses it: an old spec is today's
         off = FitSpec(**kw, effort_noise=False)
         old = json.loads(spec_json(off))
-        del old["noise_min_4v"]
+        del old["noise_min_4v"], old["noise_cells"]
         assert FitSpec.from_spec_json(json.dumps(old)) == off
 
     def test_effort_noise_refuses_the_likelihoods_it_does_not_cover(self, data_all):

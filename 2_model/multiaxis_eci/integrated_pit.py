@@ -81,7 +81,7 @@ def _one_chain(trace_path, ctx, chain: int, draws: int):
     rng = np.random.default_rng([PIT_TIE_SEED, chain])
     log_dens, done, mu, phi, scale = il.integrated_loglik(f, rng)
     y = _beta_draw(mu, None, d, int(rng.integers(2 ** 31)), phi_obs=phi,
-                   item_scale=scale if f["tau"] is not None else None,
+                   item_scale=scale if f["tau"] is not None else None, cells=f["cells"],
                    binomial_n=np.where(f["n_items"] > 0, f["n_items"], np.nan),
                    floor_c=ctx["floor_c"] if ctx.get("floor_censor") else None)
     ties = tie_shares(d)

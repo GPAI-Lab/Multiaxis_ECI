@@ -131,6 +131,7 @@ def build_model(trace_path: Path, keep: np.ndarray | None = None):
         ceiling_lower=load_observed_best(fit_data) if spec.ceiling_noise else None,
         censor_eps=censor_eps, binomial_n=binomial_n, floor_censor=spec.floor_censor,
         effort_noise=spec.effort_noise, noise_min_4v=spec.noise_min_4v,
+        noise_cells=spec.noise_cells,
         pooled_noise=spec.pooled_noise,
         sigma_b_floor=spec.sigma_b_floor,
         shared_base_zsn=not spec.private_bases, time_t=time_t, theta_t_cells=spec.theta_t,
