@@ -16,6 +16,7 @@ Qwen2.5-Coder-3B,open,weights on Hugging Face (Qwen)
 RedPajama-INCITE-7B-Base,open,weights on Hugging Face (togethercomputer)
 Yi-9B,open,weights on Hugging Face (01-ai)
 c4ai-command-r-08-2024,open,weights on Hugging Face (CohereLabs; CC-BY-NC)
+c4ai-command-r-v01,open,weights on Hugging Face the day of release (CohereLabs/c4ai-command-r-v01; repository created 2024-03-11)
 chatglm2-6b,open,weights on Hugging Face (THUDM)
 claude-mythos-5,closed,API only
 claude-mythos-preview,closed,invitation-only preview; not downloadable

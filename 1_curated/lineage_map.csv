@@ -59,11 +59,11 @@ amazon.nova-pro-v1:0,Amazon,,(independent),,2024-12-03,,no,20
 nova-premier,Amazon,,(independent),,2025-04-30,,no,1
 Ergo,Amazon,,(independent),,2026-12-01,,no,9
 trinity-large-thinking,Arcee AI,,(independent),,2026-04-01,,no,1
-Baichuan-7B,Baichuan,,(independent),,2023-06-01,,no,3
+Baichuan-7B,Baichuan,,(independent),,2023-06-01,,no,2
 Baichuan-13B-Base,Baichuan,,(independent),,2023-07-11,,no,2
 Baichuan-2-13B-Base,Baichuan,,(independent),,2023-09-06,,no,5
 Baichuan2-13B-Chat,Baichuan,,(independent),,2023-09-06,,no,2
-Baichuan-2-7B-Base,Baichuan,,(independent),,2023-09-20,,no,4
+Baichuan-2-7B-Base,Baichuan,,(independent),,2023-09-20,,no,5
 seed-1.6,ByteDance,,(independent),,2025-06-11,,no,4
 seed-oss-36b-instruct,ByteDance,,(independent),,2025-08-20,,no,2
 seed-1.8_high,ByteDance,,(independent),,2025-12-18,,no,4
@@ -76,8 +76,10 @@ Cerebras-GPT-13B,Cerebras Systems,,(independent),,2023-03-20,,no,6
 swe-1.6,Cognition,,(independent),,2026-04-07,,no,1
 swe-1.7,Cognition,,(independent),,2026-07-08,,no,1
 swe-2_max,Cognition,,(independent),,2026-09-10,,no,1
-c4ai-command-r-08-2024,Cohere,,(independent),,2024-08-30,,no,3
-c4ai-command-r-plus-08-2024,Cohere,,(independent),,2024-08-30,,no,5
+c4ai-command-r-v01,Cohere,,(independent),,2024-03-11,,no,1
+c4ai-command-r-plus,Cohere,,(independent),,2024-04-04,,no,1
+c4ai-command-r-08-2024,Cohere,,(independent),,2024-08-30,,no,2
+c4ai-command-r-plus-08-2024,Cohere,,(independent),,2024-08-30,,no,4
 c4ai-command-a-03-2025,Cohere,,(independent),,2025-03-13,,no,3
 command-a-plus-05-2026,Cohere,,(independent),,2026-05-20,,no,1
 Composer 2.5,Cursor,,(independent),,2026-05-18,,no,1
@@ -106,6 +108,7 @@ PaLM 2-M,Google,,legacy,,2023-05-17,,no,5
 PaLM 2-S,Google,,legacy,,2023-05-17,,no,5
 gemma-2b,Google,,gemma-2b,,2024-02-21,bare,no,7
 gemma-7b,Google,,gemma-7b,,2024-02-21,bare,no,8
+gemma-2-9b-it,Google,,2-9B,,2024-06-27,instruct,no,6
 gemini-1.5-flash-8b-001,Google,,gemini-flash-8b,,2024-10-03,,no,5
 gemini-exp-1206,Google,,gemini-exp-1206,,2024-12-06,,no,2
 gemma-3-12b-it,Google,,gemma-3-12b-it,,2025-03-12,bare,no,6
@@ -156,13 +159,15 @@ phi-1_5,Microsoft,,(independent),,2023-09-11,,no,5
 phi-2,Microsoft,,(independent),,2023-12-12,,no,6
 WizardLM-2-8x22B,Microsoft,,(independent),,2024-04-15,,no,2
 Phi-3-mini-4k-instruct,Microsoft,,(independent),,2024-04-23,,no,6
-Phi-3-medium-128k-instruct,Microsoft,,(independent),,2024-05-21,,no,8
+Phi-3-medium-4k-instruct,Microsoft,,(independent),,2024-05-21,,no,6
 Phi-3-small-8k-instruct,Microsoft,,(independent),,2024-05-21,,no,6
+Phi-3-medium-128k-instruct,Microsoft,,(independent),,2024-05-21,,no,3
 Phi-3.5-mini-instruct,Microsoft,,(independent),,2024-08-16,,no,2
 Phi-3.5-vision-instruct,Microsoft,,(independent),,2024-08-16,,no,1
 Phi-3.5-MoE-instruct,Microsoft,,(independent),,2024-08-17,,no,2
 Phi-4-multimodal-instruct,Microsoft,,(independent),,2025-02-26,,no,1
 phi-4,Microsoft Research,,(independent),,2024-12-12,,no,6
+Mistral-Nemo-Instruct-2407,Mistral,,nemo 2407,,2024-07-18,instruct,no,6
 Pixtral-12B-2409,Mistral,,pixtral,,2024-09-17,,no,2
 pixtral-large-2411,Mistral,,pixtral,,2024-11-18,,no,2
 codestral-2501,Mistral,,2501,,2025-01-13,bare,no,3
@@ -187,7 +192,7 @@ gpt-j-6b,OpenAI,,GPT-3-era,,2021-08-05,,no,6
 text-ada-001,OpenAI,,GPT-3-era,,2022-01-27,,no,2
 text-babbage-001,OpenAI,,GPT-3-era,,2022-01-27,,no,2
 text-curie-001,OpenAI,,GPT-3-era,,2022-01-27,,no,2
-text-davinci-002,OpenAI,,GPT-3-era,,2022-03-15,,no,7
+text-davinci-002,OpenAI,,GPT-3-era,,2022-03-15,,no,5
 code-davinci-002,OpenAI,,GPT-3-era,,2022-03-15,,no,1
 gpt-neox-20b,OpenAI,,GPT-3-era,,2022-04-07,,no,5
 text-davinci-003,OpenAI,,GPT-3-era,,2022-11-28,,no,2
@@ -530,11 +535,11 @@ DeepSeek-V3.1_thinking,DeepSeek,deepseek-v,V3.1,,2025-08-21,thinking,yes,3
 DeepSeek-V3.1_none,DeepSeek,deepseek-v,V3.1,,2025-08-21,effort:none,yes,4
 DeepSeek-V3.1-Terminus,DeepSeek,deepseek-v,V3.1-Terminus,,2025-09-22,bare,yes,2
 DeepSeek-V3.2-Exp_none,DeepSeek,deepseek-v,V3.2-Exp,,2025-09-29,effort:none,yes,1
-DeepSeek-V3.2-Exp_thinking,DeepSeek,deepseek-v,V3.2-Exp,,2025-09-29,thinking,yes,5
+DeepSeek-V3.2-Exp_thinking,DeepSeek,deepseek-v,V3.2-Exp,,2025-09-29,thinking,yes,4
 DeepSeek-V3.2-Exp,DeepSeek,deepseek-v,V3.2-Exp,,2025-09-29,bare,yes,1
 deepseek-v3.2,DeepSeek,deepseek-v,V3.2,,2025-12-01,bare,yes,5
 deepseek-v3.2_none,DeepSeek,deepseek-v,V3.2,,2025-12-01,effort:none,yes,3
-deepseek-v3.2_thinking,DeepSeek,deepseek-v,V3.2,,2025-12-01,thinking,yes,2
+deepseek-v3.2_thinking,DeepSeek,deepseek-v,V3.2,,2025-12-01,thinking,yes,3
 deepseek-v4-pro,DeepSeek,deepseek-v,V4-pro,,2026-04-24,bare,yes,3
 deepseek-v4-pro_high,DeepSeek,deepseek-v,V4-pro,,2026-04-24,effort:high,yes,7
 deepseek-v4-pro_max,DeepSeek,deepseek-v,V4-pro,,2026-04-24,effort:max,yes,8
@@ -658,24 +663,24 @@ gemma-4-31b-it_thinking,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,thinkin
 gemma-4-31b-it,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,bare,yes,6
 gemma-4-31b-it_minimal,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,effort:minimal,yes,2
 gemma-4-31b-it_none,Google,gemma-4-31b-it,gemma-4-31b-it,,2026-04-02,effort:none,yes,1
-gemma-2-9b-it,Google,gemma-9b,2-9B,,2024-06-27,instruct,yes,4
-gemma-2-9b,Google,gemma-9b,2-9B,,2024-06-27,base,yes,2
 LLaMA-13B,Meta,llama-13b,1-13B,,2023-02-24,base,yes,8
 Llama-2-13b,Meta,llama-13b,2-13B,,2023-07-18,base,yes,8
 Llama-2-13b-chat,Meta,llama-13b,2-13B,,2023-07-18,instruct,yes,3
 Llama-3.1-405B,Meta,llama-405b,3.1-405B,,2024-07-23,base,yes,6
-Llama-3.1-405B-Instruct,Meta,llama-405b,3.1-405B,,2024-07-23,instruct,yes,26
+Llama-3.1-405B-Instruct,Meta,llama-405b,3.1-405B,,2024-07-23,instruct,yes,25
 Llama-2-70b-hf,Meta,llama-70b,2-70B,,2023-07-18,base,yes,8
 Llama-2-70b-chat,Meta,llama-70b,2-70B,,2023-07-18,instruct,yes,6
-Meta-Llama-3-70B-Instruct,Meta,llama-70b,3-70B,,2024-04-18,instruct,yes,17
+Meta-Llama-3-70B-Instruct,Meta,llama-70b,3-70B,,2024-04-18,instruct,yes,16
 Meta-Llama-3-70B,Meta,llama-70b,3-70B,,2024-04-18,base,yes,1
 Llama-3.1-70B-Instruct,Meta,llama-70b,3.1-70B,,2024-07-23,instruct,yes,25
+Llama-3.1-70B,Meta,llama-70b,3.1-70B,,2024-07-23,base,yes,1
 Llama-3.3-70B-Instruct,Meta,llama-70b,3.3-70B,,2024-12-06,instruct,yes,10
 LLaMA-7B,Meta,llama-7b,1-7B,,2023-02-24,base,yes,8
 Llama-2-7b,Meta,llama-7b,2-7B,,2023-07-18,base,yes,8
 Meta-Llama-3-8B-Instruct,Meta,llama-8b,3-8B,,2024-04-18,instruct,yes,14
 Meta-Llama-3-8B,Meta,llama-8b,3-8B,,2024-04-18,base,yes,1
 Llama-3.1-8B-Instruct,Meta,llama-8b,3.1-8B,,2024-07-23,instruct,yes,27
+Llama-3.1-8B,Meta,llama-8b,3.1-8B,,2024-07-23,base,yes,1
 muse-ember-1.0_max,Meta AI,muse-ember,ember 1.0,,2026-11-09,effort:max,yes,12
 muse-ember-1.0_xhigh,Meta AI,muse-ember,ember 1.0,,2026-11-09,effort:xhigh,yes,1
 muse-ember-1.0,Meta AI,muse-ember,ember 1.0,,2026-11-09,bare,yes,3
@@ -737,12 +742,10 @@ mistral-medium-2508,Mistral,mistral-medium,medium-2508,,2025-08-12,bare,yes,3
 mistral-medium-2604_high,Mistral,mistral-medium,medium-2604,,2026-04-28,effort:high,yes,3
 mistral-medium-2604,Mistral,mistral-medium,medium-2604,,2026-04-28,bare,yes,3
 mistral-medium-2604_none,Mistral,mistral-medium,medium-2604,,2026-04-28,effort:none,yes,1
-Mistral-Nemo-Instruct-2407,Mistral,mistral-nemo,nemo 2407,,2024-07-18,instruct,yes,4
-Mistral-Nemo-Base-2407,Mistral,mistral-nemo,nemo 2407,,2024-07-18,base,yes,2
 Mistral-7B-v0.1,Mistral,mistral-open-7b,v0.1,,2023-09-27,base,yes,8
 open-mistral-7b,Mistral,mistral-open-7b,v0.1,,2023-09-27,bare,yes,3
 Mistral-7B-Instruct-v0.1,Mistral,mistral-open-7b,v0.1,,2023-09-27,bare,yes,5
-Mistral-7B-Instruct-v0.3,Mistral,mistral-open-7b,v0.3,,2024-05-27,bare,yes,4
+Mistral-7B-Instruct-v0.3,Mistral,mistral-open-7b,v0.3,,2024-05-27,bare,yes,5
 mistral-small-2402,Mistral,mistral-small,small-2402,,2024-02-26,bare,yes,2
 mistral-small-2409,Mistral,mistral-small,small-2409,,2024-09-17,bare,yes,1
 mistral-small-3-2501,Mistral,mistral-small,small-2501,,2025-01-30,bare,yes,3
@@ -787,10 +790,10 @@ gpt-4-1106-preview,OpenAI,gpt,4-turbo 2023-11-06,,2023-11-06,bare,yes,4
 gpt-4-0125-preview,OpenAI,gpt,4-turbo 2024-01-25,,2024-01-25,bare,yes,4
 gpt-4-turbo-2024-04-09,OpenAI,gpt,4-turbo 2024-04-09,,2024-04-09,bare,yes,27
 gpt-4o-2024-05-13,OpenAI,gpt,4o,,2024-05-13,bare,yes,31
-gpt-4o-2024-08-06,OpenAI,gpt,4o 2024-08-06,,2024-08-06,bare,yes,15
-gpt-4o-2024-11-20,OpenAI,gpt,4o 2024-11-20,,2024-11-20,bare,yes,16
+gpt-4o-2024-08-06,OpenAI,gpt,4o 2024-08-06,,2024-08-06,bare,yes,16
+gpt-4o-2024-11-20,OpenAI,gpt,4o 2024-11-20,,2024-11-20,bare,yes,14
 gpt-4o-2025-01-29,OpenAI,gpt,chatgpt-4o 2025-01-29,4o 2024-11-20,2025-01-29,bare,yes,2
-gpt-4o-2025-03-27,OpenAI,gpt,chatgpt-4o 2025-03-27,chatgpt-4o 2025-01-29,2025-03-27,bare,yes,1
+gpt-4o-2025-03-27,OpenAI,gpt,chatgpt-4o 2025-03-27,chatgpt-4o 2025-01-29,2025-03-27,bare,yes,2
 gpt-4.1-2025-04-14,OpenAI,gpt,4.1,,2025-04-14,bare,yes,24
 gpt-5-2025-08-07,OpenAI,gpt,5,,2025-08-07,bare,yes,14
 gpt-5-2025-08-07_high,OpenAI,gpt,5,,2025-08-07,effort:high,yes,23
@@ -825,10 +828,10 @@ gpt-5.5_medium,OpenAI,gpt,5.5,,2026-04-23,effort:medium,yes,6
 gpt-5.5_none,OpenAI,gpt,5.5,,2026-04-23,effort:none,yes,5
 gpt-5.5-instant,OpenAI,gpt,5.5,,2026-04-23,instant,yes,4
 gpt-5.5-pre-release_xhigh,OpenAI,gpt,5.5,,2026-04-23,effort:xhigh,yes,2
-gpt-3.5-turbo-0613,OpenAI,gpt-3.5,3.5-turbo-0613,,2023-06-13,bare,yes,5
+gpt-3.5-turbo-0613,OpenAI,gpt-3.5,3.5-turbo-0613,,2023-06-13,bare,yes,4
 gpt-3.5-turbo-instruct,OpenAI,gpt-3.5,3.5-turbo-instruct,,2023-09-18,bare,yes,1
 gpt-3.5-turbo-1106,OpenAI,gpt-3.5,3.5-turbo-1106,,2023-11-06,bare,yes,10
-gpt-3.5-turbo-0125,OpenAI,gpt-3.5,3.5-turbo-0125,,2024-01-25,bare,yes,12
+gpt-3.5-turbo-0125,OpenAI,gpt-3.5,3.5-turbo-0125,,2024-01-25,bare,yes,14
 gpt-6-astra_max,OpenAI,gpt-astra,astra 6,,2026-09-03,effort:max,yes,27
 gpt-6-astra_high,OpenAI,gpt-astra,astra 6,,2026-09-03,effort:high,yes,11
 gpt-6-astra_low,OpenAI,gpt-astra,astra 6,,2026-09-03,effort:low,yes,7

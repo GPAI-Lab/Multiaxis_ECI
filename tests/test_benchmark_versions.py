@@ -1,5 +1,5 @@
 """One benchmark per version for the benchmarks of config.SPLIT_BY_VERSION (ProofBench, user
-2026-12-22; MMLU and its HELM Lite subset, user 2026-12-27): every table that knows the benchmark by the pipeline's name serves both versions, and
+2026-12-22): every table that knows the benchmark by the pipeline's name serves both versions, and
 data synced before the pipeline gave versions loads as it did. The versions are written over a copy
 of the synced view, so the tests hold before and after the sync that brings the real column."""
 import warnings
@@ -167,39 +167,3 @@ def test_a_clip_of_the_whole_benchmark_finds_its_score(write_view, tmp_path, mon
         warnings.simplefilter("error")
         out = mdata.clip_scores_to_floors(data, mdata.load_benchmark_floors(data))
     assert out.scores[row] == 0.9
-
-
-LITE = "MMLU (HELM Lite)"
-
-
-def mmlu_versioned(view):
-    """HELM Lite on one MMLU score in four, the full test on the others."""
-    rows = view.index[view["benchmark"] == "MMLU"]
-    view["benchmark_version"] = pd.Series(
-        np.where(np.arange(len(rows)) % 4 == 0, "HELM Lite", "full"), index=rows)
-    return view
-
-
-def test_helm_lite_leaves_mmlu_which_keeps_its_name(write_view):
-    """The subset gets a name, a floor, an access class and an item count of its own; MMLU keeps
-    its rows in every table."""
-    whole = write_view(mmlu_versioned)
-    n, was = mdata.read_view()["benchmark"].value_counts(), (whole["benchmark"] == "MMLU").sum()
-    assert n[LITE] == -(-was // 4) and n["MMLU"] + n[LITE] == was
-    counts = mdata.by_version(pd.read_csv(mdata.N_ITEMS_FILE)).set_index("benchmark")["n_items"]
-    assert int(counts["MMLU"]) == 14042 and int(counts[LITE]) == 514
-    data = mdata.load_eci_data()
-    names = data.blookup.sort_values("benchmark_idx")["benchmark"].tolist()
-    at = [names.index(b) for b in ("MMLU", LITE)]
-    assert mdata.load_benchmark_floors(data)[at].tolist() == [0.25, 0.25]
-    assert {"MMLU", LITE} <= set(mdata.by_version(pd.read_csv(mdata.BENCHMARKS_FILE), "name")["name"])
-
-
-def test_the_human_baselines_of_mmlu_are_not_helm_lites(write_view):
-    """89.8% is measured on the 57 subjects, not on HELM Lite's five."""
-    write_view(mmlu_versioned)
-    benchmarks = mdata._load_human_baselines_as_models()["benchmark"]
-    assert "MMLU" in set(benchmarks) and LITE not in set(benchmarks)
-    table = pd.DataFrame({"benchmark": ["MMLU"]})
-    assert mdata.by_version(table)["benchmark"].tolist() == ["MMLU", LITE]
-    assert mdata.by_version(table, subsets=False)["benchmark"].tolist() == ["MMLU"]

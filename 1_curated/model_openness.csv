@@ -63,7 +63,9 @@ Llama-3.1-405B-Instruct,open,epoch:Open weights (restricted use)
 Llama-3.1-405B-Instruct_bio-llama,open,family:Llama-3.1-405B-Instruct
 Llama-3.1-405B-Instruct_hermes-3,open,family:Llama-3.1-405B-Instruct
 Llama-3.1-405B-Instruct_unsafety-llama,open,family:Llama-3.1-405B-Instruct
+Llama-3.1-70B,open,epoch:Open weights (restricted use)
 Llama-3.1-70B-Instruct,open,epoch:Open weights (restricted use)
+Llama-3.1-8B,open,epoch:Open weights (restricted use)
 Llama-3.1-8B-Instruct,open,epoch:Open weights (restricted use)
 Llama-3.1-Tulu-3-70B-DPO,open,epoch:Open weights (restricted use)
 Llama-3.2-11B-Vision-Instruct,open,epoch:Open weights (restricted use)
@@ -99,7 +101,6 @@ MiniMax-M3_xhigh,open,family:MiniMax-M3
 Mistral-7B-Instruct-v0.1,open,epoch:Open weights (unrestricted)
 Mistral-7B-Instruct-v0.3,open,epoch:Open weights (unrestricted)
 Mistral-7B-v0.1,open,epoch:Open weights (unrestricted)
-Mistral-Nemo-Base-2407,open,epoch:Open weights (unrestricted)
 Mistral-Nemo-Instruct-2407,open,epoch:Open weights (unrestricted)
 Mixtral-8x22B-Instruct-v0.1,open,epoch:Open weights (unrestricted)
 Mixtral-8x22B-v0.1,open,epoch:Open weights (unrestricted)
@@ -117,6 +118,7 @@ PaLM 2-S,closed,override
 PaLM 540B,closed,epoch:Unreleased
 PaLM 62B,closed,override
 Phi-3-medium-128k-instruct,open,epoch:Open weights (unrestricted)
+Phi-3-medium-4k-instruct,open,epoch:Open weights (unrestricted)
 Phi-3-mini-4k-instruct,open,epoch:Open weights (unrestricted)
 Phi-3-small-8k-instruct,open,epoch:Open weights (unrestricted)
 Phi-3.5-MoE-instruct,open,epoch:Open weights (unrestricted)
@@ -186,7 +188,9 @@ beam-1.0_xhigh,open,epoch:Open weights (unrestricted)
 bloom,open,epoch:Open weights (restricted use)
 c4ai-command-a-03-2025,open,epoch:Open weights (non-commercial)
 c4ai-command-r-08-2024,open,override
+c4ai-command-r-plus,open,epoch:Open weights (non-commercial)
 c4ai-command-r-plus-08-2024,open,epoch:Open weights (non-commercial)
+c4ai-command-r-v01,open,override
 chatglm2-6b,open,override
 claude-1.3,closed,epoch:API access
 claude-2.0,closed,epoch:API access
@@ -373,7 +377,7 @@ deepseek-llm-67b-chat,open,epoch:Open weights (restricted use)
 deepseek-r1-0528-qwen3-8b,open,override
 deepseek-v3.2,open,epoch:Open weights (unrestricted)
 deepseek-v3.2_none,open,epoch:Open weights (unrestricted)
-deepseek-v3.2_thinking,open,family:deepseek-v3.2
+deepseek-v3.2_thinking,open,epoch:Open weights (unrestricted)
 deepseek-v4-flash,open,epoch:Open weights (unrestricted)
 deepseek-v4-flash-0731,open,epoch:Open weights (unrestricted)
 deepseek-v4-flash-0731_high,open,epoch:Open weights (unrestricted)
@@ -532,7 +536,6 @@ gemini-robotics-er-1.5-preview,closed,override
 gemini-robotics-er-1.6-preview,closed,epoch:API access
 gemma-2-27b,open,epoch:Open weights (restricted use)
 gemma-2-27b-it,open,epoch:Open weights (restricted use)
-gemma-2-9b,open,epoch:Open weights (restricted use)
 gemma-2-9b-it,open,epoch:Open weights (restricted use)
 gemma-2b,open,epoch:Open weights (restricted use)
 gemma-3-12b-it,open,epoch:Open weights (restricted use)
