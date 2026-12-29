@@ -39,7 +39,7 @@ The 20 benchmarks with the largest share of each axis, their loadings (median an
 
 `python docs/make_readme_figures.py` redraws these five figures from the flagship trace, with the builders of the per-fit folders.
 
-The K=4 fit sees 6,197 observations, 951 models and 102 benchmarks; 48 human scores (counted once per axis) fall on benchmarks that measure an axis and place the tiers. The canonical K=1 index, on the same data, also applies the curated exclusions and fits the tiers inside: it sees 4,927 observations on 88 benchmarks.
+The K=4 fit sees 6,197 observations, 951 models and 102 benchmarks; 48 human scores (counted once per axis) fall on benchmarks that measure an axis and place the tiers. The canonical K=1 index also applies the curated exclusions and fits the tiers inside: it sees 4,832 observations, 866 models and 88 benchmarks. It was refitted on 2026-12-29, on the same day of data (2026-12-15) after the score audit, and with today's defaults. The flagship was fitted before the audit, so the two do not rest on quite the same scores, and `0_input/` holds the corrected ones: the code refuses to read the flagship trace against them until K=4 is refitted.
 
 ## Setup
 
@@ -69,7 +69,7 @@ Two modeling-stage filters apply at load time: the curated exclusion list of the
 
 What belongs to the model stays in `1_curated/`: the "easy for humans" exclusion list of the canonical index, the reviewed lineage map and its overrides, the data-driven SOTA list, the reviewed clips of below-floor scores, the models' openness labels, the content judgments of the human placement and Epoch's reference ECI table. See [`1_curated/README.md`](1_curated/README.md).
 
-Every output goes under `5_outputs/<data generation>/`, named after the day of the pipeline run it was fitted on (`config.DATA_TAG`): the flagship is `5_outputs/data20261215/mirt_lineageprior_lineagebm/`, the canonical K=1 index `5_outputs/data20261215/canonical_humanmerge/`. A fit on a newer build never overwrites an older one. `5_outputs/pre_pipeline/` holds the post's fits as they were published.
+Every output goes under `5_outputs/<data generation>/`, named after the day of the pipeline run it was fitted on (`config.DATA_TAG`): the flagship is `5_outputs/data20261215/mirt_lineageprior_lineagebm/`, the canonical K=1 index `5_outputs/data20261215/canonical_humanmerge/`. A fit on a newer day of data never overwrites an older one; a day rebuilt in place does, as for the canonical index of 2026-12-29, which took the place of the one of 2026-12-27. `5_outputs/pre_pipeline/` holds the post's fits as they were published.
 
 ## Traces
 
@@ -191,7 +191,7 @@ Whether the chains agree on those axes is a different question, with its own num
 - **The unordered canonical index splits.** Without the human tier order (a sensitivity fit), some chains settle in a second mode where MMLU, ARC (AI2) and GSM8K go flat and the Average Human rises above most tiers. The ordered index every analysis reads converges.
 - **Data.** We need more of it and of better quality, especially for the human baselines. The 6% fill rate is what forced the extra assumptions above.
 - **Benchmark-level scores.** We fit those rather than item-level answers, so the MIRT assumptions are not fully respected. The Rosetta Stone paper and the ECI have the same problem.
-- **Calibration.** On every score, the predictive intervals come out slightly wider than the data requires (leave-one-out PIT variance 0.080 at K=4 against 0.083 for a calibrated model, 0.078 for the 2026-12-02 flagship; 50% intervals cover 52.7% of the scores, 90% intervals 90.1%). The canonical K=1 index with the same noise model is calibrated (0.083; 50.1% and 89.3%), but for a slight excess of scores far below what is expected (6.1% of them in the lowest 5%). Each score is judged without it: its release's level is redrawn without that score and the other parameters are reweighted (`2_model/multiaxis_eci/integrated_pit.py`, since 2026-12-22). Reweighting the full posterior by PSIS alone, as before, corrects too little for the scores that weigh on their model's ability and read 0.075. Every score enters, the 1% whose Pareto k still exceeds 0.7 included, but for the 91 exact 0s and 1s, whose rank is not defined.
+- **Calibration.** On every score, the predictive intervals come out slightly wider than the data requires (leave-one-out PIT variance 0.080 at K=4 against 0.083 for a calibrated model, 0.078 for the 2026-12-02 flagship; 50% intervals cover 52.7% of the scores, 90% intervals 90.1%). The canonical K=1 index is close to calibrated (0.082; 50.8% and 89.5%), but for a slight excess of scores far below what is expected (5.8% of them in the lowest 5%). Each score is judged without it: its release's level is redrawn without that score and the other parameters are reweighted (`2_model/multiaxis_eci/integrated_pit.py`, since 2026-12-22). Reweighting the full posterior by PSIS alone, as before, corrects too little for the scores that weigh on their model's ability and read 0.075. Every score enters, the 1% whose Pareto k still exceeds 0.7 included, but for the exact 0s and 1s (91 at K=4, 69 at K=1), whose rank is not defined.
 
 ## Resources
 

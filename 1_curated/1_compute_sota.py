@@ -96,7 +96,7 @@ def compute(results_dir: Path) -> pd.DataFrame:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--results-dir", default=str(config.RESULTS_DIR / "canonical"),
+    ap.add_argument("--results-dir", default=str(config.RESULTS_DIR / "canonical_humanmerge"),
                     help="a canonical fit folder (default: the current data generation's)")
     args = ap.parse_args()
     out = compute(Path(args.results_dir))

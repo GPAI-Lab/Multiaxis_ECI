@@ -6,7 +6,7 @@ Données 20261215, flagship K=4 (50 chaînes) et index canonique K=1. Cinq véri
 
 ## 0. Suites données le 29 décembre
 
-Commité sur trois branches : `calibration-noise-20261228` (ce dépôt, vraisemblance et textes), `score-audit-20261227` (ce dépôt et le pipeline, données). Aucun ajustement n'a été relancé : le flagship et l'index canonique reposent encore sur les anciennes données.
+Commité sur trois branches : `calibration-noise-20261228` (ce dépôt, vraisemblance et textes), `score-audit-20261227` (ce dépôt et le pipeline, données). L'index canonique K=1 a été réajusté l'après-midi sur les données corrigées. Le flagship K=4 repose encore sur les anciennes.
 
 | Point | État |
 |---|---|
@@ -17,6 +17,9 @@ Commité sur trois branches : `calibration-noise-20261228` (ce dépôt, vraisemb
 | The Agent Company, expert (0,75) | **Gardé** (Jérémy). |
 | DeepSWE | **Gardé** (critère de Jérémy : des réponses justes refusées relèvent du plafond estimé). Les 23 tâches fautives sur 113 refusent toutes des réponses justes. Si aucune n'était réussie, le plafond serait 0,796 ; le modèle l'estime à 0,88 [0,79 ; 0,98] en K=4 et 0,84 [0,76 ; 0,98] en K=1, et le meilleur score est 0,741. Deux réserves : Epoch n'a pas cherché les réponses fausses acceptées, et 18 des 23 erreurs dépendent en partie du comportement du modèle (modifier ou non les fichiers de test), ce qu'un plafond commun ne décrit pas. |
 | Références humaines | **LitQA2 retirée** (Jérémy), dans les deux copies corrigées ; le benchmark et ses scores de modèles restent. Les autres sont gardées : TriviaQA, MATH Level 5, GPQA Diamond Biology et Chemistry, et les trois autres LAB-Bench. |
+| Cinq journaux d'Epoch lus par Jérémy | **DeepSeek-R1-0528-Qwen3-8B sur OTIS (0,439) retiré** : ses réponses fausses sont presque toutes vides et le texte contient des symboles bruts du tokenizer. Claude Opus 5 sans effort indiqué (0,929) et effort faible (0,879) gardés. Claude Opus 5 max (0,939) reste écarté, en partie coupé par la limite de tokens. Claude Fable 5 effort élevé (0,833) : ses réponses vides sont des refus, donc le score reviendrait calculé sur les seules réponses données, entre 0,864 et 0,932 selon leur nombre, à relever dans le journal. |
+| Branches Multiaxis | **Réunies** dans `refit-20261229`. Le code réuni relit le flagship et l'index publiés à l'identique (écart sous 1e-5) sur les données de leur ajustement. |
+| Réajustement K=1 | **Fait** (R-hat 1,01, aucune divergence, variance du PIT 0,082, 90 % des intervalles couvrent 89,5 %). Corrélation de 0,998 avec l'index du 27 décembre. Détail dans `5_outputs/calibration_study/RAPPORT_20261222.md`. |
 | Scores de HellaSwag et OpenBookQA tirés du rapport phi-1.5, starcoder2-15b, text-davinci-003 | En attente. |
 
 ## 1. Décisions à prendre

@@ -12,7 +12,6 @@ claude-fable-5-1
 claude-mythos-preview
 claude-mythos-preview-early
 claude-opus-4-6
-gpt-5.2@2025-12-11
 claude-opus-4-5@2025-11-01
 gemini-3-pro-preview
 gpt-5@2025-08-07
@@ -24,7 +23,8 @@ o1-preview@2024-09-12
 claude-3-5-sonnet@2024-06-20
 gpt-4o@2024-05-13
 claude-3-opus@2024-02-29
+gpt-4-0125-preview
 gpt-4-0314
-text-davinci-002
+PaLM 540B
 davinci
 gpt2-xl
