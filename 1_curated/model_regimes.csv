@@ -239,7 +239,6 @@ claude-haiku-4-5-20251001_8K,reasoning,on,run mode on
 claude-haiku-4-5-20251001_low,reasoning,on,run mode on
 claude-haiku-4-5-20251001_none,non-reasoning,off,non-reasoning pattern
 claude-haiku-4-5-20251001_thinking,reasoning,on,run mode on
-claude-haiku-4-5-20251001_xhigh,reasoning,on,run mode on
 claude-haiku-5-5,undetermined,default,bare run of a hybrid release
 claude-haiku-5-5_high,reasoning,on,run mode on
 claude-haiku-5-5_low,reasoning,on,run mode on

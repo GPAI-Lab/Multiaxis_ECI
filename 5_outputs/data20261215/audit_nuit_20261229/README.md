@@ -20,7 +20,7 @@ Commité sur trois branches : `calibration-noise-20261228` (ce dépôt, vraisemb
 | Cinq journaux d'Epoch lus par Jérémy | **DeepSeek-R1-0528-Qwen3-8B sur OTIS (0,439) retiré** : ses réponses fausses sont presque toutes vides et le texte contient des symboles bruts du tokenizer. Claude Opus 5 sans effort indiqué (0,929) et effort faible (0,879) gardés. Claude Opus 5 max (0,939) reste écarté, en partie coupé par la limite de tokens. Claude Fable 5 effort élevé (0,833) : ses réponses vides sont des refus, donc le score reviendrait calculé sur les seules réponses données, entre 0,864 et 0,932 selon leur nombre, à relever dans le journal. |
 | Branches Multiaxis | **Réunies** dans `refit-20261229`. Le code réuni relit le flagship et l'index publiés à l'identique (écart sous 1e-5) sur les données de leur ajustement. |
 | Réajustement K=1 | **Fait** (R-hat 1,01, aucune divergence, variance du PIT 0,082, 90 % des intervalles couvrent 89,5 %). Corrélation de 0,998 avec l'index du 27 décembre. Détail dans `5_outputs/calibration_study/RAPPORT_20261222.md`. |
-| Scores de HellaSwag et OpenBookQA tirés du rapport phi-1.5, starcoder2-15b, text-davinci-003 | En attente. |
+| Points de données encore ouverts | **Instruits à la source puis appliqués le 29 décembre au soir** (Jérémy : « applique-les »), voir §9. Claude Fable 5 effort élevé revient aussi sur GPQA Diamond : 20 réponses vides comptées par Jérémy, donc 165 justes sur 178 données, 0,927 au lieu de 0,833. |
 
 ## 1. Décisions à prendre
 
@@ -174,3 +174,32 @@ Aucun nombre de questions n'est contredit, et aucun score ne dépasse un plafond
 - Les journaux d'Epoch : le site refuse les outils automatiques.
 - APEX-Agents (accès refusé), VPCT (site injoignable), FrontierCode 1.1, Fiction.LiveBench, GBAEval, 38 anciennes lignes d'EnigmaEval, GDPval, CyScenarioBench, les courbes de l'AISI, les fiches de Claude 2 et 3, les rapports Gemini 1.5 et Inflection-1.
 - L'effet des corrections sur les capacités : il faudrait réajuster.
+
+## 9. Points ouverts, instruits le 29 décembre au soir
+
+**Tout est appliqué** aux données corrigées : 15 scores retirés, 2 ré-étiquetés, 8 valeurs changées, 10 dates, 2 modèles passés en ouverts, une référence humaine ajoutée. Contrôlé ligne à ligne, rien d'autre n'a bougé. DrugDiscoveryBench reste tel quel, avec l'exception écrite dans `docs/decisions.md` du pipeline. Périmètre de l'index K=1 : 4 833 scores, 865 modèles, 88 benchmarks. Les ajustements installés datent d'avant ces corrections.
+
+Reste à juger par Jérémy : la référence humaine de Chess Puzzles mesure-t-elle bien l'axe 1 (Fluid Intelligence & Scientific Reasoning) ? Elle y est gardée en attendant.
+
+Critère retenu : ce que dit la source, ou l'écart entre deux sources **sur les mêmes modèles**. Jamais l'écart entre un score et ce que le modèle en attend.
+
+| Point | Ce que dit la source | Décision |
+|---|---|---|
+| OpenBookQA, rapport phi-1.5 (5 scores) | Autre règle de notation : 0,20 à 0,29 de moins que Llama 2 sur les quatre modèles communs (LLaMA-7B : 0,284 contre 0,572). Trois des cinq sont sous le hasard. | Retirer |
+| OpenBookQA, rapport XGen (9 scores) | **Nouveau.** Même défaut, moins fort : 0,08 à 0,13 de moins sur les trois modèles communs (LLaMA-7B : 0,442 contre 0,572). | Retirer |
+| HellaSwag, rapport phi-1.5 (5 scores) | Exactitude brute, 0,20 de moins que les autres sources sur les quatre modèles communs. L'ancien classement de Hugging Face publie la valeur normalisée des cinq modèles, avec 10 exemples au lieu de zéro (0,01 à 0,03 de plus sur les modèles contrôlés). | Remplacer par la valeur normalisée |
+| `starcoder2-15b`, MMLU (0,641) | Coquille du rapport Qwen2.5-Coder : 64,1 est aussi son HellaSwag (tableau 14), et les deux autres variantes de MMLU du même tableau donnent 48,8 et 24,3. | Retirer |
+| `text-davinci-003`, GSM8K (0,782) | La colonne « GPT-3.5 » du rapport Qwen est un modèle de dialogue (gpt-3.5-turbo-0613 d'après la seule note qui le nomme). Trois autres lignes donnent 0,506 à 0,571 pour text-davinci-003. | Attribuer à gpt-3.5-turbo-0613 ; text-davinci-003 reprend 0,571 |
+| `Phi-3-medium-128k`, MMLU (0,779) | Le rapport Phi-4 décrit la version 4k (fenêtre glissante de 2 000 tokens, absente de la 128k). HELM évalue aussi la 4k. La fiche de la 128k donne 0,766. | Mettre 0,766 |
+| Kimi K3.1 Pro, CritPt v2 (0,706) | Le tableau actuel donne 0,626 à l'effort maximal. C'est le seul écart parmi les modèles contrôlés sur ce tableau. | Mettre 0,626, effort maximal |
+| Claude Haiku 4.5 `_xhigh`, SWE-Bench Pro V2 | La documentation d'Anthropic ne donne pas de réglage d'effort à Haiku 4.5. | Étiqueter « raisonnement, effort inconnu » |
+| DrugDiscoveryBench, refus comptés 0 | Le rapport ne chiffre les refus que pour Claude Opus 4.8 : 4 à 6 tâches sur 82, soit 0,49 à 0,51 au lieu de 0,468. Rien pour les autres Claude. | Garder, écrire l'exception |
+| Dix dates de sortie (§6) | Confirmées, y compris les trois qui ne l'étaient pas : Qwen3.5-397B le 16 février 2026, Qwen3.5-9B et 4B le 2 mars, Inkling-Small le 30 juillet. Baichuan-7B : dépôt créé le 13 juin 2023, annonce non lue. Aucune ne change l'ordre d'une lignée. | Corriger |
+| Step-5-Preview et GLM-5.4 | Poids en ligne 2 jours et 30 jours après la sortie (18 septembre et 23 novembre). La règle des 30 jours les rend ouverts. | Passer en ouverts |
+| Chess Puzzles, référence humaine | Cinq joueurs, 20 problèmes chacun. Les trois classés au-dessus de 2000 par la fédération américaine en réussissent 40 sur 60 (0,667), sur un échantillon un peu plus dur que l'ensemble (5,4 points de moins pour les modèles). En K=1, 0,667 correspond à 170 sur l'échelle ECI-H, contre 148 pour Domain Expert, qui repose sur 17 scores : l'ajout le relèverait d'environ un point (ordre de grandeur, non ajusté). | Ajouter en Domain Expert |
+
+**Limite qui reste.** Les trois benchmarks de sens commun mélangent deux façons d'interroger : le rapport Phi-3 fait choisir une lettre, les rapports de 2020 à 2024 comparent la probabilité des réponses. Sur les mêmes modèles, l'écart va jusqu'à +0,25 sur ARC AI2 (Mistral 7B : 0,786 contre 0,549) et −0,20 sur WinoGrande (0,542 contre 0,742). Il touche des modèles de 2022 à 2024 et l'axe 4. Je ne propose pas de correction : la plupart des modèles récents sont interrogés de la première façon, et aucune conversion n'est publiée.
+
+**Non tranché.** Le rapport XGen écrit « StableLM-alpha-7B » sans dire s'il s'agit du modèle de base ou de la version ajustée, sous laquelle Epoch range ses cinq scores. Les valeurs publiées ailleurs ne permettent pas de les distinguer. Gardé tel quel.
+
+**Avant un réajustement K=4**, il reste aussi à coder la décision « 0 ou moins » de BlueprintBench 2 (§3.2), la comparaison des données à la lecture d'une trace (§3.3) et la protection numérique du plancher (§3.4). Le retrait des sous-ensembles de GPQA (§3.5) se teste en K=1.

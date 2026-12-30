@@ -239,7 +239,6 @@ claude-haiku-4-5-20251001_8K,closed,epoch:API access
 claude-haiku-4-5-20251001_low,closed,epoch:API access
 claude-haiku-4-5-20251001_none,closed,epoch:API access
 claude-haiku-4-5-20251001_thinking,closed,epoch:API access
-claude-haiku-4-5-20251001_xhigh,closed,family:claude-haiku-4-5-20251001
 claude-haiku-5-5,closed,epoch:API access
 claude-haiku-5-5_high,closed,epoch:API access
 claude-haiku-5-5_low,closed,epoch:API access
@@ -580,9 +579,9 @@ glm-5.3-flash_low,open,epoch:Open weights (unrestricted)
 glm-5.3-flash_max,open,epoch:Open weights (unrestricted)
 glm-5.3_low,open,epoch:Open weights (restricted use)
 glm-5.3_max,open,override
-glm-5.4_high,closed,override
-glm-5.4_low,closed,override
-glm-5.4_max,closed,override
+glm-5.4_high,open,override
+glm-5.4_low,open,override
+glm-5.4_max,open,override
 glm-5_high,open,family:glm-5
 glm-5_thinking,open,epoch:Open weights (unrestricted)
 gpt-3.5-turbo-0125,closed,epoch:API access
@@ -1052,7 +1051,7 @@ stablelm-tuned-alpha-7b,open,override
 starcoder2-15b,open,epoch:Open weights (restricted use)
 starcoder2-3b,open,epoch:Open weights (restricted use)
 starcoder2-7b,open,epoch:Open weights (restricted use)
-step-5-preview,closed,epoch:API access
+step-5-preview,open,override
 swe-1.6,closed,epoch:Hosted access (no API)
 swe-1.7,closed,override
 swe-2_max,closed,epoch:Hosted access (no API)

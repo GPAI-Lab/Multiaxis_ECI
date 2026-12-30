@@ -63,7 +63,7 @@ Mystery Game Puzzles,gpt-5.4-nano-2026-03-17_high,False,0.05,0.0922,0.0922,2026-
 Mystery Game Puzzles,o4-mini-2025-04-16_high,False,0.05,0.0922,0.0922,2025-04-16,old/weak
 Mystery Game Puzzles,qwen3-max-2025-09-23,False,0.05,0.0922,0.0922,2025-09-24,frontier
 Mystery Game Puzzles,gpt-5.4-nano-2026-03-17_medium,False,0.06,0.0922,0.0922,2026-03-17,frontier
-Mystery Game Puzzles,inkling-small_xhigh,False,0.06,0.0922,0.0922,2026-07-15,frontier
+Mystery Game Puzzles,inkling-small_xhigh,False,0.06,0.0922,0.0922,2026-07-30,frontier
 Mystery Game Puzzles,MiniMax-M3_thinking,False,0.07,0.0922,0.0922,2026-06-01,frontier
 Mystery Game Puzzles,claude-opus-4-6_low,False,0.07,0.0922,0.0922,2026-02-05,frontier
 Mystery Game Puzzles,gpt-4.1-mini-2025-04-14,False,0.07,0.0922,0.0922,2025-04-14,old/weak
@@ -72,7 +72,7 @@ Mystery Game Puzzles,gpt-6-luna_max,False,0.07,0.0922,0.0922,2026-09-22,frontier
 Mystery Game Puzzles,o3-mini-2025-01-31_high,False,0.07,0.0922,0.0922,2025-01-31,old/weak
 Mystery Game Puzzles,qwen3.6-27b_none,False,0.07,0.0922,0.0922,2026-04-22,frontier
 Mystery Game Puzzles,MiniMax-M3_none,False,0.08,0.0922,0.0922,2026-06-01,frontier
-Mystery Game Puzzles,glm-5.3-flash_max,False,0.08,0.0922,0.0922,2026-08-20,frontier
+Mystery Game Puzzles,glm-5.3-flash_max,False,0.08,0.0922,0.0922,2026-08-26,frontier
 Mystery Game Puzzles,gpt-5-nano-2025-08-07_high,False,0.08,0.0922,0.0922,2025-08-07,frontier
 Mystery Game Puzzles,gpt-5.4-mini-2026-03-17_low,False,0.08,0.0922,0.0922,2026-03-17,frontier
 Mystery Game Puzzles,Qwen3-235B-A22B-Thinking-2507,False,0.09,0.0922,0.0922,2025-07-25,frontier
@@ -81,9 +81,6 @@ Mystery Game Puzzles,gpt-5-nano-2025-08-07_low,False,0.09,0.0922,0.0922,2025-08-
 Mystery Game Puzzles,gpt-5-nano-2025-08-07_medium,False,0.09,0.0922,0.0922,2025-08-07,frontier
 Mystery Game Puzzles,gpt-5.4-nano-2026-03-17_none,False,0.09,0.0922,0.0922,2026-03-17,frontier
 OTIS Mock AIME 2024-2025,Llama-2-70b-chat,False,0.0,0.001,0.001,2023-07-18,old/weak
-OpenBookQA,gpt2-xl,False,0.224,0.25,0.25,2019-11-05,frontier
-OpenBookQA,gpt-neo-2.7B,False,0.232,0.25,0.25,2021-03-30,old/weak
-OpenBookQA,opt-1.3b,False,0.24,0.25,0.25,2022-05-11,old/weak
 SimpleBench,gpt-4o-mini-2024-07-18,False,0.107,0.167,0.167,2024-07-18,old/weak
 VPCT,claude-sonnet-4-20250514_none,False,0.3,0.333,0.333,2025-05-22,old/weak
 VPCT,gemini-2.5-flash-lite-preview-09-2025,False,0.3,0.333,0.333,2025-09-25,frontier
